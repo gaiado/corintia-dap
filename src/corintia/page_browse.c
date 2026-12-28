@@ -1,5 +1,6 @@
 #include <stddef.h>
 
+#include "core/string_builder.h"
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
 #include "corintia/media.h"
@@ -130,6 +131,58 @@ static const char *noun_of(BrowseKind kind, bool many)
     }
 }
 
+/* Detalles de la fila elegida para el pie; false si no hay nada mejor que el total. */
+static bool selected_details(const PageState *state, char *text, size_t capacity)
+{
+    enum {
+        MS_PER_MINUTE = 60000
+    };
+    BrowseItem item;
+    LibraryAlbum album;
+    LibraryGroup group;
+    LibraryTrack track;
+    StringBuilder builder = string_builder_make(text, capacity);
+    if (!browse_item(library(), state->query, (uint32_t)state->list.cursor, &item)) {
+        return false;
+    }
+    switch (item.kind) {
+    case BROWSE_ITEM_ALBUM: {
+        uint32_t length_ms = 0;
+        if (!library_read_album(library(), item.index, &album)) {
+            return false;
+        }
+        for (uint32_t number = 0; number < album.track_count; number++) {
+            if (library_read_track(library(), album.first_track + number, &track)) {
+                length_ms += track.duration_ms;
+            }
+        }
+        string_builder_append_unsigned(&builder, album.track_count);
+        string_builder_append(&builder, album.track_count == 1 ? " pista · " : " pistas · ");
+        string_builder_append_unsigned(&builder, (length_ms + MS_PER_MINUTE / 2) / MS_PER_MINUTE);
+        string_builder_append(&builder, " min");
+        return true;
+    }
+    case BROWSE_ITEM_GROUP:
+        if (item.group == LIBRARY_PLAYLISTS ||
+            !library_read_group(library(), item.group, item.index, &group)) {
+            return false;
+        }
+        string_builder_append_unsigned(&builder, group.link_count);
+        string_builder_append(&builder, group.link_count == 1 ? " álbum" : " álbumes");
+        return true;
+    case BROWSE_ITEM_TRACK:
+        if (!library_read_track(library(), item.index, &track) ||
+            !library_read_album(library(), track.album, &album) ||
+            !library_read_string(library(), album.title, text, capacity)) {
+            return false;
+        }
+        return text[0] != '\0';
+    case BROWSE_ITEM_FOLDER:
+        break;
+    }
+    return false;
+}
+
 static void browse_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
@@ -152,8 +205,10 @@ static void browse_prepare(PageState *state, PageView *view)
     if (state->query.kind == BROWSE_FOLDER && nav_depth() == 2) {
         text_copy(view->title, sizeof view->title, "Archivos");
     }
-    text_count(view->footer, sizeof view->footer, (uint32_t)count,
-               noun_of(state->query.kind, false), noun_of(state->query.kind, true));
+    if (!selected_details(state, view->footer, sizeof view->footer)) {
+        text_count(view->footer, sizeof view->footer, (uint32_t)count,
+                   noun_of(state->query.kind, false), noun_of(state->query.kind, true));
+    }
     chrome_position(view->position, sizeof view->position, state->list.cursor + 1, count);
 }
 
