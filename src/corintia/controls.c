@@ -4,7 +4,8 @@
 #include "corintia/lang.h"
 #include "corintia/store.h"
 
-/* El primer valor de cada tabla es el de fabrica, que es el que se guarda como cero. */
+/* Cual es el de fabrica lo dice store.c; el orden de las tablas no se puede cambiar, porque
+ * es el que tienen los archivos ya guardados. */
 static const uint16_t HOLD_MS[CONTROL_TIME_COUNT] = {400, 600, 300};
 static const uint16_t WAIT_MS[CONTROL_TIME_COUNT] = {1800, 2500, 1100};
 /* Con nombres y no con segundos: lo que importa es si se quiere mas corto o mas largo. */

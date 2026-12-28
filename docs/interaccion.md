@@ -59,7 +59,12 @@ Se elige **D**. Su único inconveniente se resuelve en pantalla: al llegar al pr
 el pie dice **«Suelta: atrás · Sigue: acciones»**. No hay que recordar nada; el aparato
 dice qué va a pasar antes de que pase, y se puede elegir en ese momento.
 
-## El esquema nuevo («una mano», de fábrica)
+## El esquema «una mano» (la escalera)
+
+Fue el de fábrica hasta el 28 de diciembre de 2026. Tras probarlo en el aparato, el dueño
+prefirió «atrás al instante» con las acciones en Power, el tiempo de mantener en Corto y
+el índice al girar rápido apagado, y eso es lo que trae ahora (ver la tabla de más abajo).
+La escalera sigue disponible poniendo Acciones en «Mantener OK».
 
 | Gesto | Qué hace |
 |---|---|
@@ -92,16 +97,16 @@ En Configurar → Controles hay cuatro filas. Cada una cambia de valor con OK.
 | Fila | Valores | De fábrica |
 |---|---|---|
 | Atrás | Mantener OK · Power | Mantener OK |
-| Acciones | Mantener OK · Power | Mantener OK |
-| Tiempo de mantener | Corto (0,3 s) · Normal (0,4 s) · Largo (0,6 s) | Normal |
+| Acciones | Mantener OK · Power | Power |
+| Tiempo de mantener | Corto (0,3 s) · Normal (0,4 s) · Largo (0,6 s) | Corto |
 | Espera para acciones | Corta (1,1 s) · Normal (1,8 s) · Larga (2,5 s) | Normal |
 
 De ahí salen tres maneras de manejar el aparato:
 
 | Atrás | Acciones | Cómo se siente |
 |---|---|---|
-| Mantener OK | Mantener OK | **Escalera** (de fábrica). Mantener y soltar es atrás; seguir manteniendo, acciones. Todo con el pulgar. |
-| Mantener OK | Power | **Atrás al instante.** Al llegar al tiempo vuelve atrás sin esperar a soltar, como en Hydos. Las acciones, con un toque de Power. |
+| Mantener OK | Mantener OK | **Escalera**. Mantener y soltar es atrás; seguir manteniendo, acciones. Todo con el pulgar. |
+| Mantener OK | Power | **Atrás al instante** (de fábrica). Al llegar al tiempo vuelve atrás sin esperar a soltar, como en Hydos. Las acciones, con un toque de Power. |
 | Power | Mantener OK | **Clásico.** Mantener OK abre las acciones al instante; atrás con un toque de Power. |
 
 En pantalla se ven los nombres, no los segundos. «Espera para acciones» solo cuenta en la escalera; en las otras dos aparece como «—».

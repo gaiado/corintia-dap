@@ -30,8 +30,8 @@ typedef enum StoreOption {
     STORE_OPTION_COUNT
 } StoreOption;
 
-/* Preferencias con mas de dos valores. Cada una guarda un numero pequeno; el cero es
- * como viene de fabrica. Lo que significan esta en controls.h. */
+/* Preferencias con mas de dos valores. Cada una guarda un numero pequeno; cual es el de
+ * fabrica lo dice store.c. Lo que significan esta en controls.h. */
 typedef enum StoreChoice {
     STORE_BACK_GESTURE,
     STORE_ACTIONS_GESTURE,

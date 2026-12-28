@@ -28,7 +28,9 @@ enum {
 static const char PATH[] = "/.echo/corintia.bin";
 const CardFile INTERFACE_CARD_FILES[] = {{PATH, CARD_FILE_SMALL_BYTES}};
 const uint32_t INTERFACE_CARD_FILE_COUNT = 1;
-static const uint8_t MAGIC[4] = {'C', 'R', 'N', '3'};
+static const uint8_t MAGIC[4] = {'C', 'R', 'N', '4'};
+/* El archivo anterior: igual en todo menos en como venian de fabrica los controles. */
+static const uint8_t OLDER_MAGIC[4] = {'C', 'R', 'N', '3'};
 
 Store store;
 
@@ -37,7 +39,7 @@ _Static_assert(STORE_OPTION_COUNT <= 16, "las opciones caben en dos bytes");
 
 static const bool DEFAULTS[STORE_OPTION_COUNT] = {
     [STORE_WRAP_LISTS] = true,           [STORE_LIST_COVERS] = true,
-    [STORE_REST_SCREEN] = false,         [STORE_FAST_INDEX] = true,
+    [STORE_REST_SCREEN] = false,         [STORE_FAST_INDEX] = false,
     [STORE_OK_PAUSES_ASLEEP] = false,    [STORE_EASY_FAST_SPIN] = false,
     [STORE_WHEEL_LOCKED_ASLEEP] = false, [STORE_BAR_PERCENT] = false,
     [STORE_BAR_CLOCK] = false,           [STORE_BAR_PLAYBACK] = true,
@@ -53,6 +55,14 @@ enum {
 static const uint8_t CHOICE_VALUES[STORE_CHOICE_COUNT] = {
     [STORE_BACK_GESTURE] = 2, [STORE_ACTIONS_GESTURE] = 2, [STORE_HOLD_TIME] = 3,
     [STORE_ACTIONS_WAIT] = 3, [STORE_PLAYING_WHEEL] = 4,
+};
+
+/* Como viene cada eleccion de fabrica: atras manteniendo OK, que vuelve en cuanto se cumple
+ * el tiempo, y las acciones en Power. Se guarda cuanto se aparta de esto, de modo que un
+ * archivo a cero es el aparato de fabrica. */
+static const uint8_t CHOICE_DEFAULTS[STORE_CHOICE_COUNT] = {
+    [STORE_ACTIONS_GESTURE] = 1, /* CONTROL_POWER */
+    [STORE_HOLD_TIME] = 2,       /* Corto */
 };
 
 _Static_assert(STORE_CHOICE_COUNT <= 2 * CHOICES_PER_BYTE, "las elecciones caben en dos bytes");
@@ -107,7 +117,10 @@ static void save(void)
             (uint8_t)((store.options[option] != DEFAULTS[option]) << option % BITS_PER_BYTE);
     }
     for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
-        bytes[choice_byte(choice)] |= (uint8_t)(store.choices[choice] << choice_shift(choice));
+        uint8_t apart =
+            (uint8_t)((store.choices[choice] + CHOICE_VALUES[choice] - CHOICE_DEFAULTS[choice]) %
+                      CHOICE_VALUES[choice]);
+        bytes[choice_byte(choice)] |= (uint8_t)(apart << choice_shift(choice));
     }
     bytes[PIN_COUNT_AT] = store.pin_count;
     bytes[RECENT_COUNT_AT] = store.recent_count;
@@ -136,22 +149,32 @@ void store_load(void)
     for (int option = 0; option < STORE_OPTION_COUNT; option++) {
         store.options[option] = DEFAULTS[option];
     }
+    for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
+        store.choices[choice] = CHOICE_DEFAULTS[choice];
+    }
     if (!hal_file_open(&file, PATH)) {
         return;
     }
     bool read = file.size >= FILE_BYTES && hal_file_read(file, 0, bytes, FILE_BYTES);
     hal_file_close(&file);
-    if (!read || __builtin_memcmp(bytes + MAGIC_AT, MAGIC, sizeof MAGIC) != 0) {
+    /* Quien ya tenia el aparato configurado lo conserva tal cual: su archivo se lee con
+     * los valores de fabrica de entonces y se vuelve a guardar con los de ahora. */
+    bool older = read && __builtin_memcmp(bytes + MAGIC_AT, OLDER_MAGIC, sizeof OLDER_MAGIC) == 0;
+    if (!read || (!older && __builtin_memcmp(bytes + MAGIC_AT, MAGIC, sizeof MAGIC) != 0)) {
         return;
     }
     store.welcomed = bytes[WELCOMED_AT] != 0;
     for (int option = 0; option < STORE_OPTION_COUNT; option++) {
+        bool factory = older && option == STORE_FAST_INDEX ? true : DEFAULTS[option];
         store.options[option] =
-            DEFAULTS[option] != ((bytes[option_byte(option)] >> option % BITS_PER_BYTE & 1) != 0);
+            factory != ((bytes[option_byte(option)] >> option % BITS_PER_BYTE & 1) != 0);
     }
     for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
         uint8_t value = bytes[choice_byte(choice)] >> choice_shift(choice) & CHOICE_MASK;
-        store.choices[choice] = value < CHOICE_VALUES[choice] ? value : 0;
+        uint8_t factory = older ? 0 : CHOICE_DEFAULTS[choice];
+        store.choices[choice] = value < CHOICE_VALUES[choice]
+                                    ? (uint8_t)((value + factory) % CHOICE_VALUES[choice])
+                                    : CHOICE_DEFAULTS[choice];
     }
     /* Atras y acciones nunca los dos en Power, aunque el archivo lo diga. */
     if (store.choices[STORE_BACK_GESTURE] != 0 && store.choices[STORE_ACTIONS_GESTURE] != 0) {
@@ -189,7 +212,7 @@ void store_set_welcomed(void)
 
 void store_set_choice(StoreChoice choice, uint8_t value)
 {
-    store.choices[choice] = value < CHOICE_VALUES[choice] ? value : 0;
+    store.choices[choice] = value < CHOICE_VALUES[choice] ? value : CHOICE_DEFAULTS[choice];
     save();
 }
 
