@@ -20,7 +20,8 @@ PAGES=(
   "04-pistas=cw,cw,cw,play"
   "05-acciones=cw,cw,cw,play,cw,cw,cw,play:long"
   "06-letras=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
-  "07-salto-a-letra=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
+  "07-segunda-letra=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw"
+  "07-salto-a-letra=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play"
   "08-reproduciendo=cw,cw,play,play,play"
   "09-en-pausa=cw,cw,play,play,play,play"
   "10-lista-de-lo-que-suena=cw,cw,play,play,play,cw"
@@ -43,7 +44,7 @@ PAGES=(
   "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:long"
   "28-anclar=cw,play,play:long,cw,cw,play,power"
   "29-recientes=cw,cw,play,play,play,power,power,power,cw,cw,cw,cw,cw,play"
-  "30-fecha-y-hora=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play,cw"
+  "30-fecha-y-hora=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play,cw"
   "31-ecualizador=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,play,cw,cw,cw"
   "32-ingles-configurar=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,play"
   "33-ingles-inicio=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power"
@@ -53,10 +54,11 @@ PAGES=(
   "37-pista-favorita=cw,cw,cw,play,play:long,cw,cw,cw,play,power,cw,cw,cw,play"
   "38-pistas-favoritas=cw,cw,cw,play,play:long,cw,cw,cw,play,power,cw,cw,cw,play,play"
   "39-brillo=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,ccw,ccw"
-  "40-listas-y-controles=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw"
+  "40-listas-y-controles=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw"
   "41-temporizador=cw,cw,play,play,play,power:long,cw,cw,cw,play"
   "42-balance=ccw,play,cw,cw,cw,cw,cw,play,ccw,ccw,ccw"
-  "43-sin-musica=VACIA"
+  "43-reposo=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play,play,power,power,power,power,cw"
+  "44-sin-musica=VACIA"
 )
 
 # La bienvenida solo sale la primera vez: se pasa una vez y se guarda ese estado para

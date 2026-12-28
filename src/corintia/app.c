@@ -350,6 +350,9 @@ static void read_input(void)
         app.dirty = true;
         if (was_asleep && app.asleep) {
             app.asleep = false;
+            if (store.options[STORE_REST_SCREEN] && !nav_shows(&PAGE_REST)) {
+                nav_push(&PAGE_REST, (PageState){0});
+            }
         }
     }
 }

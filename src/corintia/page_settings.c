@@ -29,6 +29,7 @@ typedef enum Setting {
     SETTING_LIGHT,
     SETTING_BRIGHTNESS,
     SETTING_SCREEN_TIMEOUT,
+    SETTING_REST,
     SETTING_AUTO_OFF,
     SETTING_CLOCK,
     SETTING_LISTS,
@@ -67,6 +68,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_LIGHT] = {ROW_TOGGLE, "Esquema claro"},
     [SETTING_BRIGHTNESS] = {ROW_SLIDER, "Brillo"},
     [SETTING_SCREEN_TIMEOUT] = {ROW_SIMPLE, "Apagar la pantalla"},
+    [SETTING_REST] = {ROW_TOGGLE, "Pantalla de reposo"},
     [SETTING_AUTO_OFF] = {ROW_SIMPLE, "Apagado automático"},
     [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
     [SETTING_LISTS] = {ROW_SECTION, "Listas y controles"},
@@ -201,6 +203,8 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_WRAP_LISTS];
     case SETTING_COVERS:
         return store.options[STORE_LIST_COVERS];
+    case SETTING_REST:
+        return store.options[STORE_REST_SCREEN];
     case SETTING_BRIGHTNESS:
     case SETTING_BALANCE:
         return state->subject == (int)setting; /* el deslizador que se esta cambiando */
@@ -272,6 +276,9 @@ static void change(Setting setting)
     case SETTING_WRAP:
         store_toggle_option(STORE_WRAP_LISTS);
         shell_apply_options();
+        return;
+    case SETTING_REST:
+        store_toggle_option(STORE_REST_SCREEN);
         return;
     case SETTING_COVERS:
         store_toggle_option(STORE_LIST_COVERS);

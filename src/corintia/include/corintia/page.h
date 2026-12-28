@@ -70,6 +70,7 @@ extern const PageClass PAGE_BROWSE;
 extern const PageClass PAGE_ALBUM_SET; /* subject: ALBUM_SET_FAVORITES o ALBUM_SET_RECENTS */
 extern const PageClass PAGE_BLUETOOTH;
 extern const PageClass PAGE_CLOCK;
+extern const PageClass PAGE_REST;
 extern const PageClass PAGE_FAVORITE_TRACKS;
 extern const PageClass PAGE_EQUALIZER;
 extern const PageClass PAGE_WELCOME;

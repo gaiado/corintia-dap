@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "corintia/chrome.h"
+#include "corintia/draw.h"
 #include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
@@ -26,9 +27,14 @@ typedef enum HomeEntry {
     HOME_RECENTS,
     HOME_FILES,
     HOME_SHUFFLE_ALL,
+    HOME_RESCAN, /* solo con la biblioteca vacia */
     HOME_SETTINGS,
     HOME_ENTRY_COUNT
 } HomeEntry;
+
+enum {
+    EMPTY_NOTE_HEIGHT = 92 /* sitio del aviso de biblioteca vacia, encima de la lista */
+};
 
 typedef struct HomeRow {
     const char *label;
@@ -49,11 +55,21 @@ static const HomeRow ROWS[HOME_ENTRY_COUNT] = {
     [HOME_RECENTS] = {"Recientes", ICON_CLOCK, 0, 0, false},
     [HOME_FILES] = {"Archivos", ICON_FOLDER, BROWSE_FOLDER, LIBRARY_FOLDERS, false},
     [HOME_SHUFFLE_ALL] = {"Aleatorio", ICON_SHUFFLE, 0, 0, false},
+    [HOME_RESCAN] = {"Volver a leer la tarjeta", ICON_FOLDER, 0, 0, false},
     [HOME_SETTINGS] = {"Configurar", ICON_GEAR, 0, 0, false},
 };
 
+/* Sin musica, Inicio se queda en lo unico que sirve: volver a leer la tarjeta y Configurar. */
+static bool empty(void)
+{
+    return library_total(LIBRARY_TRACKS) == 0;
+}
+
 static bool shown(HomeEntry entry)
 {
+    if (empty() || entry == HOME_RESCAN) {
+        return empty() && (entry == HOME_RESCAN || entry == HOME_SETTINGS);
+    }
     if (entry == HOME_NOW_PLAYING) {
         return status.playback.has_track;
     }
@@ -116,6 +132,7 @@ static void home_row(const void *context, int index, Row *row)
     }
     row->icon = ROWS[entry].icon;
     row->divider = entry == HOME_SHUFFLE_ALL || (entry == HOME_ARTISTS && store.pin_count > 0);
+    row->divider = row->divider && !empty();
     text_copy(row->label, sizeof row->label, tr(ROWS[entry].label));
     if (ROWS[entry].counted) {
         text_count(row->value, sizeof row->value, library_total(ROWS[entry].section), "", "");
@@ -144,6 +161,10 @@ static void home_enter(PageState *state)
 static void home_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
+    if (empty()) {
+        area.y += EMPTY_NOTE_HEIGHT;
+        area.height -= EMPTY_NOTE_HEIGHT;
+    }
     if (shown((HomeEntry)state->subject)) {
         state->list.cursor = index_of((HomeEntry)state->subject);
     } else {
@@ -197,6 +218,9 @@ static void open_entry(HomeEntry entry)
     case HOME_SHUFFLE_ALL:
         shuffle_all();
         break;
+    case HOME_RESCAN:
+        shell_rescan();
+        break;
     case HOME_SETTINGS:
         nav_push(&PAGE_SETTINGS, (PageState){0});
         break;
@@ -227,6 +251,13 @@ static void home_draw(const PageState *state, const PageView *view, Canvas *canv
 {
     (void)state;
     chrome_header(canvas, NULL, false);
+    if (empty()) {
+        draw_text(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, CONTENT_TOP + 12, tr("No hay música"));
+        draw_text(canvas, FONT_SMALL, COLOR_DIM, MARGIN, CONTENT_TOP + 42,
+                  tr("Copia música a la tarjeta microSD"));
+        draw_text(canvas, FONT_SMALL, COLOR_DIM, MARGIN, CONTENT_TOP + 60,
+                  tr("y vuelve a leerla."));
+    }
     list_draw(&view->list, canvas);
     chrome_footer(canvas, view->footer, view->position);
 }

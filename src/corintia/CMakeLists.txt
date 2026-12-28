@@ -19,6 +19,7 @@ add_library(corintia_app STATIC
     page_welcome.c
     page_home.c
     page_now_playing.c
+    page_rest.c
     page_search.c
     page_settings.c
     page_track_info.c
