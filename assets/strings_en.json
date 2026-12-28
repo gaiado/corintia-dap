@@ -247,5 +247,21 @@
   "OK abre": "OK opens",
   "Oscuro": "Dark",
   "Sistema": "System",
-  "Al instante": "Instant"
+  "Al instante": "Instant",
+  "Rápido · fase mínima": "Fast · minimum phase",
+  "Rápido · fase lineal": "Fast · linear phase",
+  "Lento · fase mínima": "Slow · minimum phase",
+  "Lento · fase lineal": "Slow · linear phase",
+  "NOS · sin sobremuestreo": "NOS · no oversampling",
+  "Rápido": "Fast",
+  "Rápido lineal": "Fast linear",
+  "Lento": "Slow",
+  "Lento lineal": "Slow linear",
+  "Agudos completos. De fábrica": "Full treble. Factory setting",
+  "Agudos completos, más preciso": "Full treble, more precise",
+  "Agudos más suaves": "Softer treble",
+  "Agudos suaves, más preciso": "Soft treble, more precise",
+  "El más suave, sin filtro digital": "Softest, no digital filter",
+  "En uso": "In use",
+  "OK lo aplica; el cambio es sutil": "OK applies it; the change is subtle"
 }

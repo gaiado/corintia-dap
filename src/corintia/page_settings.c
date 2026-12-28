@@ -219,7 +219,7 @@ static void value_text(Setting setting, char *text, size_t capacity)
         text_copy(text, capacity, controls_playing_wheel_name());
         break;
     case SETTING_FILTER:
-        text_count(text, capacity, settings()->filter + 1u, "", "");
+        text_copy(text, capacity, filter_brief(settings()->filter));
         break;
     case SETTING_EQUALIZER:
         text_copy(text, capacity, equalizer_preset_name());
@@ -442,6 +442,9 @@ static void change(Setting setting)
     case SETTING_EQUALIZER:
         nav_push(&PAGE_EQUALIZER, (PageState){0});
         return;
+    case SETTING_FILTER:
+        nav_push(&PAGE_FILTER, (PageState){0});
+        return;
     case SETTING_LANGUAGE:
         now->language = lang_is_english() ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
         break;
@@ -458,9 +461,6 @@ static void change(Setting setting)
     case SETTING_REPLAY_GAIN:
         now->options[OPTION_REPLAY_GAIN] =
             (uint8_t)((now->options[OPTION_REPLAY_GAIN] + 1) % REPLAY_GAIN_COUNT);
-        break;
-    case SETTING_FILTER:
-        now->filter = (uint8_t)((now->filter + 1) % DAC_FILTER_COUNT);
         break;
     case SETTING_SCREEN_TIMEOUT:
         now->screen_timeout = (uint8_t)((now->screen_timeout + 1) % SCREEN_TIMEOUT_OPTION_COUNT);
