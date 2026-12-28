@@ -141,7 +141,8 @@ static const char *noun_of(BrowseKind kind, bool many)
 static bool selected_details(const PageState *state, char *text, size_t capacity)
 {
     enum {
-        MS_PER_MINUTE = 60000
+        MS_PER_MINUTE = 60000,
+        LENGTH_TRACK_LIMIT = 100 /* mas pistas que esto no se suman */
     };
     BrowseItem item;
     LibraryAlbum album;
@@ -153,19 +154,38 @@ static bool selected_details(const PageState *state, char *text, size_t capacity
     }
     switch (item.kind) {
     case BROWSE_ITEM_ALBUM: {
-        uint32_t length_ms = 0;
+        /* Lo que dura el album se suma leyendo cada pista de la tarjeta. Se hace una vez por
+         * album y no en cada fotograma, y solo en albumes de tamano normal: en uno con miles
+         * de pistas (las que no traen album van todas a uno) tardaba tanto que el aparato se
+         * daba por atascado y se reiniciaba. */
+        static bool summed;
+        static uint32_t summed_album;
+        static uint32_t summed_fingerprint;
+        static uint32_t summed_ms;
         if (!library_read_album(library(), item.index, &album)) {
             return false;
         }
-        for (uint32_t number = 0; number < album.track_count; number++) {
-            if (library_read_track(library(), album.first_track + number, &track)) {
-                length_ms += track.duration_ms;
-            }
-        }
         string_builder_append_unsigned(&builder, album.track_count);
+        if (album.track_count > LENGTH_TRACK_LIMIT) {
+            string_builder_append(&builder, " ");
+            string_builder_append(&builder, noun_of(BROWSE_ALL_SONGS, true));
+            return true;
+        }
+        if (!summed || summed_album != item.index ||
+            summed_fingerprint != library_fingerprint(library())) {
+            summed_ms = 0;
+            for (uint32_t number = 0; number < album.track_count; number++) {
+                if (library_read_track(library(), album.first_track + number, &track)) {
+                    summed_ms += track.duration_ms;
+                }
+            }
+            summed = true;
+            summed_album = item.index;
+            summed_fingerprint = library_fingerprint(library());
+        }
         string_builder_append(&builder,
                               album.track_count == 1 ? tr(" pista · ") : tr(" pistas · "));
-        string_builder_append_unsigned(&builder, (length_ms + MS_PER_MINUTE / 2) / MS_PER_MINUTE);
+        string_builder_append_unsigned(&builder, (summed_ms + MS_PER_MINUTE / 2) / MS_PER_MINUTE);
         string_builder_append(&builder, tr(" min"));
         return true;
     }
