@@ -1,0 +1,32 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "corintia-sim",
+      "displayName": "Corintia en el simulador (240x320, la rueda del raton es la rueda)",
+      "binaryDir": "${sourceDir}/build/corintia-sim",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ECHO_BOARD": "neo-sim",
+        "ECHO_SANITIZE": "ON"
+      }
+    },
+    {
+      "name": "corintia",
+      "displayName": "Firmware de Corintia para el Fosi DAP Neo (Cortex-M3, Release -O2)",
+      "binaryDir": "${sourceDir}/build/corintia",
+      "toolchainFile": "${sourceDir}/NeoDial/engine/cmake/arm-none-eabi.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS_RELEASE": "-O2",
+        "ECHO_BOARD": "neo",
+        "ECHO_BUILD_SIM": "OFF",
+        "ECHO_BUILD_DEVICE": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {"name": "corintia-sim", "configurePreset": "corintia-sim"},
+    {"name": "corintia", "configurePreset": "corintia"}
+  ]
+}
