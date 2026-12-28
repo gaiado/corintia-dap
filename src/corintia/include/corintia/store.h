@@ -27,6 +27,7 @@ typedef enum StoreOption {
     STORE_BAR_PERCENT,         /* barra superior: la bateria tambien en numero */
     STORE_BAR_CLOCK,           /* barra superior: la hora, en las paginas con titulo */
     STORE_BAR_PLAYBACK,        /* barra superior: iconos de reproduccion, aleatorio y repetir */
+    STORE_LYRICS,              /* Reproduciendo: la letra en vez de la caratula, si la hay */
     STORE_OPTION_COUNT
 } StoreOption;
 

@@ -431,12 +431,9 @@ static void run(const PageState *state, Action action)
     case ACTION_SLEEP_TIMER:
         shell_sleep_timer_next();
         break;
-    case ACTION_LYRICS: {
-        uint8_t *wanted = &services.settings.settings.options[OPTION_LYRICS];
-        *wanted = *wanted == LYRICS_ON ? LYRICS_OFF : LYRICS_ON;
-        services_apply_settings();
+    case ACTION_LYRICS:
+        store_toggle_option(STORE_LYRICS);
         break;
-    }
     case ACTION_SHUFFLE:
         player_set_shuffle(&services.player,
                            status.playback.shuffle == SHUFFLE_OFF ? SHUFFLE_SONGS : SHUFFLE_OFF,
