@@ -12,8 +12,8 @@
  * Atras y acciones se reparten entre «mantener OK» y «toque de Power», y nunca se quedan
  * los dos en Power: asi no hay combinacion que deje el aparato sin atras. */
 typedef enum ControlGesture {
-    CONTROL_HOLD_OK, /* de fabrica para los dos: soltar es atras; seguir, acciones */
-    CONTROL_POWER,
+    CONTROL_HOLD_OK, /* de fabrica para atras */
+    CONTROL_POWER,   /* de fabrica para las acciones */
     CONTROL_GESTURE_COUNT
 } ControlGesture;
 
