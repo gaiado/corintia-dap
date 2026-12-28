@@ -3,6 +3,7 @@
 #include "core/string_builder.h"
 #include "corintia/controls.h"
 #include "corintia/lang.h"
+#include "corintia/lrc.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/services.h"
@@ -26,6 +27,7 @@ typedef enum Action {
     ACTION_FAVORITE_TRACK,
     ACTION_PIN,
     ACTION_TRACK_INFO,
+    ACTION_LYRICS,
     ACTION_SEEK,
     ACTION_LETTERS,
     ACTION_NOW_PLAYING,
@@ -109,6 +111,7 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_FAVORITE_TRACK] = "Pista a favoritas",
         [ACTION_PIN] = "Anclar a Inicio",
         [ACTION_TRACK_INFO] = "Información",
+        [ACTION_LYRICS] = "Letra de la canción",
         [ACTION_SEEK] = "Ir a una posición…",
         [ACTION_LETTERS] = "Ir a la letra…",
         [ACTION_NOW_PLAYING] = "Ir a Reproduciendo",
@@ -135,6 +138,9 @@ static void action_row(const void *context, int index, Row *row)
     if (action == ACTION_SHUFFLE) {
         row->kind = ROW_TOGGLE;
         row->on = status.playback.shuffle != SHUFFLE_OFF;
+    } else if (action == ACTION_LYRICS) {
+        row->kind = ROW_TOGGLE;
+        row->on = now_playing_lyrics_wanted();
     } else if (action == ACTION_FAVORITE &&
                favorites_store_contains_album(&services.favorites, sheet.album)) {
         text_copy(row->label, sizeof row->label, tr("Quitar álbum de favoritas"));
@@ -224,6 +230,10 @@ static void playing_actions_enter(PageState *state)
     sheet.album = track.album_index;
     add(ACTION_FAVORITE);
     add(ACTION_TRACK_INFO);
+    /* Solo si la pista trae letra: se elige verla a ella o a la caratula. */
+    if (lrc_any()) {
+        add(ACTION_LYRICS);
+    }
     add_endings(true);
     list_reset(&state->list, MODEL);
 }
@@ -421,6 +431,12 @@ static void run(const PageState *state, Action action)
     case ACTION_SLEEP_TIMER:
         shell_sleep_timer_next();
         break;
+    case ACTION_LYRICS: {
+        uint8_t *wanted = &services.settings.settings.options[OPTION_LYRICS];
+        *wanted = *wanted == LYRICS_ON ? LYRICS_OFF : LYRICS_ON;
+        services_apply_settings();
+        break;
+    }
     case ACTION_SHUFFLE:
         player_set_shuffle(&services.player,
                            status.playback.shuffle == SHUFFLE_OFF ? SHUFFLE_SONGS : SHUFFLE_OFF,

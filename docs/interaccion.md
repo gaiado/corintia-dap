@@ -266,3 +266,25 @@ ni repetir. Sin barra (rueda para otra cosa) siguen ahí, porque es el único si
 
 Dura lo que tarde el arranque, con un mínimo de 0,9 s. Sin ese mínimo, tras «Reiniciar» el
 arranque pasaba entero mientras la luz de la pantalla aún subía y el logo no llegaba a verse.
+
+## Letra de la canción
+
+Si junto a la pista hay un archivo con su mismo nombre y extensión `.lrc`, Reproduciendo
+enseña la letra donde iría la carátula: dos renglones ya cantados, el que suena (resaltado,
+con la marca de selección, partido en hasta tres renglones) y los que vienen. Con tiempos
+sigue a la música; sin ellos avanza repartida por la duración. En las acciones de
+Reproduciendo, «Letra de la canción» vuelve a la carátula; solo aparece si la pista trae letra.
+
+El lector vive en la ventana de las caras (`lrc_reader.c`), no en la de código.
+
+## Más escuchadas
+
+Recientes → Más escuchadas: las 50 pistas que más han sonado, con sus veces a la derecha.
+Una escucha cuenta al medio minuto, o a la mitad de la pista si es más corta; saltar no
+cuenta. Se guarda por nombre de archivo, así que sobrevive a volver a leer la música.
+
+## Ajustes de Sistema
+
+«Al encender» (Inicio o Reproduciendo, con Atrás a Inicio), «Encender manteniendo» (un toque
+suelto no enciende: evita encendidos en el bolsillo), «Preguntar al conectar USB» y, en Fecha
+y hora, la zona horaria.

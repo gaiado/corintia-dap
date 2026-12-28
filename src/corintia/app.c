@@ -19,6 +19,7 @@
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
+#include "corintia/plays.h"
 #include "corintia/services.h"
 #include "corintia/shell.h"
 #include "corintia/store.h"
@@ -46,6 +47,7 @@ enum {
     MS_PER_MINUTE = 60000,
     USER_CHANGE_MS = 1500, /* un cambio de pista tan cerca de un gesto es del usuario */
     RESTART_NOTICE_MS = 400,
+    LISTENED_MS = 30000, /* lo que ha de sonar una pista para contar como escuchada */
     MS_PER_SECOND = 1000
 };
 
@@ -62,6 +64,8 @@ static struct {
     bool rescan_wanted;
     bool heard;
     uint16_t heard_track;
+    bool counted; /* la pista que suena ya sumo su escucha */
+    uint16_t counted_track;
     uint32_t last_input_ms;
     uint32_t shown;
     Input input;
@@ -207,7 +211,6 @@ ECHO_STARTUP_CODE static void hold_splash(void)
 
 ECHO_STARTUP_CODE static void start_up(void)
 {
-    hal_power_confirm_start(false);
     hal_display_set_rotation(HAL_DISPLAY_PORTRAIT);
     input_init(&app.input);
     splash_shown = false;
@@ -218,6 +221,10 @@ ECHO_STARTUP_CODE static void start_up(void)
     nav_start(&PAGE_HOME);
     if (!store.welcomed) {
         nav_push(&PAGE_WELCOME, (PageState){0});
+    } else if (services.settings.settings.start_screen == START_NOW_PLAYING &&
+               status.playback.has_track) {
+        /* «Al encender: Reproduciendo», si hay algo que retomar. Atras lleva a Inicio. */
+        now_playing_open();
     }
     app.last_input_ms = services.now_ms;
     app.asleep = false;
@@ -591,6 +598,26 @@ static void sleep_when_idle(void)
     }
 }
 
+/* Suma una escucha cuando la pista lleva medio minuto, o la mitad si es mas corta: saltar
+ * de una a otra no cuenta. Volver al principio la deja lista para contar otra vez. */
+static void count_listening(void)
+{
+    PlayerStatus now = player_status(&services.player);
+    bool far = now.has_track && (now.position_ms >= LISTENED_MS ||
+                                 (now.duration_ms > 0 && now.position_ms >= now.duration_ms / 2));
+    if (now.track != app.counted_track) {
+        /* Una pista que se retoma ya avanzada (al encender) se conto en su dia. */
+        app.counted_track = now.track;
+        app.counted = far;
+    }
+    if (!far) {
+        app.counted = false;
+    } else if (!app.counted && now.state == PLAYER_PLAYING) {
+        app.counted = true;
+        plays_note(now.track);
+    }
+}
+
 /* Apunta en Recientes el album de cada pista que empieza a sonar. */
 static void remember_listening(void)
 {
@@ -651,6 +678,7 @@ void app_step(void)
         rescan();
     }
     remember_listening();
+    count_listening();
     follow_bluetooth();
     power_off_when_due();
     restart_when_due();

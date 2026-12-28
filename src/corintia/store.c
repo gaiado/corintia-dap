@@ -1,4 +1,5 @@
 #include "corintia/store.h"
+#include "corintia/plays.h"
 #include "engine/card_files.h"
 
 #include "corintia/services.h"
@@ -33,8 +34,9 @@ enum {
 /* En el aparato solo se puede escribir en archivos que ya existen en la tarjeta: el motor
  * los crea al arrancar a partir de esta lista, con sitio de sobra. */
 static const char PATH[] = "/.echo/corintia.bin";
-const CardFile INTERFACE_CARD_FILES[] = {{PATH, CARD_FILE_SMALL_BYTES}};
-const uint32_t INTERFACE_CARD_FILE_COUNT = 1;
+const CardFile INTERFACE_CARD_FILES[] = {{PATH, CARD_FILE_SMALL_BYTES},
+                                         {PLAYS_PATH, PLAYS_FILE_SIZE}};
+const uint32_t INTERFACE_CARD_FILE_COUNT = 2;
 /* 'CRN4' vale para los dos: el archivo con claves solo anade bytes al final, que en uno
  * anterior estan a cero (clave desconocida). */
 static const uint8_t MAGIC[4] = {'C', 'R', 'N', '4'};
@@ -149,7 +151,7 @@ static uint32_t album_key(uint16_t album)
     return library_album_key(library(), album);
 }
 
-static uint32_t track_key(uint16_t track)
+uint32_t store_track_key(uint16_t track)
 {
     LibraryTrack record;
     if (!library_read_track(library(), track, &record) ||
@@ -269,7 +271,7 @@ static bool fill_keys(void)
     }
     for (int index = 0; index < store.track_count; index++) {
         if (track_keys[index] == 0) {
-            track_keys[index] = track_key(store.tracks[index]);
+            track_keys[index] = store_track_key(store.tracks[index]);
             filled = true;
         }
     }
@@ -431,7 +433,7 @@ void store_load(void)
     find_again(store.recents, recent_keys, &store.recent_count, library_total(LIBRARY_ALBUMS),
                album_key);
     find_again(store.tracks, track_keys, &store.track_count, library_total(LIBRARY_TRACKS),
-               track_key);
+               store_track_key);
     save();
 }
 
@@ -560,7 +562,7 @@ bool store_toggle_track(uint16_t track)
         }
         store.track_count--;
     } else if (store.track_count < STORE_TRACK_CAPACITY) {
-        track_keys[store.track_count] = track_key(track);
+        track_keys[store.track_count] = store_track_key(track);
         store.tracks[store.track_count++] = track;
     } else {
         return false;

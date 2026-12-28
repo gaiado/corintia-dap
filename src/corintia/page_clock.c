@@ -16,6 +16,7 @@ typedef enum ClockField {
     CLOCK_DAY,
     CLOCK_HOUR,
     CLOCK_MINUTE,
+    CLOCK_ZONE, /* para que la hora cuadre al sincronizar con un ordenador */
     CLOCK_FIELD_COUNT
 } ClockField;
 
@@ -26,11 +27,17 @@ typedef struct FieldRange {
 } FieldRange;
 
 static const FieldRange FIELDS[CLOCK_FIELD_COUNT] = {
-    {"Año", 2025, 2099}, {"Mes", 1, 12}, {"Día", 1, 31}, {"Hora", 0, 23}, {"Minuto", 0, 59}};
+    {"Año", 2025, 2099}, {"Mes", 1, 12},    {"Día", 1, 31},
+    {"Hora", 0, 23},     {"Minuto", 0, 59}, {"Zona horaria", 1, TIME_ZONE_OPTION_COUNT - 1}};
+
+enum {
+    ZONE_BYTES = 12
+};
 
 static const WallCivil FIRST_DAY = {.year = 2026, .month = 1, .day = 1};
 
 static WallCivil draft;
+static uint8_t draft_zone;
 
 static int value_of(ClockField field)
 {
@@ -43,6 +50,8 @@ static int value_of(ClockField field)
         return draft.day;
     case CLOCK_HOUR:
         return draft.hour;
+    case CLOCK_ZONE:
+        return draft_zone;
     default:
         return draft.minute;
     }
@@ -62,6 +71,9 @@ static void set_value(ClockField field, int value)
         break;
     case CLOCK_HOUR:
         draft.hour = (uint8_t)value;
+        break;
+    case CLOCK_ZONE:
+        draft_zone = (uint8_t)value;
         break;
     default:
         draft.minute = (uint8_t)value;
@@ -88,10 +100,18 @@ static void clock_row(const void *context, int index, Row *row)
     text_copy(row->label, sizeof row->label, tr(FIELDS[index].label));
     StringBuilder value = string_builder_make(row->value, sizeof row->value);
     string_builder_append(&value, editing ? "‹ " : "");
-    if (value_of((ClockField)index) < 10) {
-        string_builder_append_char(&value, '0');
+    if (index == CLOCK_ZONE) {
+        char zone[ZONE_BYTES] = "—";
+        if (draft_zone != TIME_ZONE_UNSET) {
+            wall_clock_zone_text(draft_zone, zone, sizeof zone);
+        }
+        string_builder_append(&value, zone);
+    } else {
+        if (value_of((ClockField)index) < 10) {
+            string_builder_append_char(&value, '0');
+        }
+        string_builder_append_unsigned(&value, (uint32_t)value_of((ClockField)index));
     }
-    string_builder_append_unsigned(&value, (uint32_t)value_of((ClockField)index));
     string_builder_append(&value, editing ? " ›" : "");
 }
 
@@ -106,6 +126,7 @@ static void clock_enter(PageState *state)
         draft = FIRST_DAY;
     }
     draft.second = 0;
+    draft_zone = services.settings.settings.options[OPTION_TIME_ZONE];
     list_reset(&state->list, model_of(state));
 }
 
@@ -123,6 +144,10 @@ static void clock_prepare(PageState *state, PageView *view)
 static void turn_value(ClockField field, int direction)
 {
     FieldRange range = FIELDS[field];
+    if (field == CLOCK_ZONE && draft_zone == TIME_ZONE_UNSET) {
+        draft_zone = WALL_CLOCK_ZONE_UTC; /* sin zona elegida se empieza a contar desde UTC */
+        return;
+    }
     int value = value_of(field) + direction;
     set_value(field, value > range.high ? range.low : value < range.low ? range.high : value);
     while (!wall_clock_civil_valid(&draft) && draft.day > 1) {
@@ -133,8 +158,7 @@ static void turn_value(ClockField field, int direction)
 static void commit(void)
 {
     Settings *settings = &services.settings.settings;
-    (void)clock_store_set(&services.clock, settings, &draft, settings->options[OPTION_TIME_ZONE],
-                          services.now_ms);
+    (void)clock_store_set(&services.clock, settings, &draft, draft_zone, services.now_ms);
     (void)settings_store_save(&services.settings);
 }
 

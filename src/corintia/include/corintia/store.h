@@ -68,6 +68,8 @@ bool store_pinned(BrowseQuery list);
 bool store_toggle_pin(BrowseQuery list);
 /* Pone el album el primero de los recientes. */
 void store_note_album(uint16_t album);
+/* La clave de una pista: sale del nombre de su archivo, no de su posicion. 0 si no hay. */
+uint32_t store_track_key(uint16_t track);
 bool store_track_favorite(uint16_t track);
 /* Marca o desmarca la pista como favorita; false si ya no cabe ninguna mas. */
 bool store_toggle_track(uint16_t track);

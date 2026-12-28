@@ -50,6 +50,9 @@ typedef enum Setting {
     SETTING_ALBUMS,
     SETTING_LANGUAGE,
     SETTING_CLOCK,
+    SETTING_START_SCREEN,
+    SETTING_POWER_HOLD,
+    SETTING_USB_PROMPT,
     SETTING_ABOUT,
     SETTING_RESET,
     SETTING_COUNT
@@ -93,6 +96,9 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_ALBUMS] = {ROW_SIMPLE, "Álbumes"},
     [SETTING_LANGUAGE] = {ROW_SIMPLE, "Idioma"},
     [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
+    [SETTING_START_SCREEN] = {ROW_SIMPLE, "Al encender"},
+    [SETTING_POWER_HOLD] = {ROW_TOGGLE, "Encender manteniendo"},
+    [SETTING_USB_PROMPT] = {ROW_TOGGLE, "Preguntar al conectar USB"},
     [SETTING_ABOUT] = {ROW_SIMPLE, "Acerca de"},
     [SETTING_RESET] = {ROW_SIMPLE, "Restablecer…"},
 };
@@ -143,7 +149,8 @@ static const GroupInfo GROUPS[GROUP_COUNT] = {
     [GROUP_LIBRARY] = {"Biblioteca", ICON_NOTE, {SETTING_RESCAN, SETTING_TRACKS, SETTING_ALBUMS}},
     [GROUP_SYSTEM] = {"Sistema",
                       ICON_INFO,
-                      {SETTING_LANGUAGE, SETTING_CLOCK, SETTING_ABOUT, SETTING_RESET}},
+                      {SETTING_LANGUAGE, SETTING_CLOCK, SETTING_START_SCREEN, SETTING_POWER_HOLD,
+                       SETTING_USB_PROMPT, SETTING_ABOUT, SETTING_RESET}},
 };
 
 static Settings *settings(void)
@@ -245,6 +252,11 @@ static void value_text(Setting setting, char *text, size_t capacity)
         text_count(text, capacity, browse_count(library(), browse_root_query(BROWSE_ALBUMS)), "",
                    "");
         break;
+    case SETTING_START_SCREEN:
+        text_copy(text, capacity,
+                  settings()->start_screen == START_NOW_PLAYING ? tr("Reproduciendo")
+                                                                : tr("Inicio"));
+        break;
     case SETTING_ABOUT:
         text_copy(text, capacity, CORINTIA_VERSION);
         break;
@@ -302,6 +314,10 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_LIST_COVERS];
     case SETTING_REST:
         return store.options[STORE_REST_SCREEN];
+    case SETTING_POWER_HOLD:
+        return settings()->options[OPTION_POWER_ON] == POWER_ON_HOLD;
+    case SETTING_USB_PROMPT:
+        return settings()->options[OPTION_USB_PROMPT] == USB_PROMPT_ON;
     case SETTING_BAR_PERCENT:
         return store.options[STORE_BAR_PERCENT];
     case SETTING_BAR_CLOCK:
@@ -448,6 +464,18 @@ static void change(Setting setting)
     case SETTING_LIGHT:
         now->options[OPTION_THEME] =
             now->options[OPTION_THEME] == THEME_LIGHT ? THEME_DARK : THEME_LIGHT;
+        break;
+    case SETTING_START_SCREEN:
+        now->start_screen =
+            now->start_screen == START_NOW_PLAYING ? START_MAIN_MENU : START_NOW_PLAYING;
+        break;
+    case SETTING_POWER_HOLD:
+        now->options[OPTION_POWER_ON] =
+            now->options[OPTION_POWER_ON] == POWER_ON_HOLD ? POWER_ON_PRESS : POWER_ON_HOLD;
+        break;
+    case SETTING_USB_PROMPT:
+        now->options[OPTION_USB_PROMPT] =
+            now->options[OPTION_USB_PROMPT] == USB_PROMPT_ON ? USB_PROMPT_OFF : USB_PROMPT_ON;
         break;
     case SETTING_GAIN:
         now->gain = (GainLevel)((now->gain + 1) % GAIN_LEVEL_COUNT);
