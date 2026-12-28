@@ -165,7 +165,6 @@ const Translation TRANSLATIONS[] = {
     {"Porcentaje de batería", "Battery percentage"},
     {"Preparando la tarjeta", "Preparing the card"},
     {"Preparando las carátulas…", "Preparing the covers…"},
-    {"Probar el reloj", "Test the clock"},
     {"Propio", "Custom"},
     {"Quitado de Inicio", "Removed from Home"},
     {"Quitar de Inicio", "Remove from Home"},
