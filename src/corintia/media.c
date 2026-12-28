@@ -1,4 +1,6 @@
 #include "corintia/media.h"
+#include "corintia/lang.h"
+#include "corintia/text.h"
 
 #include "corintia/services.h"
 
@@ -24,6 +26,13 @@ bool media_track(uint16_t track, TrackText *text)
     }
     if (library_read_group(library(), LIBRARY_ARTISTS, record.artist, &artist)) {
         (void)library_read_string(library(), artist.name, text->artist, sizeof text->artist);
+    }
+    /* Sin etiquetas el motor ya pone el nombre del archivo como titulo; lo demas se dice. */
+    if (text->artist[0] == '\0') {
+        text_copy(text->artist, sizeof text->artist, tr("Artista desconocido"));
+    }
+    if (text->album[0] == '\0') {
+        text_copy(text->album, sizeof text->album, tr("Álbum desconocido"));
     }
     return true;
 }

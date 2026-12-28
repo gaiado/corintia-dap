@@ -1,9 +1,11 @@
 #include "corintia/theme.h"
 
+/* Valores de los esquemas Breeze Dark y Breeze Light de KDE; docs/colores.md dice cuales
+ * y donde Corintia se aparta a proposito. */
 static const Palette DARK = {
-    .view = COLOR_RGB(0x1b, 0x1e, 0x20),
-    .header = COLOR_RGB(0x31, 0x36, 0x3b),
-    .panel = COLOR_RGB(0x2a, 0x2e, 0x32),
+    .view = COLOR_RGB(0x14, 0x16, 0x18),
+    .header = COLOR_RGB(0x29, 0x2c, 0x30),
+    .panel = COLOR_RGB(0x20, 0x23, 0x26),
     .line = COLOR_RGB(0x40, 0x46, 0x4c),
     .text = COLOR_RGB(0xfc, 0xfc, 0xfc),
     .dim = COLOR_RGB(0xa1, 0xa9, 0xb1),
@@ -14,7 +16,7 @@ static const Palette DARK = {
 };
 
 static const Palette LIGHT = {
-    .view = COLOR_RGB(0xfc, 0xfc, 0xfc),
+    .view = COLOR_RGB(0xff, 0xff, 0xff),
     .header = COLOR_RGB(0xde, 0xe0, 0xe2),
     .panel = COLOR_RGB(0xef, 0xf0, 0xf1),
     .line = COLOR_RGB(0xbc, 0xc0, 0xc4),

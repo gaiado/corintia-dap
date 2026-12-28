@@ -187,5 +187,7 @@
   "Por álbum": "Per album",
   "Centro": "Centre",
   "Izq. ": "L ",
-  "Der. ": "R "
+  "Der. ": "R ",
+  "Artista desconocido": "Unknown artist",
+  "Álbum desconocido": "Unknown album"
 }
