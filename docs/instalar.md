@@ -13,6 +13,17 @@ la herramienta `rkdeveloptool` parcheada y el firmware oficial de Fosi) está en
 de instalar nada. El firmware oficial de Fosi Audio se puede descargar, y las versiones de
 NeoDial desde la 1.2.0 lo incluyen para emergencias.
 
+## Preparar la herramienta de rescate (Linux)
+
+```
+tools/rescate.sh     # compila rkdeveloptool parcheado en .toolchain/rkdeveloptool/
+```
+
+No pide permisos de administrador para compilar. Para **usarla** sí hace falta acceso al
+puerto USB: o se ejecuta con `sudo`, o se añade una regla de udev para el identificador
+`2207:262d`. Con el Neo en modo de recuperación, `rkdeveloptool ld` debe listarlo y
+`rkdeveloptool td` debe decir `Test Device OK.`; si no, no sigas.
+
 ## Generar la imagen
 
 ```

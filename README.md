@@ -79,6 +79,7 @@ python3 -m venv .venv && .venv/bin/pip install fonttools pillow
 .venv/bin/python tools/build_assets.py   # regenera fuentes e iconos
 python3 tools/build_strings.py           # regenera la tabla de traducciones (--check la comprueba)
 tools/comprobar.sh                       # todo lo que debe pasar antes de subir un cambio
+tools/rescate.sh                         # compila la herramienta de rescate (rkdeveloptool)
 tools/capturas.sh                        # regenera docs/capturas
 ```
 
