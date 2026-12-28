@@ -16,7 +16,9 @@
 /* Reproduciendo: caratula grande, que suena y cuanto falta.
  * OK pausa o sigue; girar la rueda abre la lista de lo que suena; Power vuelve. */
 enum {
-    COVER_SIDE = 150, /* deja sitio al renglon de etiquetas bajo el album */
+    /* La caratula se pinta al tamano con que el motor la guarda, sin ampliarla: asi se ve
+     * nitida. Deja sitio al renglon de etiquetas bajo el album. */
+    COVER_SIDE = COVER_FULL_SIZE,
     COVER_LEFT = (SCREEN_WIDTH - COVER_SIDE) / 2,
     COVER_TOP = HEADER_HEIGHT + 8,
     TITLE_TOP = COVER_TOP + COVER_SIDE + 8,
@@ -150,7 +152,7 @@ static void draw_cover(Canvas *canvas)
 {
     Rect area = {COVER_LEFT, COVER_TOP, COVER_SIDE, COVER_SIDE};
     if (playing.has_cover) {
-        draw_image_smooth(canvas, playing.cover, area);
+        draw_image(canvas, playing.cover, area);
     } else {
         draw_cover_placeholder(canvas, area);
     }
