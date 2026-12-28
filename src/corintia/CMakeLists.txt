@@ -29,7 +29,8 @@ add_library(corintia_app STATIC
     sheet_letters.c
     sheet_seek.c
     text.c
-    theme.c)
+    theme.c
+    usb.c)
 target_include_directories(corintia_app PUBLIC include)
 target_compile_definitions(corintia_app PUBLIC CORINTIA_VERSION="${ECHO_FIRMWARE_VERSION}")
 if(CMAKE_CROSSCOMPILING)

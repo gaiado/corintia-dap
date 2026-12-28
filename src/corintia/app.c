@@ -23,6 +23,7 @@
 #include "corintia/store.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
+#include "corintia/usb.h"
 #include "engine/card_files.h"
 #include "gfx/strip_renderer.h"
 #include "hal/audio.h"
@@ -422,40 +423,70 @@ struct ListenHistory *app_history_to_export(void)
     return NULL;
 }
 
+/* ---- Enchufado a un ordenador: lo pide y lo mueve el motor ---- */
+
+static bool next_action(InputAction *action)
+{
+    HalKeyTransition transition;
+    while (hal_input_next_transition(&transition)) {
+        input_key(&app.input, transition);
+    }
+    input_update(&app.input, hal_clock_milliseconds());
+    return input_next(&app.input, action);
+}
+
 void app_remember_dac_volume(uint8_t level)
 {
-    (void)level;
+    services.settings.settings.dac_volume = level;
+    (void)settings_store_save(&services.settings);
 }
 
 uint32_t app_dac_keys_start(void)
 {
-    return 0;
+    input_init(&app.input);
+    return settings_screen_timeout_ms(&services.settings.settings);
 }
 
 AppDacKey app_dac_next_key(void)
 {
-    return APP_DAC_KEY_NONE;
+    InputAction action;
+    return next_action(&action) ? usb_dac_key(action) : APP_DAC_KEY_NONE;
 }
 
 void app_dac_keys_stop(void)
 {
+    input_init(&app.input);
 }
 
 void app_choice_show(const char *title, const StringId *options, int count, int current)
 {
-    (void)title;
-    (void)options;
-    (void)count;
-    (void)current;
+    usb_choice_open(title, options, count, current);
+    input_init(&app.input);
+    app_wake();
+}
+
+static void draw_choice(void *context, Canvas *canvas)
+{
+    (void)context;
+    canvas_clear(canvas, COLOR_VIEW);
+    usb_choice_draw(canvas);
 }
 
 int app_choice_step(void)
 {
-    return -1;
+    InputAction action;
+    while (usb_choice_result() < 0 && next_action(&action)) {
+        usb_choice_input(action);
+    }
+    usb_choice_prepare();
+    render_with(draw_choice);
+    return usb_choice_result();
 }
 
 void app_choice_close(void)
 {
+    input_init(&app.input);
+    app_wake();
 }
 
 void app_request_rescan(void)
