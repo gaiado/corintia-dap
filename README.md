@@ -28,7 +28,7 @@ directo, pensado para moverse rápido por bibliotecas grandes con una rueda y un
 ```
 
 Hace falta `cmake`, un compilador de C y SDL2. En el simulador: flechas o rueda del ratón
-para girar, Intro para OK.
+para girar, Intro para OK, P para Power, + y − para el volumen.
 
 ## Cómo está hecho
 
