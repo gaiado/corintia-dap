@@ -50,6 +50,8 @@ void nav_start(const PageClass *home);
 void nav_push(const PageClass *page, PageState state);
 /* Vuelve una pagina atras. Devuelve false si ya estaba en Inicio. */
 bool nav_back(void);
+/* Vuelve hasta `page` si esta en el camino; false, y no cambia nada, si no esta. */
+bool nav_back_to(const PageClass *page);
 void nav_home(void);
 void nav_open_sheet(const PageClass *sheet, PageState state);
 void nav_close_sheet(void);

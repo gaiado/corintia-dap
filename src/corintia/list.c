@@ -119,8 +119,12 @@ void list_jump(ListView *view, ListModel model, int index)
 /* Ajusta `top` para que el cursor quede dentro de `height` y no sobre hueco al final. */
 static void keep_cursor_visible(ListView *view, ListModel model, int count, int height)
 {
+    if (count == 0) {
+        *view = (ListView){0};
+        return;
+    }
     if (view->cursor >= count) {
-        view->cursor = count > 0 ? count - 1 : 0;
+        view->cursor = count - 1;
     }
     if (view->top > view->cursor) {
         view->top = view->cursor;
@@ -129,15 +133,21 @@ static void keep_cursor_visible(ListView *view, ListModel model, int count, int 
         view->top == view->cursor) {
         view->top--;
     }
-    for (;;) {
-        int used = 0;
-        for (int index = view->top; index <= view->cursor; index++) {
-            used += height_of(kind_at(model, index));
-        }
-        if (used <= height || view->top >= view->cursor) {
+    /* La fila mas alta desde la que el cursor aun cabe: se cuenta hacia atras desde el, que
+     * son unas pocas filas. Contar desde `top` hacia delante costaba leer media lista por
+     * cada fila de distancia: al dar la vuelta desde la primera fila de una lista larga el
+     * aparato pasaba mas de diez segundos leyendo la tarjeta y se daba por atascado. */
+    int lowest = view->cursor;
+    int reach = height_of(kind_at(model, lowest));
+    while (lowest > 0) {
+        reach += height_of(kind_at(model, lowest - 1));
+        if (reach > height) {
             break;
         }
-        view->top++;
+        lowest--;
+    }
+    if (view->top < lowest) {
+        view->top = lowest;
     }
     while (view->top > 0) {
         int used = 0;

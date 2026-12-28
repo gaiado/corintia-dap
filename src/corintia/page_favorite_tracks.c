@@ -52,7 +52,9 @@ static void tracks_prepare(PageState *state, PageView *view)
 
 static void tracks_input(PageState *state, InputAction action)
 {
-    bool any = store.track_count > 0;
+    /* Dos gestos pueden llegar antes de repintar: tras quitar la ultima, el cursor aun
+     * apunta a una fila que ya no existe. */
+    bool any = state->list.cursor < store.track_count;
     switch (action.kind) {
     case INPUT_TURN:
         list_turn(&state->list, MODEL, action.direction, action.fast);
