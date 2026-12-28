@@ -19,6 +19,9 @@ typedef enum Setting {
     SETTING_SOUND,
     SETTING_GAIN,
     SETTING_OUTPUT,
+    SETTING_REPLAY_GAIN,
+    SETTING_BALANCE,
+    SETTING_FILTER,
     SETTING_BLUETOOTH,
     SETTING_EQUALIZER,
     SETTING_SCREEN,
@@ -54,6 +57,9 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_SOUND] = {ROW_SECTION, "Sonido"},
     [SETTING_GAIN] = {ROW_SIMPLE, "Ganancia"},
     [SETTING_OUTPUT] = {ROW_SIMPLE, "Salida"},
+    [SETTING_REPLAY_GAIN] = {ROW_SIMPLE, "Igualar volumen"},
+    [SETTING_BALANCE] = {ROW_SLIDER, "Balance"},
+    [SETTING_FILTER] = {ROW_SIMPLE, "Filtro del DAC"},
     [SETTING_BLUETOOTH] = {ROW_SIMPLE, "Bluetooth"},
     [SETTING_EQUALIZER] = {ROW_SIMPLE, "Ecualizador"},
     [SETTING_SCREEN] = {ROW_SECTION, "Pantalla y energía"},
@@ -95,8 +101,22 @@ static void duration_text(char *text, size_t capacity, uint32_t seconds)
     }
 }
 
+/* Centro, o cuantos pasos hacia la izquierda (I) o la derecha (D). */
+static void balance_text(char *text, size_t capacity)
+{
+    int offset = settings()->balance - SETTINGS_BALANCE_CENTER;
+    if (offset == 0) {
+        text_copy(text, capacity, tr("Centro"));
+        return;
+    }
+    StringBuilder builder = string_builder_make(text, capacity);
+    string_builder_append(&builder, offset < 0 ? tr("Izq. ") : tr("Der. "));
+    string_builder_append_unsigned(&builder, (uint32_t)(offset < 0 ? -offset : offset));
+}
+
 static void value_text(Setting setting, char *text, size_t capacity)
 {
+    static const char *const REPLAY_GAIN[] = {"No", "Por pista", "Por álbum"};
     static const char *const REPEAT[] = {"No", "Una pista", "Todo"};
     static const char *const GAIN[] = {"Baja", "Alta"};
     static const char *const OUTPUT[] = {"Automática", "3,5 mm", "4,4 mm"};
@@ -112,6 +132,16 @@ static void value_text(Setting setting, char *text, size_t capacity)
         break;
     case SETTING_OUTPUT:
         text_copy(text, capacity, tr(OUTPUT[settings()->output % OUTPUT_JACK_COUNT]));
+        break;
+    case SETTING_REPLAY_GAIN:
+        text_copy(text, capacity,
+                  tr(REPLAY_GAIN[settings()->options[OPTION_REPLAY_GAIN] % REPLAY_GAIN_COUNT]));
+        break;
+    case SETTING_BALANCE:
+        balance_text(text, capacity);
+        break;
+    case SETTING_FILTER:
+        text_count(text, capacity, settings()->filter + 1u, "", "");
         break;
     case SETTING_BLUETOOTH:
         text_copy(text, capacity, bluetooth_summary());
@@ -172,7 +202,8 @@ static bool is_on(const PageState *state, Setting setting)
     case SETTING_COVERS:
         return store.options[STORE_LIST_COVERS];
     case SETTING_BRIGHTNESS:
-        return state->subject != 0; /* cambiando el brillo */
+    case SETTING_BALANCE:
+        return state->subject == (int)setting; /* el deslizador que se esta cambiando */
     default:
         return false;
     }
@@ -184,8 +215,13 @@ static void settings_row(const void *context, int index, Row *row)
     *row = row_blank(ROWS[index].kind);
     text_copy(row->label, sizeof row->label, tr(ROWS[index].label));
     row->on = is_on(state, (Setting)index);
-    row->level = (uint8_t)(settings()->brightness - SETTINGS_BRIGHTNESS_MIN);
-    row->levels = SETTINGS_BRIGHTNESS_MAX - SETTINGS_BRIGHTNESS_MIN;
+    if (index == SETTING_BALANCE) {
+        row->level = settings()->balance;
+        row->levels = SETTINGS_BALANCE_STEPS - 1;
+    } else {
+        row->level = (uint8_t)(settings()->brightness - SETTINGS_BRIGHTNESS_MIN);
+        row->levels = SETTINGS_BRIGHTNESS_MAX - SETTINGS_BRIGHTNESS_MIN;
+    }
     value_text((Setting)index, row->value, sizeof row->value);
 }
 
@@ -257,6 +293,13 @@ static void change(Setting setting)
     case SETTING_OUTPUT:
         now->output = (OutputJack)((now->output + 1) % OUTPUT_JACK_COUNT);
         break;
+    case SETTING_REPLAY_GAIN:
+        now->options[OPTION_REPLAY_GAIN] =
+            (uint8_t)((now->options[OPTION_REPLAY_GAIN] + 1) % REPLAY_GAIN_COUNT);
+        break;
+    case SETTING_FILTER:
+        now->filter = (uint8_t)((now->filter + 1) % DAC_FILTER_COUNT);
+        break;
     case SETTING_SCREEN_TIMEOUT:
         now->screen_timeout = (uint8_t)((now->screen_timeout + 1) % SCREEN_TIMEOUT_OPTION_COUNT);
         break;
@@ -269,13 +312,23 @@ static void change(Setting setting)
     services_apply_settings();
 }
 
-/* El brillo se ve al momento mientras se gira y se guarda al fijarlo. */
-static void turn_brightness(int direction)
+static uint8_t stepped(int value, int direction, int low, int high)
 {
-    int brightness = settings()->brightness + direction;
-    brightness = brightness > SETTINGS_BRIGHTNESS_MAX ? SETTINGS_BRIGHTNESS_MAX : brightness;
-    brightness = brightness < SETTINGS_BRIGHTNESS_MIN ? SETTINGS_BRIGHTNESS_MIN : brightness;
-    settings()->brightness = (uint8_t)brightness;
+    value += direction;
+    return (uint8_t)(value > high ? high : value < low ? low : value);
+}
+
+/* Un deslizador (brillo o balance) se nota al momento mientras se gira y se guarda al
+ * fijarlo. `subject` dice cual se esta cambiando; 0, ninguno. */
+static void turn_slider(Setting setting, int direction)
+{
+    if (setting == SETTING_BALANCE) {
+        settings()->balance =
+            stepped(settings()->balance, direction, 0, SETTINGS_BALANCE_STEPS - 1);
+    } else {
+        settings()->brightness = stepped(settings()->brightness, direction, SETTINGS_BRIGHTNESS_MIN,
+                                         SETTINGS_BRIGHTNESS_MAX);
+    }
     settings_store_apply_hardware(settings());
 }
 
@@ -285,14 +338,14 @@ static void settings_input(PageState *state, InputAction action)
     switch (action.kind) {
     case INPUT_TURN:
         if (sliding) {
-            turn_brightness(action.direction);
+            turn_slider((Setting)state->subject, action.direction);
         } else {
             list_move(&state->list, model_of(state), action.direction);
         }
         break;
     case INPUT_OK:
-        if (state->list.cursor == SETTING_BRIGHTNESS) {
-            state->subject = !sliding;
+        if (ROWS[state->list.cursor].kind == ROW_SLIDER) {
+            state->subject = sliding ? 0 : state->list.cursor;
             services_apply_settings();
         } else {
             change((Setting)state->list.cursor);

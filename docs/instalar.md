@@ -1,0 +1,51 @@
+# Instalar Corintia en el Fosi DAP Neo
+
+> **Aviso.** Estas instrucciones siguen las de NeoDial, el proyecto del que Corintia toma
+> el motor, y **todavía no se han probado con una imagen de Corintia en un aparato real**.
+> Corintia no es de Fosi Audio ni tiene su respaldo; instalarlo es bajo tu responsabilidad.
+
+## Antes de empezar: cómo se vuelve atrás
+
+El chip del reproductor tiene un modo de recuperación que no se puede sobrescribir, así que
+siempre se puede volver a escribir un firmware. La guía completa (cómo entrar en ese modo,
+la herramienta `rkdeveloptool` parcheada y el firmware oficial de Fosi) está en
+[NeoDial/docs/going-back-to-stock.md](../NeoDial/docs/going-back-to-stock.md). Léela antes
+de instalar nada. El firmware oficial de Fosi Audio se puede descargar, y las versiones de
+NeoDial desde la 1.2.0 lo incluyen para emergencias.
+
+## Generar la imagen
+
+```
+tools/toolchain.sh   # una vez: compilador ARM en .toolchain/ (Ubuntu/Debian, sin sudo)
+./firmware.sh        # deja la imagen en build/corintia/
+```
+
+| Archivo | Para qué sirve |
+|---|---|
+| `build/corintia/DP3_Vnnn.IMG` | La imagen que instala el propio reproductor |
+| `build/corintia/neo_slot.bin` | La misma imagen para escribirla en modo de recuperación |
+| `build/corintia/SHA256SUMS.txt` | Sumas para comprobar que la copia llegó entera |
+
+## Instalar
+
+1. Conecta el Neo por USB con el firmware que tenga funcionando.
+2. Copia `DP3_Vnnn.IMG` a la raíz del **almacenamiento interno** (no a la tarjeta microSD).
+3. Expulsa la unidad, desenchufa, y apaga y enciende el Neo. El firmware lo instala y
+   arranca Corintia.
+
+Para actualizar desde Corintia se hace igual: al enchufarlo elige «Pasar archivos», copia la
+imagen nueva, expulsa y desenchufa.
+
+## Qué comprobar después
+
+- Arranca y, la primera vez, pregunta el idioma y enseña los gestos.
+- Con tarjeta, lee la música y aparece Inicio con el número de pistas.
+- La rueda, OK, Vol + y −, y Power hacen lo que dice la bienvenida.
+- Suena por las dos salidas (3,5 mm y 4,4 mm).
+- Al enchufarlo al ordenador aparece «Ordenador conectado».
+
+## Si no arranca
+
+Entra en modo de recuperación (apagado, mantén Vol +, Vol − y OK y enchufa el cable) y
+escribe `neo_slot.bin`, o el firmware de fábrica, en las dos copias, como explica la guía
+de NeoDial enlazada arriba. Usa solo los comandos que da esa guía.

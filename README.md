@@ -38,7 +38,8 @@ tools/toolchain.sh   # una vez: deja el compilador ARM en .toolchain/ (Ubuntu/De
 ```
 
 Al terminar imprime cuánto ocupa cada zona de memoria del reproductor. Con GCC 14.2 el
-código ocupa 132,5 KB de 157,3 KB. El firmware **no se ha probado todavía en el aparato**.
+código ocupa unos 143 KB de 157,3 KB. El firmware **no se ha probado todavía en el aparato**;
+cómo instalarlo y cómo volver atrás está en [docs/instalar.md](docs/instalar.md).
 
 La línea «scenes after np_faces … OVER» de ese informe se refiere a las escenas de los
 temas del motor, que Corintia no usa.
