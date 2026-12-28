@@ -8,6 +8,7 @@
 #include "corintia/notice.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
+#include "corintia/store.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
 
@@ -247,7 +248,8 @@ static void browse_input(PageState *state, InputAction action)
 {
     switch (action.kind) {
     case INPUT_TURN:
-        if (action.fast && browse_has_letters(state->query.kind)) {
+        if (action.fast && store.options[STORE_FAST_INDEX] &&
+            browse_has_letters(state->query.kind)) {
             nav_open_sheet(&SHEET_LETTERS,
                            (PageState){.query = state->query, .subject = state->list.cursor});
             break;

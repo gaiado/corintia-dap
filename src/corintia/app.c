@@ -339,6 +339,11 @@ static void read_input(void)
     InputAction action;
     bool was_asleep = app.asleep;
     while (input_next(&app.input, &action)) {
+        /* Si asi se ha pedido, OK con la pantalla apagada pausa o sigue y no la enciende. */
+        if (was_asleep && action.kind == INPUT_OK && store.options[STORE_OK_PAUSES_ASLEEP]) {
+            player_toggle_pause(&services.player);
+            continue;
+        }
         touched = true;
         /* Con la pantalla apagada el primer gesto solo la enciende; el volumen si actua. */
         if (!was_asleep || works_asleep(action.kind)) {

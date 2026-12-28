@@ -35,6 +35,8 @@ typedef enum Setting {
     SETTING_LISTS,
     SETTING_WRAP,
     SETTING_COVERS,
+    SETTING_FAST_INDEX,
+    SETTING_OK_ASLEEP,
     SETTING_GESTURES,
     SETTING_LIBRARY,
     SETTING_RESCAN,
@@ -74,6 +76,8 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_LISTS] = {ROW_SECTION, "Listas y controles"},
     [SETTING_WRAP] = {ROW_TOGGLE, "Listas circulares"},
     [SETTING_COVERS] = {ROW_TOGGLE, "Carátulas en las listas"},
+    [SETTING_FAST_INDEX] = {ROW_TOGGLE, "Índice al girar rápido"},
+    [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
     [SETTING_GESTURES] = {ROW_SIMPLE, "Ver los gestos…"},
     [SETTING_LIBRARY] = {ROW_SECTION, "Biblioteca"},
     [SETTING_RESCAN] = {ROW_SIMPLE, "Volver a leer la tarjeta"},
@@ -205,6 +209,10 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_LIST_COVERS];
     case SETTING_REST:
         return store.options[STORE_REST_SCREEN];
+    case SETTING_FAST_INDEX:
+        return store.options[STORE_FAST_INDEX];
+    case SETTING_OK_ASLEEP:
+        return store.options[STORE_OK_PAUSES_ASLEEP];
     case SETTING_BRIGHTNESS:
     case SETTING_BALANCE:
         return state->subject == (int)setting; /* el deslizador que se esta cambiando */
@@ -279,6 +287,12 @@ static void change(Setting setting)
         return;
     case SETTING_REST:
         store_toggle_option(STORE_REST_SCREEN);
+        return;
+    case SETTING_FAST_INDEX:
+        store_toggle_option(STORE_FAST_INDEX);
+        return;
+    case SETTING_OK_ASLEEP:
+        store_toggle_option(STORE_OK_PAUSES_ASLEEP);
         return;
     case SETTING_COVERS:
         store_toggle_option(STORE_LIST_COVERS);
