@@ -11,8 +11,10 @@ enum {
     PIN_COUNT_AT = 9,
     RECENT_COUNT_AT = 10,
     TRACK_COUNT_AT = 11,
-    OPTIONS_AT = 12, /* un bit por opcion que no esta como viene de fabrica */
+    OPTIONS_AT = 12, /* un bit por opcion que no esta como viene de fabrica; sigue en 14 */
     CHOICES_AT = 13, /* dos bits por eleccion */
+    MORE_OPTIONS_AT = 14,
+    BITS_PER_BYTE = 8,
     PINS_AT = 16,
     PIN_BYTES = 6,
     RECENTS_AT = PINS_AT + STORE_PIN_CAPACITY * PIN_BYTES,
@@ -30,11 +32,14 @@ static const uint8_t MAGIC[4] = {'C', 'R', 'N', '3'};
 Store store;
 
 /* Como viene cada opcion de fabrica. */
+_Static_assert(STORE_OPTION_COUNT <= 16, "las opciones caben en dos bytes");
+
 static const bool DEFAULTS[STORE_OPTION_COUNT] = {
     [STORE_WRAP_LISTS] = true,           [STORE_LIST_COVERS] = true,
     [STORE_REST_SCREEN] = false,         [STORE_FAST_INDEX] = true,
     [STORE_OK_PAUSES_ASLEEP] = false,    [STORE_EASY_FAST_SPIN] = false,
-    [STORE_WHEEL_LOCKED_ASLEEP] = false,
+    [STORE_WHEEL_LOCKED_ASLEEP] = false, [STORE_BAR_PERCENT] = false,
+    [STORE_BAR_CLOCK] = false,           [STORE_BAR_PLAYBACK] = true,
 };
 
 enum {
@@ -49,6 +54,12 @@ static const uint8_t CHOICE_VALUES[STORE_CHOICE_COUNT] = {
     [STORE_HOLD_TIME] = 3,
     [STORE_ACTIONS_WAIT] = 3,
 };
+
+/* Las ocho primeras opciones van en un byte y las siguientes en otro. */
+static int option_byte(int option)
+{
+    return option < BITS_PER_BYTE ? OPTIONS_AT : MORE_OPTIONS_AT;
+}
 
 static void put16(uint8_t *bytes, uint16_t value)
 {
@@ -79,7 +90,8 @@ static void save(void)
     put32(bytes + FINGERPRINT_AT, library_fingerprint(library()));
     bytes[WELCOMED_AT] = store.welcomed;
     for (int option = 0; option < STORE_OPTION_COUNT; option++) {
-        bytes[OPTIONS_AT] |= (uint8_t)((store.options[option] != DEFAULTS[option]) << option);
+        bytes[option_byte(option)] |=
+            (uint8_t)((store.options[option] != DEFAULTS[option]) << option % BITS_PER_BYTE);
     }
     for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
         bytes[CHOICES_AT] |= (uint8_t)(store.choices[choice] << choice * CHOICE_BITS);
@@ -121,7 +133,8 @@ void store_load(void)
     }
     store.welcomed = bytes[WELCOMED_AT] != 0;
     for (int option = 0; option < STORE_OPTION_COUNT; option++) {
-        store.options[option] = DEFAULTS[option] != ((bytes[OPTIONS_AT] >> option & 1) != 0);
+        store.options[option] =
+            DEFAULTS[option] != ((bytes[option_byte(option)] >> option % BITS_PER_BYTE & 1) != 0);
     }
     for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
         uint8_t value = bytes[CHOICES_AT] >> choice * CHOICE_BITS & CHOICE_MASK;

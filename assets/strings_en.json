@@ -56,7 +56,7 @@
   "Género y año": "Genre and year",
   "Géneros": "Genres",
   "Heavy": "Heavy",
-  "Hora": "Hour",
+  "Hora": "Clock",
   "Idioma": "Language",
   "Información": "Information",
   "Inicio ya tiene tres anclados": "Home already has three pins",
@@ -217,5 +217,8 @@
   "Largo": "Long",
   "Corto": "Short",
   "Larga": "Long",
-  "Corta": "Short"
+  "Corta": "Short",
+  "Barra superior": "Top bar",
+  "Porcentaje de batería": "Battery percentage",
+  "Iconos de reproducción": "Playback icons"
 }

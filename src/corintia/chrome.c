@@ -5,6 +5,7 @@
 #include "core/string_builder.h"
 #include "corintia/draw.h"
 #include "corintia/services.h"
+#include "corintia/store.h"
 #include "corintia/theme.h"
 #include "gfx/text.h"
 
@@ -12,42 +13,62 @@ enum {
     BATTERY_LEFT = SCREEN_WIDTH - MARGIN - 20,
     BATTERY_TOP = 10,
     STATUS_ICON_TOP = (HEADER_HEIGHT - ICON_SIZE) / 2,
-    STATUS_ICON_STEP = ICON_SIZE + 3,
+    STATUS_GAP = 4, /* entre una cosa y la siguiente a la derecha de la barra */
+    PERCENT_BYTES = 6,
     BACK_WIDTH = 14
 };
 
-static int status_icons(Canvas *canvas)
+/* Dibuja lo que va a la derecha de la barra, de derecha a izquierda: bateria, su
+ * porcentaje, los iconos de estado y la hora. Que se ve lo decide Configurar > Barra
+ * superior. Devuelve donde acaba el sitio para el titulo. */
+static int status_area(Canvas *canvas, bool with_clock)
 {
-    int x = BATTERY_LEFT - STATUS_ICON_STEP - 3;
-    if (status.playback.has_track) {
-        bool playing = status.playback.state == PLAYER_PLAYING;
-        draw_icon(canvas, playing ? ICON_PLAY : ICON_PAUSE, x, STATUS_ICON_TOP,
-                  playing ? COLOR_ACCENT : COLOR_DIM);
-        x -= STATUS_ICON_STEP;
+    int text_top = draw_centred_top(FONT_SMALL, 0, HEADER_HEIGHT);
+    int x = BATTERY_LEFT - STATUS_GAP;
+    if (status.battery_known) {
+        draw_battery(canvas, BATTERY_LEFT, BATTERY_TOP, status.battery_percent, status.charging);
+        if (store.options[STORE_BAR_PERCENT]) {
+            char percent[PERCENT_BYTES];
+            StringBuilder builder = string_builder_make(percent, sizeof percent);
+            string_builder_append_unsigned(&builder, status.battery_percent);
+            string_builder_append_char(&builder, '%');
+            draw_text_right(canvas, FONT_SMALL, COLOR_DIM, x, text_top, percent);
+            x -= text_width(FONT_SMALL, percent) + STATUS_GAP;
+        }
     }
-    if (status.playback.repeat != REPEAT_OFF) {
-        draw_icon(canvas, ICON_REPEAT, x, STATUS_ICON_TOP, COLOR_ACCENT);
-        x -= STATUS_ICON_STEP;
+    bool playback = store.options[STORE_BAR_PLAYBACK];
+    const struct {
+        bool shown;
+        IconId icon;
+        Color color;
+    } icons[] = {
+        {playback && status.playback.has_track,
+         status.playback.state == PLAYER_PLAYING ? ICON_PLAY : ICON_PAUSE,
+         status.playback.state == PLAYER_PLAYING ? COLOR_ACCENT : COLOR_DIM},
+        {playback && status.playback.repeat != REPEAT_OFF, ICON_REPEAT, COLOR_ACCENT},
+        {playback && status.playback.shuffle != SHUFFLE_OFF, ICON_SHUFFLE, COLOR_ACCENT},
+        {status.bluetooth, ICON_BLUETOOTH, COLOR_ACCENT},
+    };
+    for (size_t index = 0; index < sizeof icons / sizeof icons[0]; index++) {
+        if (icons[index].shown) {
+            x -= ICON_SIZE;
+            draw_icon(canvas, icons[index].icon, x, STATUS_ICON_TOP, icons[index].color);
+            x -= STATUS_GAP;
+        }
     }
-    if (status.playback.shuffle != SHUFFLE_OFF) {
-        draw_icon(canvas, ICON_SHUFFLE, x, STATUS_ICON_TOP, COLOR_ACCENT);
-        x -= STATUS_ICON_STEP;
+    if (with_clock && store.options[STORE_BAR_CLOCK]) {
+        draw_text_right(canvas, FONT_SMALL, COLOR_DIM, x, text_top, status.clock);
+        x -= text_width(FONT_SMALL, status.clock) + STATUS_GAP;
     }
-    if (status.bluetooth) {
-        draw_icon(canvas, ICON_BLUETOOTH, x, STATUS_ICON_TOP, COLOR_ACCENT);
-        x -= STATUS_ICON_STEP;
-    }
-    return x + STATUS_ICON_STEP;
+    return x;
 }
 
 void chrome_header(Canvas *canvas, const char *title, bool back)
 {
     canvas_fill_rect(canvas, (Rect){0, 0, SCREEN_WIDTH, HEADER_HEIGHT}, COLOR_HEADER);
     draw_divider(canvas, 0, HEADER_HEIGHT - 1, SCREEN_WIDTH);
-    if (status.battery_known) {
-        draw_battery(canvas, BATTERY_LEFT, BATTERY_TOP, status.battery_percent, status.charging);
-    }
-    int right = status_icons(canvas) - ICON_GAP;
+    /* Sin titulo (Inicio) la hora ya ocupa su sitio: no se repite a la derecha. */
+    int right = status_area(canvas, title != NULL) - ICON_GAP;
     int left = MARGIN;
     if (back) {
         draw_icon(canvas, ICON_BACK, MARGIN - 4, STATUS_ICON_TOP, COLOR_TEXT);

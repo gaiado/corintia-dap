@@ -34,6 +34,10 @@ typedef enum Setting {
     SETTING_REST,
     SETTING_AUTO_OFF,
     SETTING_CLOCK,
+    SETTING_BAR,
+    SETTING_BAR_PERCENT,
+    SETTING_BAR_CLOCK,
+    SETTING_BAR_PLAYBACK,
     SETTING_LISTS,
     SETTING_WRAP,
     SETTING_COVERS,
@@ -82,6 +86,10 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_REST] = {ROW_TOGGLE, "Pantalla de reposo"},
     [SETTING_AUTO_OFF] = {ROW_SIMPLE, "Apagado automático"},
     [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
+    [SETTING_BAR] = {ROW_SECTION, "Barra superior"},
+    [SETTING_BAR_PERCENT] = {ROW_TOGGLE, "Porcentaje de batería"},
+    [SETTING_BAR_CLOCK] = {ROW_TOGGLE, "Hora"},
+    [SETTING_BAR_PLAYBACK] = {ROW_TOGGLE, "Iconos de reproducción"},
     [SETTING_LISTS] = {ROW_SECTION, "Listas"},
     [SETTING_WRAP] = {ROW_TOGGLE, "Listas circulares"},
     [SETTING_COVERS] = {ROW_TOGGLE, "Carátulas en las listas"},
@@ -237,6 +245,12 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_LIST_COVERS];
     case SETTING_REST:
         return store.options[STORE_REST_SCREEN];
+    case SETTING_BAR_PERCENT:
+        return store.options[STORE_BAR_PERCENT];
+    case SETTING_BAR_CLOCK:
+        return store.options[STORE_BAR_CLOCK];
+    case SETTING_BAR_PLAYBACK:
+        return store.options[STORE_BAR_PLAYBACK];
     case SETTING_FAST_INDEX:
         return store.options[STORE_FAST_INDEX];
     case SETTING_OK_ASLEEP:
@@ -319,6 +333,15 @@ static void change(Setting setting)
         return;
     case SETTING_REST:
         store_toggle_option(STORE_REST_SCREEN);
+        return;
+    case SETTING_BAR_PERCENT:
+        store_toggle_option(STORE_BAR_PERCENT);
+        return;
+    case SETTING_BAR_CLOCK:
+        store_toggle_option(STORE_BAR_CLOCK);
+        return;
+    case SETTING_BAR_PLAYBACK:
+        store_toggle_option(STORE_BAR_PLAYBACK);
         return;
     case SETTING_BACK:
         /* Si las acciones estaban en Power, ceden el sitio y se avisa. */

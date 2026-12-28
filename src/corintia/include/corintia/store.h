@@ -24,6 +24,9 @@ typedef enum StoreOption {
     STORE_OK_PAUSES_ASLEEP,    /* con la pantalla apagada, OK pausa sin encenderla */
     STORE_EASY_FAST_SPIN,      /* el giro rapido salta con menos pasos de rueda */
     STORE_WHEEL_LOCKED_ASLEEP, /* con la pantalla apagada, la rueda no hace nada */
+    STORE_BAR_PERCENT,         /* barra superior: la bateria tambien en numero */
+    STORE_BAR_CLOCK,           /* barra superior: la hora, en las paginas con titulo */
+    STORE_BAR_PLAYBACK,        /* barra superior: iconos de reproduccion, aleatorio y repetir */
     STORE_OPTION_COUNT
 } StoreOption;
 
