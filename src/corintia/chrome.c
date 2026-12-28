@@ -57,8 +57,10 @@ static int status_area(Canvas *canvas, bool with_clock)
         }
     }
     if (with_clock && store.options[STORE_BAR_CLOCK]) {
-        draw_text_right(canvas, FONT_SMALL, COLOR_DIM, x, text_top, status.clock);
-        x -= text_width(FONT_SMALL, status.clock) + STATUS_GAP;
+        /* Sin hora puesta se dice con rayas: si no, activar la opcion pareceria no hacer nada. */
+        const char *clock = status.clock[0] != '\0' ? status.clock : "--:--";
+        draw_text_right(canvas, FONT_SMALL, COLOR_DIM, x, text_top, clock);
+        x -= text_width(FONT_SMALL, clock) + STATUS_GAP;
     }
     return x;
 }
