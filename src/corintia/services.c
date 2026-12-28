@@ -31,6 +31,9 @@ ECHO_STARTUP_CODE void services_start(void (*show)(StartStep step))
     show(START_CARD);
     (void)card_files_prepare(NULL);
     settings_store_load(&services.settings);
+    /* El Neo solo tiene salida de 3,5 mm: no se ofrece elegirla, y una eleccion guardada
+     * por una version anterior no debe dejarlo mudo. */
+    services.settings.settings.output = OUTPUT_AUTO;
     /* Con «Encender manteniendo», un toque suelto no arranca: se apaga aqui mismo. */
     hal_power_confirm_start(services.settings.settings.options[OPTION_POWER_ON] == POWER_ON_HOLD);
     /* El tema y el idioma, en cuanto se saben: el resto del arranque ya se ve con ellos.

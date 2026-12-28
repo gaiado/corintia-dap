@@ -53,7 +53,7 @@ imagen nueva, expulsa y desenchufa.
 - Arranca y, la primera vez, pregunta el idioma y enseña los gestos.
 - Con tarjeta, lee la música y aparece Inicio con el número de pistas.
 - La rueda, OK, Vol + y −, y Power hacen lo que dice la bienvenida.
-- Suena por las dos salidas (3,5 mm y 4,4 mm).
+- Suena por la salida de 3,5 mm (la única del Neo).
 - Al enchufarlo al ordenador aparece «Ordenador conectado».
 
 ## Instalar por el modo de recuperación (probado)

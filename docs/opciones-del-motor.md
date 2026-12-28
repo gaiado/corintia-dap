@@ -10,7 +10,6 @@ ofrecer sin escribir código nuevo en el motor.
 |---|---|
 | `shuffle`, `repeat` | Configurar → Reproducción, y acciones de Reproduciendo |
 | `gain` (baja, alta) | Configurar → Sonido → Ganancia |
-| `output` (automática, 3,5 mm, 4,4 mm) | Sonido → Salida |
 | `options[OPTION_REPLAY_GAIN]` (no, pista, álbum) | Sonido → Igualar volumen |
 | `balance` (25 pasos) | Sonido → Balance |
 | `filter` (5 filtros del DAC) | Sonido → Filtro del DAC |
@@ -36,6 +35,7 @@ ofrecer sin escribir código nuevo en el motor.
 |---|---|---|
 | `options[OPTION_BLUETOOTH_LEVEL]` | Nivel de salida por Bluetooth | Sin aparato no se puede valorar |
 | `options[OPTION_LISTEN_HISTORY]` | Historial de escucha del motor | Leerlo obliga a parar la música; Corintia cuenta las escuchas por su cuenta (`plays.c`) |
+| `output` (automática, 3,5 mm, 4,4 mm) | Elegir la salida | El Neo solo tiene 3,5 mm: se deja en automática |
 | `orientation` | Girar la pantalla | La interfaz es solo vertical |
 | Más idiomas (`LANGUAGE_*`) | Otros idiomas | Los textos de Corintia solo están en dos |
 
