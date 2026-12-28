@@ -48,6 +48,11 @@ typedef struct Palette {
     Color accent;
     Color warning;
     Color error;
+    /* Calidad del sonido en Reproduciendo: relleno de la etiqueta y tinta sobre el fondo. */
+    Color hires;
+    Color hires_ink;
+    Color lossless;
+    Color lossless_ink;
 } Palette;
 
 const Palette *theme_palette(void);
@@ -63,6 +68,10 @@ void theme_use_light(bool light);
 #define COLOR_ACCENT (theme_palette()->accent)
 #define COLOR_WARNING (theme_palette()->warning)
 #define COLOR_ERROR (theme_palette()->error)
+#define COLOR_HIRES (theme_palette()->hires)
+#define COLOR_HIRES_INK (theme_palette()->hires_ink)
+#define COLOR_LOSSLESS (theme_palette()->lossless)
+#define COLOR_LOSSLESS_INK (theme_palette()->lossless_ink)
 /* Fijos en los dos esquemas: el velo y lo que se pinta sobre el. */
 #define COLOR_BLACK COLOR_RGB(0x00, 0x00, 0x00)
 #define COLOR_WHITE COLOR_RGB(0xfc, 0xfc, 0xfc)

@@ -13,6 +13,10 @@ static const Palette DARK = {
     .accent = COLOR_RGB(0x3d, 0xae, 0xe9),
     .warning = COLOR_RGB(0xf6, 0x74, 0x00),
     .error = COLOR_RGB(0xda, 0x44, 0x53),
+    .hires = COLOR_RGB(0xc9, 0xa2, 0x27),
+    .hires_ink = COLOR_RGB(0xe2, 0xc2, 0x4f),
+    .lossless = COLOR_RGB(0x2e, 0x9e, 0x5b),
+    .lossless_ink = COLOR_RGB(0x5f, 0xcf, 0x8a),
 };
 
 static const Palette LIGHT = {
@@ -26,6 +30,10 @@ static const Palette LIGHT = {
     .accent = COLOR_RGB(0x1d, 0x8f, 0xd1),
     .warning = COLOR_RGB(0xc3, 0x5a, 0x00),
     .error = COLOR_RGB(0xc0, 0x2b, 0x3b),
+    .hires = COLOR_RGB(0xc9, 0xa2, 0x27),
+    .hires_ink = COLOR_RGB(0x7a, 0x5c, 0x00),
+    .lossless = COLOR_RGB(0x2e, 0x9e, 0x5b),
+    .lossless_ink = COLOR_RGB(0x1c, 0x6b, 0x3c),
 };
 
 /* Sin valor inicial a proposito: en el aparato las variables con valor inicial no caben. */
