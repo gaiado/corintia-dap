@@ -6,6 +6,8 @@
 /* Lo que las paginas pueden pedir a la aplicacion. */
 void shell_screen_off(void);
 void shell_power_off(void);
+/* Guarda el estado y reinicia el aparato, tras un instante para que se vea el aviso. */
+void shell_restart(void);
 void shell_rescan(void);
 /* Aplica las preferencias de la interfaz (store.options) despues de cambiarlas. */
 void shell_apply_options(void);

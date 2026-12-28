@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "core/string_builder.h"
+#include "corintia/controls.h"
 #include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
@@ -33,6 +34,7 @@ typedef enum Action {
     ACTION_RESET_FACTORY,
     ACTION_SCREEN_OFF,
     ACTION_POWER_OFF,
+    ACTION_RESTART,
     ACTION_OFF_AFTER_TRACK,
     ACTION_SLEEP_TIMER,
     ACTION_CANCEL
@@ -76,6 +78,7 @@ static void power_row_look(Action action, int index, Row *row)
     static const IconId ICONS[] = {
         [ACTION_SCREEN_OFF - ACTION_SCREEN_OFF] = ICON_MOON,
         [ACTION_POWER_OFF - ACTION_SCREEN_OFF] = ICON_POWER,
+        [ACTION_RESTART - ACTION_SCREEN_OFF] = ICON_REPEAT,
         [ACTION_OFF_AFTER_TRACK - ACTION_SCREEN_OFF] = ICON_TRACK_END,
         [ACTION_SLEEP_TIMER - ACTION_SCREEN_OFF] = ICON_CLOCK,
         [ACTION_CANCEL - ACTION_SCREEN_OFF] = ICON_CLOSE,
@@ -86,7 +89,7 @@ static void power_row_look(Action action, int index, Row *row)
     row->has_icon = true;
     row->icon = ICONS[action - ACTION_SCREEN_OFF];
     row->dimmed = action == ACTION_CANCEL;
-    if (index > 0 && sheet.actions[index - 1] == ACTION_POWER_OFF) {
+    if (index > 0 && sheet.actions[index - 1] == ACTION_RESTART) {
         row->divider = true;
     }
 }
@@ -114,6 +117,7 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_RESET_FACTORY] = "De fábrica, con asistente",
         [ACTION_SCREEN_OFF] = "Apagar la pantalla",
         [ACTION_POWER_OFF] = "Apagar",
+        [ACTION_RESTART] = "Reiniciar",
         [ACTION_OFF_AFTER_TRACK] = "Apagar al acabar la pista",
         [ACTION_SLEEP_TIMER] = "Temporizador",
         [ACTION_CANCEL] = "Cancelar",
@@ -208,8 +212,12 @@ static void playing_actions_enter(PageState *state)
     text_copy(sheet.title, sizeof sheet.title,
               media_track(status.playback.track, &track) ? track.title : tr("Reproduciendo"));
     add(ACTION_SEEK);
-    add(ACTION_SHUFFLE);
-    add(ACTION_REPEAT);
+    /* Con la barra de iconos a la vista, aleatorio y repetir ya estan en ella: repetirlos
+     * aqui solo alarga la hoja. Sin barra, este es el unico sitio donde cambiarlos. */
+    if (controls_playing_wheel() != CONTROL_WHEEL_ACTIONS) {
+        add(ACTION_SHUFFLE);
+        add(ACTION_REPEAT);
+    }
     add(ACTION_OPEN_ALBUM);
     add(ACTION_OPEN_ARTIST);
     add(ACTION_FAVORITE_TRACK);
@@ -232,6 +240,7 @@ static void power_enter(PageState *state)
     }
     add(ACTION_SCREEN_OFF);
     add(ACTION_POWER_OFF);
+    add(ACTION_RESTART);
     if (status.playback.has_track) {
         add(ACTION_OFF_AFTER_TRACK);
     }
@@ -397,6 +406,9 @@ static void run(const PageState *state, Action action)
         break;
     case ACTION_SCREEN_OFF:
         shell_screen_off();
+        break;
+    case ACTION_RESTART:
+        shell_restart();
         break;
     case ACTION_POWER_OFF:
         shell_power_off();

@@ -2,6 +2,7 @@ add_library(corintia_app STATIC
     app.c
     chrome.c
     draw.c
+    format_tag.c
     fonts.c
     icons.c
     input.c

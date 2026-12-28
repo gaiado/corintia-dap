@@ -33,10 +33,6 @@ bool media_play_in_album(uint16_t track);
 /* Reproduce un conjunto suelto de pistas desde `start`: suena la primera dentro de su
  * album y las demas van, en orden, a la cola del motor. Al acabarlas sigue ese album. */
 bool media_play_set(const uint16_t *tracks, int count, int start);
-/* Reproducir reemplaza la cola. media_undo_offered dice, una sola vez, si acaba de pasar;
- * media_undo devuelve la cola anterior con su pista y su punto. */
-bool media_undo_offered(void);
-bool media_undo(void);
 /* La cola anterior, si se guarda una: su lista y la fila por la que iba. No sobrevive al
  * apagado. */
 bool media_previous_queue(BrowseQuery *source, int *position);

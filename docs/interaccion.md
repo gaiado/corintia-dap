@@ -84,8 +84,6 @@ Detalles que importan:
   hasta «acciones» y no hay que acertar con una duración exacta.
 - **En Inicio, atrás con OK no hace nada.** Apagar la pantalla sin querer por mantener un
   poco de más sería una sorpresa; eso sigue en Power.
-- **Deshacer la cola** («Mantén OK: deshacer») usa el segundo escalón y la pista no lo
-  tapa.
 - **Quitar una favorita u olvidar un dispositivo Bluetooth** pasan también al segundo
   escalón. Son acciones que conviene que cuesten un poco.
 - **Con la pantalla apagada** el primer gesto solo la enciende, como antes.
@@ -130,7 +128,7 @@ El menú no ofrece todos los gestos para todas las funciones a propósito. Lo qu
 Además, cuando Power no tiene las acciones, un toque de Power vuelve atrás: en la
 escalera queda como segunda vía.
 
-Los textos que nombran el gesto («Mantén OK: deshacer», «Mantén OK: quitar») y la lista
+Los textos que nombran el gesto («Mantén OK: quitar») y la lista
 de «Ver los gestos…» siguen lo elegido.
 
 ### Otras opciones de la misma sección
@@ -242,3 +240,24 @@ que sale de su nombre (álbum y artista, la ruta de la pista, el título de la l
 su número en la biblioteca. Si la tarjeta se vuelve a leer con música distinta, al arrancar se
 busca cada uno por su clave y se conserva lo que siga existiendo; antes se borraba todo. Si la
 biblioteca no se puede abrir, las listas se quedan en el archivo sin tocar hasta que vuelva.
+
+## Sin aviso de cola nueva
+
+Al reproducir desde otra lista ya no sale el aviso «Cola nueva · deshacer»: tapaba la barra
+de Reproduciendo justo al empezar. La cola anterior sigue en Recientes, como «Cola anterior».
+
+## Energía: reiniciar
+
+La hoja de Energía tiene «Reiniciar» junto a «Apagar». Guarda el estado, muestra el aviso y
+deja de atender al vigilante, que reinicia el aparato a los pocos segundos.
+
+## Información de una pista, como ficha
+
+Carátula con título, artista y álbum; tabla de un renglón por dato (género, año, duración,
+pista, formato) y la ruta entera. Sin cursor: cabe todo sin girar. El formato exacto, con la
+etiqueta de color, solo se sabe de la pista que suena; de las demás se muestra la extensión.
+
+## Más acciones sin repetir la barra
+
+En Reproduciendo, con la barra de iconos a la vista, la hoja de acciones no repite aleatorio
+ni repetir. Sin barra (rueda para otra cosa) siguen ahí, porque es el único sitio.
