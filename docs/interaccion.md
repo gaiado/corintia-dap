@@ -270,10 +270,12 @@ arranque pasaba entero mientras la luz de la pantalla aún subía y el logo no l
 ## Letra de la canción
 
 Si junto a la pista hay un archivo con su mismo nombre y extensión `.lrc`, Reproduciendo
-enseña la letra donde iría la carátula: dos renglones ya cantados, el que suena (resaltado,
-con la marca de selección, partido en hasta tres renglones) y los que vienen. Con tiempos
-sigue a la música; sin ellos avanza repartida por la duración. En las acciones de
-Reproduciendo, «Letra de la canción» vuelve a la carátula; solo aparece si la pista trae letra.
+da toda la pantalla a la letra: la cabecera dice la pista y, entre ella y los tiempos, caben
+doce renglones (tres ya cantados, el que suena resaltado con la marca de selección y partido
+en hasta tres, y los que vienen). Artista, álbum, formato y carátula no se ven; los tiempos,
+el avance y la barra de controles siguen donde siempre. Con tiempos sigue a la música; sin
+ellos avanza repartida por la duración. En las acciones de Reproduciendo, «Letra de la
+canción» vuelve a la vista con carátula; solo aparece si la pista trae letra.
 
 El lector vive en la ventana de las caras (`lrc_reader.c`), no en la de código.
 
