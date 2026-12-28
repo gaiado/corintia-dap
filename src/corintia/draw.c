@@ -126,6 +126,29 @@ void draw_progress(Canvas *canvas, Rect area, uint32_t part, uint32_t whole, Col
     canvas_fill_rect(canvas, (Rect){area.x, area.y, filled, area.height}, color);
 }
 
+void draw_progress_knob(Canvas *canvas, Rect area, uint32_t part, uint32_t whole, Color color)
+{
+    enum {
+        KNOB = 9,       /* diametro del tirador */
+        KNOB_CORNER = 2 /* filas que se estrechan arriba y abajo para redondearlo */
+    };
+    draw_progress(canvas, area, part, whole, color);
+    if (whole == 0) {
+        return;
+    }
+    if (part > whole) {
+        part = whole;
+    }
+    int left = area.x + (int)((uint64_t)part * (uint32_t)(area.width - KNOB) / whole);
+    int top = area.y + area.height / 2 - KNOB / 2;
+    for (int row = 0; row < KNOB; row++) {
+        int edge = row < KNOB_CORNER           ? KNOB_CORNER - row
+                   : row >= KNOB - KNOB_CORNER ? row - (KNOB - KNOB_CORNER - 1)
+                                               : 0;
+        canvas_fill_rect(canvas, (Rect){left + edge, top + row, KNOB - 2 * edge, 1}, COLOR_TEXT);
+    }
+}
+
 void draw_battery(Canvas *canvas, int x, int y, int percent, bool charging)
 {
     Color body = COLOR_DIM;

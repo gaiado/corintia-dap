@@ -208,13 +208,34 @@ def bars(p):
     p.line((12.5, 13.4), (12.5, 6.4), width=1.8)
 
 
+def power(p):
+    p.arc(8, 8.6, 5.4, -55, 235)
+    p.line((8, 2), (8, 8))
+
+
+def moon(p):
+    p.arc(8, 8, 5.6, 35, 285)
+    p.arc(11.6, 4.6, 5.2, 78, 196)
+
+
+def track_end(p):
+    p.polygon((3, 3.2), (10.4, 8), (3, 12.8))
+    p.line((12.4, 3.4), (12.4, 12.6))
+
+
+def close(p):
+    p.line((4, 4), (12, 12))
+    p.line((12, 4), (4, 12))
+
+
 ICONS = [
     ("person", person), ("disc", disc), ("note", note), ("tag", tag), ("lines", lines),
     ("folder", folder), ("clock", clock), ("shuffle", shuffle), ("search", search),
     ("gear", gear), ("star", star), ("star_filled", star_filled), ("play", play),
     ("pause", pause), ("check", check), ("volume", volume), ("usb", usb),
     ("warning", warning), ("bluetooth", bluetooth), ("repeat", repeat), ("back", back),
-    ("forward", forward), ("bars", bars),
+    ("forward", forward), ("bars", bars), ("power", power), ("moon", moon),
+    ("track_end", track_end), ("close", close),
 ]
 
 

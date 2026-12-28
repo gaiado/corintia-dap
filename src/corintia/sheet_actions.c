@@ -1,5 +1,6 @@
 #include <stddef.h>
 
+#include "core/string_builder.h"
 #include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
@@ -46,6 +47,7 @@ static struct {
     BrowseQuery child; /* la lista que abre la fila: lo que se ancla a Inicio */
     uint16_t album;    /* el album al que se refiere «favoritas» */
     char title[PAGE_TITLE_BYTES];
+    char detail[PAGE_POSITION_BYTES]; /* a la derecha del titulo: la bateria en Energia */
 } sheet;
 
 static void add(Action action)
@@ -64,6 +66,27 @@ static int action_count(const void *context)
 {
     (void)context;
     return sheet.count;
+}
+
+/* En Energia cada accion lleva icono, y lo que apaga mas tarde va en su propio grupo. */
+static void power_row_look(Action action, int index, Row *row)
+{
+    static const IconId ICONS[] = {
+        [ACTION_SCREEN_OFF - ACTION_SCREEN_OFF] = ICON_MOON,
+        [ACTION_POWER_OFF - ACTION_SCREEN_OFF] = ICON_POWER,
+        [ACTION_OFF_AFTER_TRACK - ACTION_SCREEN_OFF] = ICON_TRACK_END,
+        [ACTION_SLEEP_TIMER - ACTION_SCREEN_OFF] = ICON_CLOCK,
+        [ACTION_CANCEL - ACTION_SCREEN_OFF] = ICON_CLOSE,
+    };
+    if (action < ACTION_SCREEN_OFF) {
+        return;
+    }
+    row->has_icon = true;
+    row->icon = ICONS[action - ACTION_SCREEN_OFF];
+    row->dimmed = action == ACTION_CANCEL;
+    if (index > 0 && sheet.actions[index - 1] == ACTION_POWER_OFF) {
+        row->divider = true;
+    }
 }
 
 static void action_row(const void *context, int index, Row *row)
@@ -100,6 +123,7 @@ static void action_row(const void *context, int index, Row *row)
         (action == ACTION_LETTERS || action == ACTION_NOW_PLAYING || action == ACTION_CANCEL ||
          (action == ACTION_HOME && sheet.actions[index - 1] != ACTION_NOW_PLAYING &&
           sheet.actions[index - 1] != ACTION_LETTERS));
+    power_row_look(action, index, row);
     if (action == ACTION_SHUFFLE) {
         row->kind = ROW_TOGGLE;
         row->on = status.playback.shuffle != SHUFFLE_OFF;
@@ -138,6 +162,7 @@ static void row_actions_enter(PageState *state)
 {
     char detail[MEDIA_TEXT_BYTES];
     sheet.count = 0;
+    sheet.detail[0] = '\0';
     sheet.title[0] = '\0';
     if (browse_item(library(), state->query, (uint32_t)state->subject, &sheet.item)) {
         (void)browse_item_text(
@@ -174,6 +199,7 @@ static void playing_actions_enter(PageState *state)
 {
     TrackText track;
     sheet.count = 0;
+    sheet.detail[0] = '\0';
     sheet.item = (BrowseItem){BROWSE_ITEM_TRACK, LIBRARY_TRACKS, status.playback.track};
     text_copy(sheet.title, sizeof sheet.title,
               media_track(status.playback.track, &track) ? track.title : tr("Reproduciendo"));
@@ -193,7 +219,13 @@ static void playing_actions_enter(PageState *state)
 static void power_enter(PageState *state)
 {
     sheet.count = 0;
+    sheet.detail[0] = '\0';
     text_copy(sheet.title, sizeof sheet.title, tr("Energía"));
+    if (status.battery_known) {
+        StringBuilder battery = string_builder_make(sheet.detail, sizeof sheet.detail);
+        string_builder_append_unsigned(&battery, status.battery_percent);
+        string_builder_append(&battery, " %");
+    }
     add(ACTION_SCREEN_OFF);
     add(ACTION_POWER_OFF);
     if (status.playback.has_track) {
@@ -207,6 +239,7 @@ static void power_enter(PageState *state)
 static void actions_prepare(PageState *state, PageView *view)
 {
     sheet_prepare(view, &state->list, MODEL, sheet.title);
+    text_copy(view->position, sizeof view->position, sheet.detail);
 }
 
 static void play_item(const PageState *state, bool shuffled)

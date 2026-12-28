@@ -28,6 +28,8 @@ void sheet_draw(const PageView *view, Canvas *canvas)
     draw_text_fit(canvas, FONT_STRONG, COLOR_TEXT, TEXT_INSET,
                   draw_centred_top(FONT_STRONG, top, SHEET_TITLE_HEIGHT),
                   SCREEN_WIDTH - 2 * TEXT_INSET, view->title);
+    draw_text_right(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH - TEXT_INSET,
+                    draw_centred_top(FONT_SMALL, top, SHEET_TITLE_HEIGHT), view->position);
     draw_divider(canvas, MARGIN, top + SHEET_TITLE_HEIGHT - 1, SCREEN_WIDTH - 2 * MARGIN);
     list_draw(&view->list, canvas);
 }

@@ -23,6 +23,8 @@ void draw_scrim(Canvas *canvas, Rect area);
 void draw_divider(Canvas *canvas, int x, int y, int width);
 /* Barra de progreso: `part` de `whole`. */
 void draw_progress(Canvas *canvas, Rect area, uint32_t part, uint32_t whole, Color color);
+/* Barra de avance con tirador redondo en el punto donde va. */
+void draw_progress_knob(Canvas *canvas, Rect area, uint32_t part, uint32_t whole, Color color);
 void draw_battery(Canvas *canvas, int x, int y, int percent, bool charging);
 void draw_image(Canvas *canvas, Image image, Rect area);
 /* Como draw_image, pero mezclando los pixeles vecinos: para ampliar una caratula sin que

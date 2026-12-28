@@ -27,6 +27,10 @@ typedef enum IconId {
     ICON_BACK,
     ICON_FORWARD,
     ICON_BARS,
+    ICON_POWER,
+    ICON_MOON,
+    ICON_TRACK_END,
+    ICON_CLOSE,
     ICON_COUNT
 } IconId;
 

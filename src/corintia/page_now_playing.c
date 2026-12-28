@@ -16,12 +16,16 @@
 /* Reproduciendo: caratula grande, que suena y cuanto falta.
  * OK pausa o sigue; girar la rueda abre la lista de lo que suena; Power vuelve. */
 enum {
-    COVER_LEFT = (SCREEN_WIDTH - COVER_LARGE) / 2,
+    COVER_SIDE = 150, /* deja sitio al renglon de etiquetas bajo el album */
+    COVER_LEFT = (SCREEN_WIDTH - COVER_SIDE) / 2,
     COVER_TOP = HEADER_HEIGHT + 8,
-    TITLE_TOP = COVER_TOP + COVER_LARGE + 8,
-    FORMAT_GAP = 8, /* entre el album y el formato */
+    TITLE_TOP = COVER_TOP + COVER_SIDE + 8,
     ARTIST_TOP = TITLE_TOP + 24,
     ALBUM_TOP = ARTIST_TOP + 19,
+    CHIPS_TOP = ALBUM_TOP + 20,
+    CHIP_HEIGHT = 17,
+    CHIP_PAD = 5,
+    CHIP_GAP = 4,
     PROGRESS_TOP = 288,
     TIMES_TOP = 297,
     TIME_BYTES = 12,
@@ -39,7 +43,8 @@ static struct {
     char elapsed[TIME_BYTES];
     char remaining[TIME_BYTES];
     char place[PAGE_POSITION_BYTES];
-    char format[PAGE_FOOTER_BYTES];
+    char codec[TIME_BYTES];
+    char rate[TIME_BYTES];
 } playing;
 
 void now_playing_open(void)
@@ -85,14 +90,28 @@ static void now_playing_prepare(PageState *state, PageView *view)
     string_builder_append(&remaining, "-");
     string_builder_append(&remaining, left);
     chrome_position(playing.place, sizeof playing.place, now.place.number, now.place.total);
-    StringBuilder format = string_builder_make(playing.format, sizeof playing.format);
-    string_builder_append(&format, codec_name(now.format.codec));
+    text_copy(playing.codec, sizeof playing.codec, codec_name(now.format.codec));
+    playing.rate[0] = '\0';
     if (now.format.sample_rate != 0) {
-        char rate[TIME_BYTES];
-        format_sample_rate(now.format.sample_rate, rate, sizeof rate);
-        string_builder_append(&format, " · ");
-        string_builder_append(&format, rate);
+        format_sample_rate(now.format.sample_rate, playing.rate, sizeof playing.rate);
     }
+}
+
+/* Etiqueta pequena con borde, como las de Breeze. `right` la apoya en su borde derecho.
+ * Devuelve cuanto ocupa a lo ancho, cero si no hay texto. */
+static int draw_chip(Canvas *canvas, int x, const char *text, bool right)
+{
+    if (text[0] == '\0') {
+        return 0;
+    }
+    int width = text_width(FONT_SMALL, text) + 2 * CHIP_PAD;
+    Rect chip = {right ? x - width : x, CHIPS_TOP, width, CHIP_HEIGHT};
+    canvas_fill_rect(canvas, chip, COLOR_LINE);
+    canvas_fill_rect(canvas, (Rect){chip.x + 1, chip.y + 1, chip.width - 2, chip.height - 2},
+                     COLOR_PANEL);
+    draw_text(canvas, FONT_SMALL, COLOR_DIM, chip.x + CHIP_PAD,
+              draw_centred_top(FONT_SMALL, CHIPS_TOP, CHIP_HEIGHT), text);
+    return width + CHIP_GAP;
 }
 
 static void open_queue(void)
@@ -129,15 +148,15 @@ static void now_playing_input(PageState *state, InputAction action)
 
 static void draw_cover(Canvas *canvas)
 {
-    Rect area = {COVER_LEFT, COVER_TOP, COVER_LARGE, COVER_LARGE};
+    Rect area = {COVER_LEFT, COVER_TOP, COVER_SIDE, COVER_SIDE};
     if (playing.has_cover) {
         draw_image_smooth(canvas, playing.cover, area);
     } else {
         draw_cover_placeholder(canvas, area);
     }
     if (playing.paused) {
-        Rect badge = {COVER_LEFT + (COVER_LARGE - PAUSE_BADGE) / 2,
-                      COVER_TOP + (COVER_LARGE - PAUSE_BADGE) / 2, PAUSE_BADGE, PAUSE_BADGE};
+        Rect badge = {COVER_LEFT + (COVER_SIDE - PAUSE_BADGE) / 2,
+                      COVER_TOP + (COVER_SIDE - PAUSE_BADGE) / 2, PAUSE_BADGE, PAUSE_BADGE};
         canvas_blend_rect(canvas, badge, COLOR_BLACK, ALPHA_SCRIM + 2);
         draw_icon(canvas, ICON_PAUSE, badge.x + (PAUSE_BADGE - ICON_SIZE) / 2,
                   badge.y + (PAUSE_BADGE - ICON_SIZE) / 2, COLOR_WHITE);
@@ -157,16 +176,14 @@ static void now_playing_draw(const PageState *state, const PageView *view, Canva
     draw_cover(canvas);
     draw_text_fit(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, width, playing.track.title);
     draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, MARGIN, ARTIST_TOP, width, playing.track.artist);
-    /* El album se queda con lo que deje libre el formato, que cambia de ancho con el codec
-     * y la frecuencia. */
-    draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, MARGIN, ALBUM_TOP,
-                  width - text_width(FONT_SMALL, playing.format) - FORMAT_GAP, playing.track.album);
-    draw_text_right(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH - MARGIN, ALBUM_TOP,
-                    playing.format);
-    draw_progress(canvas, (Rect){MARGIN, PROGRESS_TOP, width, PROGRESS_HEIGHT}, playing.position_ms,
-                  playing.duration_ms, playing.paused ? COLOR_DIM : COLOR_ACCENT);
+    draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, MARGIN, ALBUM_TOP, width, playing.track.album);
+    int chip = MARGIN + draw_chip(canvas, MARGIN, playing.codec, false);
+    (void)draw_chip(canvas, chip, playing.rate, false);
+    (void)draw_chip(canvas, SCREEN_WIDTH - MARGIN, playing.place, true);
+    draw_progress_knob(canvas, (Rect){MARGIN, PROGRESS_TOP, width, PROGRESS_HEIGHT},
+                       playing.position_ms, playing.duration_ms,
+                       playing.paused ? COLOR_DIM : COLOR_ACCENT);
     draw_text(canvas, FONT_SMALL, COLOR_TEXT, MARGIN, TIMES_TOP, playing.elapsed);
-    draw_text_centred(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH / 2, TIMES_TOP, playing.place);
     draw_text_right(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH - MARGIN, TIMES_TOP,
                     playing.remaining);
 }
