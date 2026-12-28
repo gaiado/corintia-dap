@@ -21,6 +21,11 @@ enum {
     NAV_DEPTH = 10
 };
 
+enum {
+    ALBUM_SET_FAVORITES,
+    ALBUM_SET_RECENTS
+};
+
 typedef struct PageState {
     BrowseQuery query;
     ListView list;
@@ -62,7 +67,9 @@ void nav_draw(Canvas *canvas);
 /* Paginas. */
 extern const PageClass PAGE_HOME;
 extern const PageClass PAGE_BROWSE;
-extern const PageClass PAGE_FAVORITES;
+extern const PageClass PAGE_ALBUM_SET; /* subject: ALBUM_SET_FAVORITES o ALBUM_SET_RECENTS */
+extern const PageClass PAGE_CLOCK;
+extern const PageClass PAGE_WELCOME;
 extern const PageClass PAGE_NOW_PLAYING;
 extern const PageClass PAGE_SEARCH;
 extern const PageClass PAGE_SETTINGS;

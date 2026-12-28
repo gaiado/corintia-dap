@@ -19,6 +19,7 @@
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/shell.h"
+#include "corintia/store.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
 #include "engine/card_files.h"
@@ -41,6 +42,8 @@ static struct {
     bool lit;
     bool asleep;
     bool rescan_wanted;
+    bool heard;
+    uint16_t heard_track;
     uint32_t last_input_ms;
     uint32_t shown;
     Input input;
@@ -90,7 +93,11 @@ ECHO_STARTUP_CODE static void start_up(void)
     hal_display_set_rotation(HAL_DISPLAY_PORTRAIT);
     input_init(&app.input);
     services_start();
+    store_load();
     nav_start(&PAGE_HOME);
+    if (!store.welcomed) {
+        nav_push(&PAGE_WELCOME, (PageState){0});
+    }
     app.last_input_ms = services.now_ms;
     app.asleep = false;
     app.dirty = true;
@@ -296,6 +303,22 @@ static void sleep_when_idle(void)
     }
 }
 
+/* Apunta en Recientes el album de cada pista que empieza a sonar. */
+static void remember_listening(void)
+{
+    PlayerStatus now = player_status(&services.player);
+    TrackText track;
+    if (now.state != PLAYER_PLAYING || !now.has_track ||
+        (app.heard && app.heard_track == now.track)) {
+        return;
+    }
+    app.heard = true;
+    app.heard_track = now.track;
+    if (media_track(now.track, &track)) {
+        store_note_album(track.album_index);
+    }
+}
+
 /* ---- Lo que pide el motor ---- */
 
 void app_start(void)
@@ -318,6 +341,7 @@ void app_step(void)
     if (app.rescan_wanted) {
         rescan();
     }
+    remember_listening();
     sleep_when_idle();
     uint32_t shown = shown_now();
     if (shown != app.shown) {

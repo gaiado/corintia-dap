@@ -4,10 +4,12 @@
 #include "corintia/draw.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
+#include "corintia/store.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
 
-/* Favoritas: los albumes marcados desde su hoja de acciones. */
+/* Un conjunto de albumes que no sale de la biblioteca tal cual: los favoritos (marcados
+ * desde la hoja de acciones) o los recientes (los ultimos escuchados). `subject` dice cual. */
 static struct {
     uint16_t albums[FAVORITES_CAPACITY];
     int count;
@@ -15,8 +17,15 @@ static struct {
     bool collected;
 } favorites;
 
-static void collect(void)
+static void collect(const PageState *state)
 {
+    if (state->subject == ALBUM_SET_RECENTS) {
+        favorites.count = store.recent_count;
+        for (int index = 0; index < store.recent_count; index++) {
+            favorites.albums[index] = store.recents[index];
+        }
+        return;
+    }
     if (favorites.collected && favorites.revision == services.favorites.revision) {
         return;
     }
@@ -48,14 +57,14 @@ static const ListModel MODEL = {favorites_count, favorites_row, NULL};
 static void favorites_enter(PageState *state)
 {
     favorites.collected = false;
-    collect();
+    collect(state);
     list_reset(&state->list, MODEL);
 }
 
 static void favorites_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
-    collect();
+    collect(state);
     list_prepare(&view->list, &state->list, MODEL, area);
     text_count(view->footer, sizeof view->footer, (uint32_t)favorites.count, "álbum", "álbumes");
     chrome_position(view->position, sizeof view->position, state->list.cursor + 1, favorites.count);
@@ -84,14 +93,14 @@ static void favorites_input(PageState *state, InputAction action)
 
 static void favorites_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
-    (void)state;
-    chrome_header(canvas, "Favoritas", true);
+    bool recents = state->subject == ALBUM_SET_RECENTS;
+    chrome_header(canvas, recents ? "Recientes" : "Favoritas", true);
     if (view->list.count == 0) {
-        draw_empty(canvas, "Mantén OK en un álbum");
+        draw_empty(canvas, recents ? "Aún no has escuchado nada" : "Mantén OK en un álbum");
     }
     list_draw(&view->list, canvas);
     chrome_footer(canvas, view->footer, view->position);
 }
 
-const PageClass PAGE_FAVORITES = {favorites_enter, favorites_prepare, favorites_input,
+const PageClass PAGE_ALBUM_SET = {favorites_enter, favorites_prepare, favorites_input,
                                   favorites_draw};

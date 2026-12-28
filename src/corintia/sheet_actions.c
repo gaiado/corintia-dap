@@ -5,6 +5,7 @@
 #include "corintia/services.h"
 #include "corintia/sheet.h"
 #include "corintia/shell.h"
+#include "corintia/store.h"
 #include "corintia/text.h"
 
 /* Hojas de acciones: lo que se puede hacer con la fila elegida (mantener OK), con lo que
@@ -19,6 +20,7 @@ typedef enum Action {
     ACTION_OPEN_ALBUM,
     ACTION_OPEN_ARTIST,
     ACTION_FAVORITE,
+    ACTION_PIN,
     ACTION_TRACK_INFO,
     ACTION_SEEK,
     ACTION_LETTERS,
@@ -33,7 +35,8 @@ static struct {
     Action actions[SHEET_MAX_ROWS];
     int count;
     BrowseItem item;
-    uint16_t album; /* el album al que se refiere «favoritas» */
+    BrowseQuery child; /* la lista que abre la fila: lo que se ancla a Inicio */
+    uint16_t album;    /* el album al que se refiere «favoritas» */
     char title[PAGE_TITLE_BYTES];
 } sheet;
 
@@ -67,6 +70,7 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_OPEN_ALBUM] = "Ver el álbum",
         [ACTION_OPEN_ARTIST] = "Ver el artista",
         [ACTION_FAVORITE] = "Añadir a favoritas",
+        [ACTION_PIN] = "Anclar a Inicio",
         [ACTION_TRACK_INFO] = "Información",
         [ACTION_SEEK] = "Ir a una posición…",
         [ACTION_LETTERS] = "Ir a la letra…",
@@ -91,6 +95,8 @@ static void action_row(const void *context, int index, Row *row)
     } else if (action == ACTION_FAVORITE &&
                favorites_store_contains_album(&services.favorites, sheet.album)) {
         text_copy(row->label, sizeof row->label, "Quitar de favoritas");
+    } else if (action == ACTION_PIN && store_pinned(sheet.child)) {
+        text_copy(row->label, sizeof row->label, "Quitar de Inicio");
     } else if (action == ACTION_REPEAT) {
         text_copy(row->value, sizeof row->value, repeat_name(status.playback.repeat));
     }
@@ -130,6 +136,10 @@ static void row_actions_enter(PageState *state)
     if (sheet.item.kind == BROWSE_ITEM_ALBUM) {
         sheet.album = sheet.item.index;
         add(ACTION_FAVORITE);
+    }
+    if (sheet.item.kind != BROWSE_ITEM_TRACK &&
+        browse_child(state->query, sheet.item, &sheet.child)) {
+        add(ACTION_PIN);
     }
     if (browse_has_letters(state->query.kind)) {
         add(ACTION_LETTERS);
@@ -257,6 +267,13 @@ static void run(const PageState *state, Action action)
         case FAVORITE_FULL:
             notice_show("Favoritas está llena");
             break;
+        }
+        break;
+    case ACTION_PIN:
+        if (!store_toggle_pin(sheet.child)) {
+            notice_show("Inicio ya tiene tres anclados");
+        } else {
+            notice_show(store_pinned(sheet.child) ? "Anclado a Inicio" : "Quitado de Inicio");
         }
         break;
     case ACTION_TRACK_INFO:

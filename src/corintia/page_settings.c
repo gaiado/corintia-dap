@@ -23,6 +23,7 @@ typedef enum Setting {
     SETTING_BRIGHTNESS,
     SETTING_SCREEN_TIMEOUT,
     SETTING_AUTO_OFF,
+    SETTING_CLOCK,
     SETTING_LIBRARY,
     SETTING_RESCAN,
     SETTING_ABOUT,
@@ -49,6 +50,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_BRIGHTNESS] = {ROW_SIMPLE, "Brillo"},
     [SETTING_SCREEN_TIMEOUT] = {ROW_SIMPLE, "Apagar la pantalla"},
     [SETTING_AUTO_OFF] = {ROW_SIMPLE, "Apagado automático"},
+    [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
     [SETTING_LIBRARY] = {ROW_SECTION, "Biblioteca"},
     [SETTING_RESCAN] = {ROW_SIMPLE, "Volver a leer la tarjeta"},
     [SETTING_ABOUT] = {ROW_SECTION, "Acerca de"},
@@ -111,6 +113,9 @@ static void value_text(Setting setting, char *text, size_t capacity)
         duration_text(text, capacity,
                       settings_auto_off_option_minutes(settings()->auto_off) * SECONDS_PER_MINUTE);
         break;
+    case SETTING_CLOCK:
+        text_copy(text, capacity, status.clock);
+        break;
     case SETTING_VERSION:
         text_copy(text, capacity, CORINTIA_VERSION);
         break;
@@ -166,6 +171,9 @@ static void change(Setting setting)
         return;
     case SETTING_RESCAN:
         shell_rescan();
+        return;
+    case SETTING_CLOCK:
+        nav_push(&PAGE_CLOCK, (PageState){0});
         return;
     case SETTING_EQUALIZER:
         /* Solo los ajustes de fabrica; las curvas propias y de archivo quedan para despues. */

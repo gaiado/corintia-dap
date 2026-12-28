@@ -10,7 +10,9 @@ add_library(corintia_app STATIC
     nav.c
     notice.c
     page_browse.c
-    page_favorites.c
+    page_album_set.c
+    page_clock.c
+    page_welcome.c
     page_home.c
     page_now_playing.c
     page_search.c
@@ -18,6 +20,7 @@ add_library(corintia_app STATIC
     page_track_info.c
     services.c
     sheet.c
+    store.c
     sheet_actions.c
     sheet_letters.c
     sheet_seek.c

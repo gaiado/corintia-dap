@@ -12,6 +12,7 @@ mkdir -p "$OUT"
 
 # nombre=teclas. Teclas del simulador: cw, ccw, play, power, volup, voldown; :long las mantiene.
 PAGES=(
+  "00-bienvenida=BIENVENIDA"
   "01-inicio="
   "02-artistas=cw,play"
   "03-albumes=cw,cw,play"
@@ -39,8 +40,18 @@ PAGES=(
   "25-claro-albumes=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play"
   "26-claro-reproduciendo=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play,play"
   "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:long"
-  "28-sin-musica=VACIA"
+  "28-anclar=cw,play,play:long,cw,cw,play,power"
+  "29-recientes=cw,cw,play,play,play,power,power,power,cw,cw,cw,cw,cw,play"
+  "30-fecha-y-hora=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play,cw"
+  "31-sin-musica=VACIA"
 )
+
+# La bienvenida solo sale la primera vez: se pasa una vez y se guarda ese estado para
+# empezar cada captura desde el.
+SYSTEM="$ROOT/sim/data/system-grande"
+rm -f "$SYSTEM/corintia.bin"
+"$ROOT/sim.sh" grande --headless --frames 140 --keys play >/dev/null 2>&1
+cp "$SYSTEM/corintia.bin" "$TMP/sin-bienvenida.bin"
 
 names=()
 for page in "${PAGES[@]}"; do
@@ -53,8 +64,13 @@ for page in "${PAGES[@]}"; do
   # Cada captura empieza sin nada sonando, para que las teclas lleven siempre al mismo sitio.
   (cd "$ROOT/sim/data/system-grande" 2>/dev/null && rm -f resume.bin upnext.bin settings.bin favorites.bin equalizer.bin) || true
   card=(grande)
+  cp "$TMP/sin-bienvenida.bin" "$SYSTEM/corintia.bin"
   if [ "$keys" = "VACIA" ]; then
-    mkdir -p "$TMP/vacia"; card=("$TMP/vacia"); args=(--headless --no-clock --frames 120 --screenshot "$TMP/$name.bmp")
+    mkdir -p "$TMP/vacia"; card=("$TMP/vacia")
+    args=(--headless --no-clock --frames 160 --screenshot "$TMP/$name.bmp" --keys play)
+  elif [ "$keys" = "BIENVENIDA" ]; then
+    rm -f "$SYSTEM/corintia.bin"
+    args=(--headless --no-clock --frames 120 --screenshot "$TMP/$name.bmp")
   fi
   if ! "$ROOT/sim.sh" "${card[@]}" "${args[@]}" >/dev/null 2>"$TMP/$name.log"; then
     echo "falló $name:"; tail -20 "$TMP/$name.log"; exit 1
@@ -70,7 +86,7 @@ source, target, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
 images = [Image.open(source / f"{name}.bmp").convert("RGB") for name in names]
 for name, image in zip(names, images):
     image.save(target / f"{name}.png")
-columns, gap = 7, 8
+columns, gap = 8, 8
 width, height = images[0].size
 rows = (len(images) + columns - 1) // columns
 sheet = Image.new("RGB", (columns * (width + gap) + gap, rows * (height + gap) + gap), (70, 70, 70))

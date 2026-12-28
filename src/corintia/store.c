@@ -1,0 +1,166 @@
+#include "corintia/store.h"
+
+#include <string.h>
+
+#include "corintia/services.h"
+#include "hal/storage.h"
+
+enum {
+    MAGIC_AT = 0,
+    FINGERPRINT_AT = 4,
+    WELCOMED_AT = 8,
+    PIN_COUNT_AT = 9,
+    RECENT_COUNT_AT = 10,
+    PINS_AT = 12,
+    PIN_BYTES = 6,
+    RECENTS_AT = PINS_AT + STORE_PIN_CAPACITY * PIN_BYTES,
+    FILE_BYTES = RECENTS_AT + STORE_RECENT_CAPACITY * 2
+};
+
+static const char PATH[] = "/.echo/corintia.bin";
+static const uint8_t MAGIC[4] = {'C', 'R', 'N', '1'};
+
+Store store;
+
+static void put16(uint8_t *bytes, uint16_t value)
+{
+    bytes[0] = (uint8_t)value;
+    bytes[1] = (uint8_t)(value >> 8);
+}
+
+static uint16_t get16(const uint8_t *bytes)
+{
+    return (uint16_t)(bytes[0] | bytes[1] << 8);
+}
+
+static void put32(uint8_t *bytes, uint32_t value)
+{
+    put16(bytes, (uint16_t)value);
+    put16(bytes + 2, (uint16_t)(value >> 16));
+}
+
+static uint32_t get32(const uint8_t *bytes)
+{
+    return get16(bytes) | (uint32_t)get16(bytes + 2) << 16;
+}
+
+static void save(void)
+{
+    uint8_t bytes[FILE_BYTES] = {0};
+    memcpy(bytes + MAGIC_AT, MAGIC, sizeof MAGIC);
+    put32(bytes + FINGERPRINT_AT, library_fingerprint(library()));
+    bytes[WELCOMED_AT] = store.welcomed;
+    bytes[PIN_COUNT_AT] = store.pin_count;
+    bytes[RECENT_COUNT_AT] = store.recent_count;
+    for (int index = 0; index < store.pin_count; index++) {
+        uint8_t *pin = bytes + PINS_AT + index * PIN_BYTES;
+        pin[0] = (uint8_t)store.pins[index].kind;
+        pin[1] = (uint8_t)store.pins[index].group;
+        put16(pin + 2, store.pins[index].subject);
+        put16(pin + 4, store.pins[index].artist);
+    }
+    for (int index = 0; index < store.recent_count; index++) {
+        put16(bytes + RECENTS_AT + index * 2, store.recents[index]);
+    }
+    (void)hal_file_write(PATH, bytes, sizeof bytes);
+}
+
+void store_load(void)
+{
+    uint8_t bytes[FILE_BYTES];
+    HalFile file;
+    store = (Store){0};
+    if (!hal_file_open(&file, PATH)) {
+        return;
+    }
+    bool read = file.size == FILE_BYTES && hal_file_read(file, 0, bytes, FILE_BYTES);
+    hal_file_close(&file);
+    if (!read || memcmp(bytes + MAGIC_AT, MAGIC, sizeof MAGIC) != 0) {
+        return;
+    }
+    store.welcomed = bytes[WELCOMED_AT] != 0;
+    if (get32(bytes + FINGERPRINT_AT) != library_fingerprint(library()) ||
+        bytes[PIN_COUNT_AT] > STORE_PIN_CAPACITY ||
+        bytes[RECENT_COUNT_AT] > STORE_RECENT_CAPACITY) {
+        return;
+    }
+    store.pin_count = bytes[PIN_COUNT_AT];
+    store.recent_count = bytes[RECENT_COUNT_AT];
+    for (int index = 0; index < store.pin_count; index++) {
+        const uint8_t *pin = bytes + PINS_AT + index * PIN_BYTES;
+        store.pins[index] = (BrowseQuery){.kind = (BrowseKind)pin[0],
+                                          .group = (LibrarySection)pin[1],
+                                          .subject = get16(pin + 2),
+                                          .artist = get16(pin + 4)};
+    }
+    for (int index = 0; index < store.recent_count; index++) {
+        store.recents[index] = get16(bytes + RECENTS_AT + index * 2);
+    }
+}
+
+void store_set_welcomed(void)
+{
+    store.welcomed = true;
+    save();
+}
+
+static bool same(BrowseQuery left, BrowseQuery right)
+{
+    return left.kind == right.kind && left.group == right.group && left.subject == right.subject &&
+           left.artist == right.artist;
+}
+
+static int pin_index(BrowseQuery list)
+{
+    for (int index = 0; index < store.pin_count; index++) {
+        if (same(store.pins[index], list)) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+bool store_pinned(BrowseQuery list)
+{
+    return pin_index(list) >= 0;
+}
+
+bool store_toggle_pin(BrowseQuery list)
+{
+    int index = pin_index(list);
+    if (index < 0) {
+        if (store.pin_count == STORE_PIN_CAPACITY) {
+            return false;
+        }
+        store.pins[store.pin_count++] = list;
+    } else {
+        for (; index + 1 < store.pin_count; index++) {
+            store.pins[index] = store.pins[index + 1];
+        }
+        store.pin_count--;
+    }
+    save();
+    return true;
+}
+
+void store_note_album(uint16_t album)
+{
+    if (store.recent_count > 0 && store.recents[0] == album) {
+        return;
+    }
+    int found = store.recent_count;
+    for (int index = 0; index < store.recent_count; index++) {
+        if (store.recents[index] == album) {
+            found = index;
+        }
+    }
+    if (found == store.recent_count && store.recent_count < STORE_RECENT_CAPACITY) {
+        store.recent_count++;
+    }
+    int last = found < store.recent_count ? found : store.recent_count - 1;
+    for (int index = last; index > 0; index--) {
+        store.recents[index] = store.recents[index - 1];
+    }
+    store.recents[0] = album;
+    save();
+}
