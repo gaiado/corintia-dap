@@ -262,9 +262,9 @@ ICONS = [
     ("person", person), ("disc", disc), ("note", note), ("tag", tag), ("lines", lines),
     ("folder", folder), ("clock", clock), ("shuffle", shuffle), ("search", search),
     ("gear", gear), ("star", star), ("star_filled", star_filled), ("play", play),
-    ("pause", pause), ("check", check), ("volume", volume), ("usb", usb),
-    ("warning", warning), ("bluetooth", bluetooth), ("repeat", repeat), ("back", back),
-    ("forward", forward), ("bars", bars), ("power", power), ("moon", moon),
+    ("pause", pause), ("check", check), ("volume", volume),
+    ("bluetooth", bluetooth), ("repeat", repeat), ("back", back),
+    ("power", power), ("moon", moon),
     ("track_end", track_end), ("close", close), ("more", more), ("track_start", track_start),
     ("sun", sun), ("wheel", wheel), ("info", info),
 ]
