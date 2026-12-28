@@ -105,12 +105,86 @@ static bool run_start_up(void)
     return true;
 }
 
+/* ---- Pantalla de arranque ---- */
+
+static void render_with(void (*draw)(void *context, Canvas *canvas));
+
+enum {
+    SPLASH_COLUMNS = 3,
+    SPLASH_COLUMN_WIDTH = 9,
+    SPLASH_COLUMN_GAP = 5,
+    SPLASH_COLUMN_HEIGHT = 44,
+    SPLASH_BASE_HEIGHT = 3,
+    SPLASH_MARK_WIDTH =
+        SPLASH_COLUMNS * SPLASH_COLUMN_WIDTH + (SPLASH_COLUMNS + 1) * SPLASH_COLUMN_GAP,
+    SPLASH_MARK_TOP = 84,
+    SPLASH_NAME_TOP = SPLASH_MARK_TOP + SPLASH_COLUMN_HEIGHT + SPLASH_BASE_HEIGHT + 20,
+    SPLASH_BAR_TOP = 248,
+    SPLASH_STEP_TOP = SPLASH_BAR_TOP + 12,
+    SPLASH_FOOT_TOP = SCREEN_HEIGHT - 22
+};
+
+static StartStep splash_step;
+
+ECHO_STARTUP_CODE static void draw_splash(void *context, Canvas *canvas)
+{
+    static const char *const STEPS[START_STEP_COUNT] = {
+        [START_CARD] = "Preparando la tarjeta",
+        [START_LIBRARY] = "Abriendo la biblioteca",
+        [START_PLAYBACK] = "Recuperando lo último",
+    };
+    (void)context;
+    canvas_clear(canvas, COLOR_VIEW);
+    /* La marca: tres fustes sobre su basa. */
+    int mark = (SCREEN_WIDTH - SPLASH_MARK_WIDTH) / 2;
+    for (int column = 0; column < SPLASH_COLUMNS; column++) {
+        int x = mark + SPLASH_COLUMN_GAP + column * (SPLASH_COLUMN_WIDTH + SPLASH_COLUMN_GAP);
+        canvas_fill_rect(canvas,
+                         (Rect){x, SPLASH_MARK_TOP, SPLASH_COLUMN_WIDTH, SPLASH_COLUMN_HEIGHT},
+                         COLOR_ACCENT);
+    }
+    canvas_fill_rect(canvas,
+                     (Rect){mark, SPLASH_MARK_TOP + SPLASH_COLUMN_HEIGHT + SPLASH_BASE_HEIGHT,
+                            SPLASH_MARK_WIDTH, SPLASH_BASE_HEIGHT},
+                     COLOR_ACCENT);
+    draw_text_centred(canvas, FONT_TITLE, COLOR_TEXT, SCREEN_WIDTH / 2, SPLASH_NAME_TOP,
+                      "Corintia");
+    Rect bar = {SCAN_BAR_INSET, SPLASH_BAR_TOP, SCREEN_WIDTH - 2 * SCAN_BAR_INSET, SCAN_BAR_HEIGHT};
+    canvas_fill_rect(canvas, bar, COLOR_LINE);
+    bar.width = bar.width * ((int)splash_step + 1) / (START_STEP_COUNT + 1);
+    canvas_fill_rect(canvas, bar, COLOR_ACCENT);
+    draw_text_centred(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH / 2, SPLASH_STEP_TOP,
+                      tr(STEPS[splash_step]));
+    char text[SCAN_TEXT_BYTES];
+    if (splash_step > START_LIBRARY) {
+        text_count(text, sizeof text, browse_count(library(), browse_root_query(BROWSE_ALL_SONGS)),
+                   tr("pista"), tr("pistas"));
+        draw_text(canvas, FONT_SMALL, COLOR_DIM, MARGIN, SPLASH_FOOT_TOP, text);
+    }
+    HalBattery battery = hal_power_battery();
+    if (battery.known) {
+        StringBuilder builder = string_builder_make(text, sizeof text);
+        string_builder_append_unsigned(&builder, battery.percent);
+        string_builder_append(&builder, " %");
+        draw_text_right(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH - MARGIN, SPLASH_FOOT_TOP,
+                        text);
+    }
+}
+
+/* Dura lo que tarde cada tramo del arranque y nada mas: no se espera para que se vea. */
+ECHO_STARTUP_CODE static void show_start(StartStep step)
+{
+    splash_step = step;
+    hal_system_keep_alive();
+    render_with(draw_splash);
+}
+
 ECHO_STARTUP_CODE static void start_up(void)
 {
     hal_power_confirm_start(false);
     hal_display_set_rotation(HAL_DISPLAY_PORTRAIT);
     input_init(&app.input);
-    services_start();
+    services_start(show_start);
     store_load();
     shell_apply_options();
     nav_start(&PAGE_HOME);

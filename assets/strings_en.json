@@ -220,5 +220,8 @@
   "Corta": "Short",
   "Barra superior": "Top bar",
   "Porcentaje de batería": "Battery percentage",
-  "Iconos de reproducción": "Playback icons"
+  "Iconos de reproducción": "Playback icons",
+  "Preparando la tarjeta": "Preparing the card",
+  "Abriendo la biblioteca": "Opening the library",
+  "Recuperando lo último": "Restoring what was playing"
 }

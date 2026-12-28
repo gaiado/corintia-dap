@@ -20,7 +20,7 @@ Services services;
 Status status;
 
 /* El orden sigue el de start_engine en src/neodial/app.c de NeoDial (GPL-3.0-or-later). */
-ECHO_STARTUP_CODE void services_start(void)
+ECHO_STARTUP_CODE void services_start(void (*show)(StartStep step))
 {
     const uint8_t *pack;
     uint32_t size;
@@ -28,11 +28,21 @@ ECHO_STARTUP_CODE void services_start(void)
         i18n_detach();
     }
     services.now_ms = hal_clock_milliseconds();
+    show(START_CARD);
     (void)card_files_prepare(NULL);
     settings_store_load(&services.settings);
+    /* El tema y el idioma, en cuanto se saben: el resto del arranque ya se ve con ellos.
+     * Sin ajustes guardados (primer arranque) se empieza en espanol; la bienvenida pregunta. */
+    theme_use_light(services.settings.settings.options[OPTION_THEME] == THEME_LIGHT);
+    if (!services.settings.has_saved) {
+        services.settings.settings.language = LANGUAGE_SPANISH;
+    }
+    lang_use_english(services.settings.settings.language != LANGUAGE_SPANISH);
+    show(START_LIBRARY);
     clock_store_start(&services.clock, &services.settings.settings, services.now_ms);
     equalizer_store_load(&services.equalizer);
     library_store_open(&services.library);
+    show(START_PLAYBACK);
     player_init(&services.player, library());
     settings_store_restore_playback(&services.settings, &services.player, hal_clock_microseconds());
     player_restore(&services.player);
@@ -41,12 +51,6 @@ ECHO_STARTUP_CODE void services_start(void)
     cover_cache_open(&services.covers, library());
     favorites_store_load(&services.favorites, library());
     bluetooth_link_start(&services.bluetooth, NULL, services.now_ms);
-    theme_use_light(services.settings.settings.options[OPTION_THEME] == THEME_LIGHT);
-    /* Sin ajustes guardados (primer arranque) se empieza en espanol; la bienvenida pregunta. */
-    if (!services.settings.has_saved) {
-        services.settings.settings.language = LANGUAGE_SPANISH;
-    }
-    lang_use_english(services.settings.settings.language != LANGUAGE_SPANISH);
     services_refresh_status();
 }
 
