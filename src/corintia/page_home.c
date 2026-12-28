@@ -199,7 +199,7 @@ static void open_entry(HomeEntry entry)
         return;
     }
     if (browses(entry)) {
-        browse_open(browse_root_query(ROWS[entry].browse), 0);
+        browse_open(browse_root_query(ROWS[entry].browse), browse_remembered(ROWS[entry].browse));
         return;
     }
     switch (entry) {
@@ -238,6 +238,12 @@ static void home_input(PageState *state, InputAction action)
         break;
     case INPUT_OK:
         open_entry((HomeEntry)state->subject);
+        break;
+    case INPUT_ACTIONS:
+        /* Desde Inicio, el gesto de acciones lleva a lo que suena. */
+        if (status.playback.has_track) {
+            now_playing_open();
+        }
         break;
     case INPUT_BACK:
         /* Inicio no tiene adonde volver: Power apaga la pantalla; atras con OK, nada. */

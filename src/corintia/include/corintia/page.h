@@ -88,6 +88,8 @@ extern const PageClass SHEET_SEEK;
 
 /* Abre la lista `query` con el cursor en `position`. */
 void browse_open(BrowseQuery query, int position);
+/* La fila por la que se iba en una lista de Inicio; 0 si no se ha estado o cambio la musica. */
+int browse_remembered(BrowseKind kind);
 /* Rellena la fila de un elemento de la biblioteca, igual en todas las paginas. */
 void browse_fill_row(BrowseQuery query, BrowseItem item, Row *row);
 /* true si la lista esta ordenada por nombre y admite el indice de letras. */

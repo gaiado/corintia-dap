@@ -55,7 +55,7 @@ static void tracks_input(PageState *state, InputAction action)
     bool any = store.track_count > 0;
     switch (action.kind) {
     case INPUT_TURN:
-        list_move(&state->list, MODEL, action.direction);
+        list_turn(&state->list, MODEL, action.direction, action.fast);
         break;
     case INPUT_OK:
         if (any && media_play_set(store.tracks, store.track_count, state->list.cursor)) {

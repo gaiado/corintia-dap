@@ -218,3 +218,19 @@ resaltado, para que un OK de más no cambie nada. Devuelve a su valor de fábric
 preferencias (controles, listas, barra superior, pantalla, energía y sonido). No toca lo
 que es del dueño y no una preferencia: favoritas, anclados, recientes, el ecualizador, los
 dispositivos Bluetooth, el idioma, la hora, el volumen ni la música.
+
+## Recorrer la biblioteca con menos pasos
+
+Cuatro ajustes del 28 de diciembre de 2026, tras revisar todos los flujos:
+
+- **Girar rápido avanza una pantalla.** En las listas largas que no tienen índice de
+  letras (lo que hay dentro de un género, una carpeta, favoritas, resultados de búsqueda)
+  el giro rápido pasa cinco filas por clic en vez de una, y no da la vuelta al llegar al
+  final. En listas de doce filas o menos sigue yendo fila a fila.
+- **Un artista con un solo álbum abre sus pistas.** La lista de una fila era un OK de más,
+  y es el caso de casi todos los artistas. Lo mismo con los géneros.
+- **Las listas de Inicio recuerdan por dónde ibas.** Al volver a entrar en Artistas,
+  Álbumes, Pistas o Géneros el cursor está donde se dejó. Dura mientras el aparato esté
+  encendido y se olvida si cambia la música.
+- **Desde Inicio, el gesto de acciones lleva a Reproduciendo.** Con las acciones en Power
+  ese botón no hacía nada en Inicio.

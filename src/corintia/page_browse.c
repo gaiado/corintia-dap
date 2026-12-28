@@ -210,11 +210,43 @@ static bool selected_details(const PageState *state, char *text, size_t capacity
     return false;
 }
 
+/* Por donde se iba en cada lista de Inicio (Artistas, Albumes, Pistas, Generos), para
+ * volver ahi al entrar otra vez y no al principio. Dura lo que el aparato encendido y se
+ * olvida si la biblioteca cambia. */
+enum {
+    REMEMBERED_LISTS = BROWSE_ALL_SONGS + 1
+};
+
+static uint16_t remembered_row[REMEMBERED_LISTS];
+static uint32_t remembered_fingerprint;
+
+int browse_remembered(BrowseKind kind)
+{
+    if ((int)kind >= REMEMBERED_LISTS || remembered_fingerprint != library_fingerprint(library())) {
+        return 0;
+    }
+    int row = remembered_row[kind];
+    return row < (int)browse_count(library(), browse_root_query(kind)) ? row : 0;
+}
+
+static void remember_row(const PageState *state)
+{
+    if ((int)state->query.kind >= REMEMBERED_LISTS || nav_depth() != 2) {
+        return;
+    }
+    if (remembered_fingerprint != library_fingerprint(library())) {
+        __builtin_memset(remembered_row, 0, sizeof remembered_row);
+        remembered_fingerprint = library_fingerprint(library());
+    }
+    remembered_row[state->query.kind] = (uint16_t)state->list.cursor;
+}
+
 static void browse_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     int count = browse_rows(state);
     list_prepare(&view->list, &state->list, model_of(state), area);
+    remember_row(state);
     if (!browse_title(library(), state->query, view->title, sizeof view->title)) {
         view->title[0] = '\0';
     }
@@ -258,6 +290,14 @@ static void open_row(PageState *state)
     if (item.kind == BROWSE_ITEM_TRACK) {
         play_row(state, state->list.cursor);
     } else if (browse_child(state->query, item, &child)) {
+        /* Un artista o genero con un solo album abre sus pistas: una lista de una fila es
+         * un OK de mas, y es el caso de casi todos los artistas. */
+        BrowseItem only;
+        BrowseQuery tracks;
+        if (child.kind == BROWSE_GROUP_ALBUMS && browse_count(library(), child) == 1 &&
+            browse_item(library(), child, 0, &only) && browse_child(child, only, &tracks)) {
+            child = tracks;
+        }
         browse_open(child, 0);
     }
 }
@@ -297,7 +337,7 @@ static void browse_input(PageState *state, InputAction action)
             }
             break;
         }
-        list_move(&state->list, model_of(state), action.direction);
+        list_turn(&state->list, model_of(state), action.direction, action.fast);
         break;
     case INPUT_OK:
         open_row(state);

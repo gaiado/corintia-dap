@@ -87,6 +87,24 @@ void list_move(ListView *view, ListModel model, int steps)
     view->cursor = target;
 }
 
+/* El giro: un paso por clic y, girando rapido en una lista larga, una pantalla por clic. A
+ * zancadas no da la vuelta: llegar al final de golpe y aparecer en la otra punta desorienta. */
+void list_turn(ListView *view, ListModel model, int direction, bool fast)
+{
+    int count = model.count(model.context);
+    if (!fast || count <= LIST_STRIDE_FROM) {
+        list_move(view, model, direction);
+        return;
+    }
+    for (int row = 0; row < LIST_STRIDE_ROWS; row++) {
+        int next = first_selectable(model, view->cursor + direction, direction);
+        if ((next - view->cursor) * direction <= 0) {
+            break;
+        }
+        view->cursor = next;
+    }
+}
+
 void list_jump(ListView *view, ListModel model, int index)
 {
     int count = model.count(model.context);
