@@ -60,6 +60,20 @@ typedef enum BarAction {
 static BarAction focus;
 static uint32_t focus_ms;
 
+typedef enum Quality {
+    QUALITY_LOSSY,
+    QUALITY_LOSSLESS,
+    QUALITY_HIRES
+} Quality;
+
+enum {
+    CD_BITS = 16,
+    CD_RATE_LIMIT = 48000 /* hasta aqui es calidad de CD; por encima, alta resolucion */
+};
+
+/* Tinta sobre el relleno dorado o verde: oscura en los dos esquemas. */
+#define COLOR_ON_QUALITY COLOR_RGB(0x10, 0x14, 0x18)
+
 static struct {
     TrackText track;
     bool has_track;
@@ -72,7 +86,9 @@ static struct {
     char remaining[TIME_BYTES];
     char place[PAGE_POSITION_BYTES];
     char codec[TIME_BYTES];
+    char depth[TIME_BYTES]; /* bits por muestra; en formatos con perdida, la tasa de bits */
     char rate[TIME_BYTES];
+    Quality quality;
 } playing;
 
 void now_playing_open(void)
@@ -100,6 +116,38 @@ uint32_t now_playing_focus(void)
         focus = BAR_PAUSE;
     }
     return (uint32_t)focus;
+}
+
+/* Sin perdida: lo que sale es lo que se grabo. */
+static bool lossless(HalAudioCodec codec)
+{
+    return codec == HAL_AUDIO_CODEC_FLAC || codec == HAL_AUDIO_CODEC_WAV ||
+           codec == HAL_AUDIO_CODEC_ALAC;
+}
+
+static Quality quality_of(HalAudioFormat format)
+{
+    if (!lossless(format.codec)) {
+        return QUALITY_LOSSY;
+    }
+    return format.bits_per_sample > CD_BITS || format.sample_rate > CD_RATE_LIMIT
+               ? QUALITY_HIRES
+               : QUALITY_LOSSLESS;
+}
+
+/* El dato del medio de la etiqueta: los bits si el formato los conserva; si no, la tasa de
+ * bits, que es lo que dice cuanto se ha recortado. */
+static void format_depth(HalAudioFormat format, char *text, size_t capacity)
+{
+    StringBuilder builder = string_builder_make(text, capacity);
+    text[0] = '\0';
+    if (lossless(format.codec) && format.bits_per_sample != 0) {
+        string_builder_append_unsigned(&builder, format.bits_per_sample);
+        string_builder_append(&builder, " bit");
+    } else if (!lossless(format.codec) && format.bitrate_kbps != 0) {
+        string_builder_append_unsigned(&builder, format.bitrate_kbps);
+        string_builder_append(&builder, " kbps");
+    }
 }
 
 static const char *codec_name(HalAudioCodec codec)
@@ -134,6 +182,8 @@ static void now_playing_prepare(PageState *state, PageView *view)
     string_builder_append(&remaining, left);
     chrome_position(playing.place, sizeof playing.place, now.place.number, now.place.total);
     text_copy(playing.codec, sizeof playing.codec, codec_name(now.format.codec));
+    playing.quality = quality_of(now.format);
+    format_depth(now.format, playing.depth, sizeof playing.depth);
     playing.rate[0] = '\0';
     if (now.format.sample_rate != 0) {
         format_sample_rate(now.format.sample_rate, playing.rate, sizeof playing.rate);
@@ -155,6 +205,42 @@ static int draw_chip(Canvas *canvas, int x, const char *text, bool right)
     draw_text(canvas, FONT_SMALL, COLOR_DIM, chip.x + CHIP_PAD,
               draw_centred_top(FONT_SMALL, CHIPS_TOP, CHIP_HEIGHT), text);
     return width + CHIP_GAP;
+}
+
+/* La etiqueta del formato: una sola pieza en segmentos, como la placa de un equipo. El
+ * primero, relleno, dice el formato; los otros, los bits (o la tasa) y la frecuencia. El
+ * color dice la calidad: dorado alta resolucion, verde sin perdida, gris con perdida. */
+static void draw_format(Canvas *canvas)
+{
+    const char *const parts[] = {playing.codec, playing.depth, playing.rate};
+    Color fill = playing.quality == QUALITY_HIRES      ? COLOR_HIRES
+                 : playing.quality == QUALITY_LOSSLESS ? COLOR_LOSSLESS
+                                                       : COLOR_LINE;
+    Color ink = playing.quality == QUALITY_HIRES      ? COLOR_HIRES_INK
+                : playing.quality == QUALITY_LOSSLESS ? COLOR_LOSSLESS_INK
+                                                      : COLOR_DIM;
+    Color on_fill = playing.quality == QUALITY_LOSSY ? COLOR_TEXT : COLOR_ON_QUALITY;
+    int text_top = draw_centred_top(FONT_SMALL, CHIPS_TOP, CHIP_HEIGHT);
+    int x = MARGIN;
+    if (playing.codec[0] == '\0') {
+        return;
+    }
+    for (size_t part = 0; part < sizeof parts / sizeof parts[0]; part++) {
+        if (parts[part][0] == '\0') {
+            continue;
+        }
+        int width = text_width(FONT_SMALL, parts[part]) + 2 * CHIP_PAD;
+        /* Cada segmento se pinta entero del color del borde y, salvo el primero, se vacia
+         * por dentro: los bordes vecinos se solapan en una sola linea. */
+        canvas_fill_rect(canvas, (Rect){x, CHIPS_TOP, width, CHIP_HEIGHT}, fill);
+        if (part > 0) {
+            canvas_fill_rect(canvas, (Rect){x, CHIPS_TOP + 1, width - 1, CHIP_HEIGHT - 2},
+                             COLOR_VIEW);
+        }
+        draw_text(canvas, FONT_SMALL, part == 0 ? on_fill : ink, x + CHIP_PAD, text_top,
+                  parts[part]);
+        x += width;
+    }
 }
 
 static void open_queue(void)
@@ -370,8 +456,7 @@ static void now_playing_draw(const PageState *state, const PageView *view, Canva
         draw_text_centred(canvas, FONT_BODY, COLOR_TEXT, SCREEN_WIDTH / 2,
                           draw_centred_top(FONT_BODY, CHIPS_TOP, CHIP_HEIGHT), label);
     } else {
-        int chip = MARGIN + draw_chip(canvas, MARGIN, playing.codec, false);
-        (void)draw_chip(canvas, chip, playing.rate, false);
+        draw_format(canvas);
         (void)draw_chip(canvas, SCREEN_WIDTH - MARGIN, playing.place, true);
     }
     /* Los tiempos a los lados de la barra de avance, en un solo renglon. */
