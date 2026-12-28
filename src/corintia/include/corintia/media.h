@@ -26,6 +26,8 @@ bool media_tracks_of(BrowseQuery parent, BrowseItem item, BrowseQuery *tracks);
 bool media_play(BrowseQuery tracks, int position, bool shuffled);
 /* Reproduce la pista de la fila `position` de `list` y lo que sigue en esa lista. */
 bool media_play_row(BrowseQuery list, int position);
+/* Reproduce `track` dentro de su album: la cola es el album, empezando por ella. */
+bool media_play_in_album(uint16_t track);
 /* Reproducir reemplaza la cola. media_undo_offered dice, una sola vez, si acaba de pasar;
  * media_undo devuelve la cola anterior con su pista y su punto. */
 bool media_undo_offered(void);

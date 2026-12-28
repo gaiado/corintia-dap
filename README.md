@@ -53,7 +53,7 @@ biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
 |---|---|---|
 | Aplicación | `app.c` | Arranque, reparto de gestos, cuándo se repinta |
 | Servicios | `services.c`, `media.c` | Única puerta al motor: ajustes, biblioteca, reproductor, carátulas |
-| Almacén | `store.c` | Archivo propio en la tarjeta: bienvenida vista, anclados a Inicio y recientes |
+| Almacén | `store.c` | Archivo propio en la tarjeta: bienvenida vista, anclados a Inicio, recientes y pistas favoritas |
 | Navegación | `nav.c`, `page.h` | Pila de páginas y hoja superpuesta; cada nivel recuerda su cursor |
 | Páginas | `page_*.c` | Inicio, buscar, listas de la biblioteca, favoritas y recientes, Reproduciendo, información de pista, Configurar, ecualizador, Bluetooth, fecha y hora, bienvenida |
 | Hojas | `sheet*.c` | Acciones, índice de letras, ir a una posición, energía |

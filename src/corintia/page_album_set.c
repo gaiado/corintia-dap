@@ -1,5 +1,6 @@
 #include <stddef.h>
 
+#include "core/string_builder.h"
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
 #include "corintia/lang.h"
@@ -36,40 +37,60 @@ static void collect(const PageState *state)
     favorites.collected = true;
 }
 
-static BrowseItem item_at(int index)
+/* Favoritas empieza con una fila que lleva a las pistas favoritas; despues, los albumes. */
+static int lead_rows(const PageState *state)
 {
-    return (BrowseItem){BROWSE_ITEM_ALBUM, LIBRARY_ALBUMS, favorites.albums[index]};
+    return state->subject == ALBUM_SET_FAVORITES ? 1 : 0;
+}
+
+static BrowseItem album_at(const PageState *state, int index)
+{
+    return (BrowseItem){BROWSE_ITEM_ALBUM, LIBRARY_ALBUMS,
+                        favorites.albums[index - lead_rows(state)]};
 }
 
 static int favorites_count(const void *context)
 {
-    (void)context;
-    return favorites.count;
+    return favorites.count + lead_rows(context);
 }
 
 static void favorites_row(const void *context, int index, Row *row)
 {
-    (void)context;
-    browse_fill_row(browse_root_query(BROWSE_ALBUMS), item_at(index), row);
+    const PageState *state = context;
+    if (index < lead_rows(state)) {
+        *row = row_blank(ROW_SIMPLE);
+        text_copy(row->label, sizeof row->label, tr("Pistas favoritas"));
+        StringBuilder value = string_builder_make(row->value, sizeof row->value);
+        string_builder_append_unsigned(&value, store.track_count);
+        row->has_icon = true;
+        row->icon = ICON_NOTE;
+        return;
+    }
+    browse_fill_row(browse_root_query(BROWSE_ALBUMS), album_at(state, index), row);
+    row->divider = index == lead_rows(state) && index > 0;
 }
 
-static const ListModel MODEL = {favorites_count, favorites_row, NULL};
+static ListModel model_of(const PageState *state)
+{
+    return (ListModel){favorites_count, favorites_row, state};
+}
 
 static void favorites_enter(PageState *state)
 {
     favorites.collected = false;
     collect(state);
-    list_reset(&state->list, MODEL);
+    list_reset(&state->list, model_of(state));
 }
 
 static void favorites_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     collect(state);
-    list_prepare(&view->list, &state->list, MODEL, area);
+    list_prepare(&view->list, &state->list, model_of(state), area);
     text_count(view->footer, sizeof view->footer, (uint32_t)favorites.count, tr("álbum"),
                tr("álbumes"));
-    chrome_position(view->position, sizeof view->position, state->list.cursor + 1, favorites.count);
+    chrome_position(view->position, sizeof view->position, state->list.cursor + 1,
+                    favorites.count + lead_rows(state));
 }
 
 static void favorites_input(PageState *state, InputAction action)
@@ -78,10 +99,13 @@ static void favorites_input(PageState *state, InputAction action)
     BrowseQuery tracks;
     switch (action.kind) {
     case INPUT_TURN:
-        list_move(&state->list, MODEL, action.direction);
+        list_move(&state->list, model_of(state), action.direction);
         break;
     case INPUT_OK:
-        if (favorites.count > 0 && browse_child(albums, item_at(state->list.cursor), &tracks)) {
+        if (state->list.cursor < lead_rows(state)) {
+            nav_push(&PAGE_FAVORITE_TRACKS, (PageState){0});
+        } else if (favorites.count > 0 &&
+                   browse_child(albums, album_at(state, state->list.cursor), &tracks)) {
             browse_open(tracks, 0);
         }
         break;
@@ -97,8 +121,8 @@ static void favorites_draw(const PageState *state, const PageView *view, Canvas 
 {
     bool recents = state->subject == ALBUM_SET_RECENTS;
     chrome_header(canvas, recents ? tr("Recientes") : tr("Favoritas"), true);
-    if (view->list.count == 0) {
-        draw_empty(canvas, recents ? tr("Aún no has escuchado nada") : tr("Mantén OK en un álbum"));
+    if (recents && view->list.count == 0) {
+        draw_empty(canvas, tr("Aún no has escuchado nada"));
     }
     list_draw(&view->list, canvas);
     chrome_footer(canvas, view->footer, view->position);

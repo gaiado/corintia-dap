@@ -21,6 +21,7 @@ typedef enum Action {
     ACTION_OPEN_ALBUM,
     ACTION_OPEN_ARTIST,
     ACTION_FAVORITE,
+    ACTION_FAVORITE_TRACK,
     ACTION_PIN,
     ACTION_TRACK_INFO,
     ACTION_SEEK,
@@ -32,8 +33,12 @@ typedef enum Action {
     ACTION_CANCEL
 } Action;
 
+enum {
+    ACTION_CAPACITY = 12 /* si pasan de las que caben, la hoja se desplaza */
+};
+
 static struct {
-    Action actions[SHEET_MAX_ROWS];
+    Action actions[ACTION_CAPACITY];
     int count;
     BrowseItem item;
     BrowseQuery child; /* la lista que abre la fila: lo que se ancla a Inicio */
@@ -43,7 +48,7 @@ static struct {
 
 static void add(Action action)
 {
-    if (sheet.count < SHEET_MAX_ROWS) {
+    if (sheet.count < ACTION_CAPACITY) {
         sheet.actions[sheet.count++] = action;
     }
 }
@@ -70,7 +75,8 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_REPEAT] = "Repetir",
         [ACTION_OPEN_ALBUM] = "Ver el álbum",
         [ACTION_OPEN_ARTIST] = "Ver el artista",
-        [ACTION_FAVORITE] = "Añadir a favoritas",
+        [ACTION_FAVORITE] = "Álbum a favoritas",
+        [ACTION_FAVORITE_TRACK] = "Pista a favoritas",
         [ACTION_PIN] = "Anclar a Inicio",
         [ACTION_TRACK_INFO] = "Información",
         [ACTION_SEEK] = "Ir a una posición…",
@@ -95,7 +101,9 @@ static void action_row(const void *context, int index, Row *row)
         row->on = status.playback.shuffle != SHUFFLE_OFF;
     } else if (action == ACTION_FAVORITE &&
                favorites_store_contains_album(&services.favorites, sheet.album)) {
-        text_copy(row->label, sizeof row->label, tr("Quitar de favoritas"));
+        text_copy(row->label, sizeof row->label, tr("Quitar álbum de favoritas"));
+    } else if (action == ACTION_FAVORITE_TRACK && store_track_favorite(sheet.item.index)) {
+        text_copy(row->label, sizeof row->label, tr("Quitar pista de favoritas"));
     } else if (action == ACTION_PIN && store_pinned(sheet.child)) {
         text_copy(row->label, sizeof row->label, tr("Quitar de Inicio"));
     } else if (action == ACTION_REPEAT) {
@@ -128,6 +136,7 @@ static void row_actions_enter(PageState *state)
     if (sheet.item.kind == BROWSE_ITEM_TRACK) {
         add(ACTION_PLAY_NEXT);
         add(ACTION_ADD_TO_QUEUE);
+        add(ACTION_FAVORITE_TRACK);
         add(ACTION_OPEN_ALBUM);
         add(ACTION_OPEN_ARTIST);
         add(ACTION_TRACK_INFO);
@@ -161,6 +170,7 @@ static void playing_actions_enter(PageState *state)
     add(ACTION_REPEAT);
     add(ACTION_OPEN_ALBUM);
     add(ACTION_OPEN_ARTIST);
+    add(ACTION_FAVORITE_TRACK);
     sheet.album = track.album_index;
     add(ACTION_FAVORITE);
     add(ACTION_TRACK_INFO);
@@ -271,6 +281,15 @@ static void run(const PageState *state, Action action)
             break;
         }
         break;
+    case ACTION_FAVORITE_TRACK: {
+        bool was = store_track_favorite(sheet.item.index);
+        if (!store_toggle_track(sheet.item.index)) {
+            notice_show(tr("Favoritas está llena"));
+        } else {
+            notice_show(was ? tr("Pista quitada de favoritas") : tr("Pista añadida a favoritas"));
+        }
+        break;
+    }
     case ACTION_PIN:
         if (!store_toggle_pin(sheet.child)) {
             notice_show(tr("Inicio ya tiene tres anclados"));

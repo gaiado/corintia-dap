@@ -9,14 +9,16 @@ enum {
     WELCOMED_AT = 8,
     PIN_COUNT_AT = 9,
     RECENT_COUNT_AT = 10,
+    TRACK_COUNT_AT = 11,
     PINS_AT = 12,
     PIN_BYTES = 6,
     RECENTS_AT = PINS_AT + STORE_PIN_CAPACITY * PIN_BYTES,
-    FILE_BYTES = RECENTS_AT + STORE_RECENT_CAPACITY * 2
+    TRACKS_AT = RECENTS_AT + STORE_RECENT_CAPACITY * 2,
+    FILE_BYTES = TRACKS_AT + STORE_TRACK_CAPACITY * 2
 };
 
 static const char PATH[] = "/.echo/corintia.bin";
-static const uint8_t MAGIC[4] = {'C', 'R', 'N', '1'};
+static const uint8_t MAGIC[4] = {'C', 'R', 'N', '2'};
 
 Store store;
 
@@ -50,6 +52,7 @@ static void save(void)
     bytes[WELCOMED_AT] = store.welcomed;
     bytes[PIN_COUNT_AT] = store.pin_count;
     bytes[RECENT_COUNT_AT] = store.recent_count;
+    bytes[TRACK_COUNT_AT] = store.track_count;
     for (int index = 0; index < store.pin_count; index++) {
         uint8_t *pin = bytes + PINS_AT + index * PIN_BYTES;
         pin[0] = (uint8_t)store.pins[index].kind;
@@ -59,6 +62,9 @@ static void save(void)
     }
     for (int index = 0; index < store.recent_count; index++) {
         put16(bytes + RECENTS_AT + index * 2, store.recents[index]);
+    }
+    for (int index = 0; index < store.track_count; index++) {
+        put16(bytes + TRACKS_AT + index * 2, store.tracks[index]);
     }
     (void)hal_file_write(PATH, bytes, sizeof bytes);
 }
@@ -79,11 +85,16 @@ void store_load(void)
     store.welcomed = bytes[WELCOMED_AT] != 0;
     if (get32(bytes + FINGERPRINT_AT) != library_fingerprint(library()) ||
         bytes[PIN_COUNT_AT] > STORE_PIN_CAPACITY ||
-        bytes[RECENT_COUNT_AT] > STORE_RECENT_CAPACITY) {
+        bytes[RECENT_COUNT_AT] > STORE_RECENT_CAPACITY ||
+        bytes[TRACK_COUNT_AT] > STORE_TRACK_CAPACITY) {
         return;
     }
     store.pin_count = bytes[PIN_COUNT_AT];
     store.recent_count = bytes[RECENT_COUNT_AT];
+    store.track_count = bytes[TRACK_COUNT_AT];
+    for (int index = 0; index < store.track_count; index++) {
+        store.tracks[index] = get16(bytes + TRACKS_AT + index * 2);
+    }
     for (int index = 0; index < store.pin_count; index++) {
         const uint8_t *pin = bytes + PINS_AT + index * PIN_BYTES;
         store.pins[index] = (BrowseQuery){.kind = (BrowseKind)pin[0],
@@ -161,4 +172,36 @@ void store_note_album(uint16_t album)
     }
     store.recents[0] = album;
     save();
+}
+
+static int favorite_at(uint16_t track)
+{
+    for (int index = 0; index < store.track_count; index++) {
+        if (store.tracks[index] == track) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+bool store_track_favorite(uint16_t track)
+{
+    return favorite_at(track) >= 0;
+}
+
+bool store_toggle_track(uint16_t track)
+{
+    int at = favorite_at(track);
+    if (at >= 0) {
+        for (int index = at; index + 1 < store.track_count; index++) {
+            store.tracks[index] = store.tracks[index + 1];
+        }
+        store.track_count--;
+    } else if (store.track_count < STORE_TRACK_CAPACITY) {
+        store.tracks[store.track_count++] = track;
+    } else {
+        return false;
+    }
+    save();
+    return true;
 }

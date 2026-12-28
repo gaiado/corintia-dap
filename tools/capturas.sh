@@ -19,14 +19,14 @@ PAGES=(
   "03-albumes=cw,cw,play"
   "04-pistas=cw,cw,cw,play"
   "05-acciones=cw,cw,cw,play,cw,cw,cw,play:long"
-  "06-letras=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
-  "07-salto-a-letra=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
+  "06-letras=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
+  "07-salto-a-letra=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
   "08-reproduciendo=cw,cw,play,play,play"
   "09-en-pausa=cw,cw,play,play,play,play"
   "10-lista-de-lo-que-suena=cw,cw,play,play,play,cw"
   "11-acciones-reproduciendo=cw,cw,play,play,play,play:long"
   "12-posicion=cw,cw,play,play,play,play:long,play,cw,cw"
-  "13-informacion=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,play"
+  "13-informacion=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,play"
   "14-cola-reemplazada=cw,cw,play,play,play,power,power,cw,play,play"
   "15-deshacer=cw,cw,play,play,play,power,power,cw,play,play,play:long"
   "16-volumen=volup,volup"
@@ -50,7 +50,9 @@ PAGES=(
   "34-ingles-acciones=ccw,play,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,cw,play,play:long"
   "35-bluetooth-buscar=ccw,play,cw,cw,cw,cw,play,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,cw"
   "36-bluetooth-conectado=ccw,play,cw,cw,cw,cw,play,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,cw,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw"
-  "37-sin-musica=VACIA"
+  "37-pista-favorita=cw,cw,cw,play,play:long,cw,cw,cw,play,power,cw,cw,cw,play"
+  "38-pistas-favoritas=cw,cw,cw,play,play:long,cw,cw,cw,play,power,cw,cw,cw,play,play"
+  "39-sin-musica=VACIA"
 )
 
 # La bienvenida solo sale la primera vez: se pasa una vez y se guarda ese estado para

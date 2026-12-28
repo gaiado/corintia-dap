@@ -156,3 +156,26 @@ bool media_play_row(BrowseQuery list, int position)
     }
     return media_play(tracks, position, false);
 }
+
+bool media_play_in_album(uint16_t track)
+{
+    TrackText text;
+    BrowseQuery tracks;
+    BrowseItem album;
+    if (!media_track(track, &text)) {
+        return false;
+    }
+    album = (BrowseItem){BROWSE_ITEM_ALBUM, LIBRARY_ALBUMS, text.album_index};
+    if (!browse_child(browse_root_query(BROWSE_ALBUMS), album, &tracks)) {
+        return false;
+    }
+    uint32_t count = browse_count(library(), tracks);
+    for (uint32_t position = 0; position < count; position++) {
+        BrowseItem item;
+        if (browse_item(library(), tracks, position, &item) && item.kind == BROWSE_ITEM_TRACK &&
+            item.index == track) {
+            return media_play(tracks, (int)position, false);
+        }
+    }
+    return false;
+}
