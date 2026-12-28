@@ -37,6 +37,8 @@ typedef enum Setting {
     SETTING_COVERS,
     SETTING_FAST_INDEX,
     SETTING_OK_ASLEEP,
+    SETTING_EASY_FAST,
+    SETTING_WHEEL_LOCK,
     SETTING_GESTURES,
     SETTING_LIBRARY,
     SETTING_RESCAN,
@@ -78,6 +80,8 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_COVERS] = {ROW_TOGGLE, "Carátulas en las listas"},
     [SETTING_FAST_INDEX] = {ROW_TOGGLE, "Índice al girar rápido"},
     [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
+    [SETTING_EASY_FAST] = {ROW_TOGGLE, "Giro rápido más fácil"},
+    [SETTING_WHEEL_LOCK] = {ROW_TOGGLE, "Rueda quieta a oscuras"},
     [SETTING_GESTURES] = {ROW_SIMPLE, "Ver los gestos…"},
     [SETTING_LIBRARY] = {ROW_SECTION, "Biblioteca"},
     [SETTING_RESCAN] = {ROW_SIMPLE, "Volver a leer la tarjeta"},
@@ -213,6 +217,10 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_FAST_INDEX];
     case SETTING_OK_ASLEEP:
         return store.options[STORE_OK_PAUSES_ASLEEP];
+    case SETTING_EASY_FAST:
+        return store.options[STORE_EASY_FAST_SPIN];
+    case SETTING_WHEEL_LOCK:
+        return store.options[STORE_WHEEL_LOCKED_ASLEEP];
     case SETTING_BRIGHTNESS:
     case SETTING_BALANCE:
         return state->subject == (int)setting; /* el deslizador que se esta cambiando */
@@ -293,6 +301,13 @@ static void change(Setting setting)
         return;
     case SETTING_OK_ASLEEP:
         store_toggle_option(STORE_OK_PAUSES_ASLEEP);
+        return;
+    case SETTING_EASY_FAST:
+        store_toggle_option(STORE_EASY_FAST_SPIN);
+        shell_apply_options();
+        return;
+    case SETTING_WHEEL_LOCK:
+        store_toggle_option(STORE_WHEEL_LOCKED_ASLEEP);
         return;
     case SETTING_COVERS:
         store_toggle_option(STORE_LIST_COVERS);

@@ -36,6 +36,10 @@
 
 enum {
     SCAN_TEXT_BYTES = 48,
+    SCAN_ESTIMATE_AFTER = 8, /* caratulas hechas antes de atreverse a estimar */
+
+    SCAN_BAR_INSET = 32,
+    SCAN_BAR_HEIGHT = 4,
     BLUETOOTH_REDRAW_MS = 500,
     MS_PER_MINUTE = 60000,
     MS_PER_SECOND = 1000
@@ -58,6 +62,10 @@ static struct {
     Input input;
     FrameStats frame_stats;
     char scan_text[SCAN_TEXT_BYTES];
+    char scan_left[SCAN_TEXT_BYTES];
+    uint32_t scan_covers_ms; /* cuando empezaron las caratulas */
+    uint32_t scan_done;
+    uint32_t scan_total; /* 0 = aun no hay caratulas que contar */
 } app;
 
 static Color strip_pixels[SCREEN_WIDTH * STRIP_HEIGHT];
@@ -159,6 +167,15 @@ static void draw_scan(void *context, Canvas *canvas)
     draw_text_centred(canvas, FONT_TITLE, COLOR_TEXT, SCREEN_WIDTH / 2, middle - 18,
                       tr("Leyendo la tarjeta"));
     draw_text_centred(canvas, FONT_BODY, COLOR_DIM, SCREEN_WIDTH / 2, middle + 10, app.scan_text);
+    if (app.scan_total > 0) {
+        Rect bar = {SCAN_BAR_INSET, middle + 40, SCREEN_WIDTH - 2 * SCAN_BAR_INSET,
+                    SCAN_BAR_HEIGHT};
+        canvas_fill_rect(canvas, bar, COLOR_LINE);
+        bar.width = (int)((uint32_t)bar.width * app.scan_done / app.scan_total);
+        canvas_fill_rect(canvas, bar, COLOR_ACCENT);
+        draw_text_centred(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH / 2, middle + 52,
+                          app.scan_left);
+    }
     chrome_footer(canvas, tr("No apagues el reproductor"), NULL);
 }
 
@@ -203,6 +220,32 @@ static void show_scan_tracks(uint32_t files, uint32_t tracks)
     render_with(draw_scan);
 }
 
+/* Lo que falta, calculado con lo que han tardado las caratulas ya hechas. Las pistas no dan
+ * para estimar: el motor no sabe cuantas hay hasta que termina de contarlas. */
+static void estimate_scan(uint32_t done, uint32_t total)
+{
+    uint32_t now_ms = hal_clock_milliseconds();
+    if (app.scan_total == 0) {
+        app.scan_covers_ms = now_ms;
+    }
+    app.scan_done = done;
+    app.scan_total = total;
+    app.scan_left[0] = '\0';
+    if (done < SCAN_ESTIMATE_AFTER || done >= total) {
+        return;
+    }
+    uint32_t elapsed = now_ms - app.scan_covers_ms;
+    uint32_t minutes = (uint32_t)((uint64_t)elapsed * (total - done) / done / MS_PER_MINUTE);
+    if (minutes == 0) {
+        text_copy(app.scan_left, sizeof app.scan_left, tr("Falta menos de un minuto"));
+    } else {
+        StringBuilder builder = string_builder_make(app.scan_left, sizeof app.scan_left);
+        string_builder_append(&builder, tr("Faltan unos "));
+        string_builder_append_unsigned(&builder, minutes + 1);
+        string_builder_append(&builder, " min");
+    }
+}
+
 static void show_scan_covers(uint32_t done, uint32_t total)
 {
     StringBuilder builder = string_builder_make(app.scan_text, sizeof app.scan_text);
@@ -210,6 +253,7 @@ static void show_scan_covers(uint32_t done, uint32_t total)
     string_builder_append_unsigned(&builder, done);
     string_builder_append(&builder, tr(" de "));
     string_builder_append_unsigned(&builder, total);
+    estimate_scan(done, total);
     render_with(draw_scan);
 }
 
@@ -217,6 +261,8 @@ static void rescan(void)
 {
     app.rescan_wanted = false;
     app.scan_text[0] = '\0';
+    app.scan_left[0] = '\0';
+    app.scan_total = 0;
     services_refresh_status();
     render_with(draw_scan);
     services_rescan(show_scan_tracks, show_scan_covers);
@@ -241,6 +287,8 @@ void shell_power_off(void)
 void shell_apply_options(void)
 {
     list_configure(store.options[STORE_WRAP_LISTS], store.options[STORE_LIST_COVERS]);
+    input_set_fast_clicks(&app.input, store.options[STORE_EASY_FAST_SPIN] ? INPUT_EASY_FAST_CLICKS
+                                                                          : INPUT_FAST_CLICKS);
     app.dirty = true;
 }
 
@@ -327,31 +375,45 @@ static bool works_asleep(InputKind kind)
     return kind == INPUT_VOLUME || kind == INPUT_VOLUME_HOLD;
 }
 
+/* Lo que, si asi se ha pedido, pasa con la pantalla apagada sin encenderla: OK pausa o
+ * sigue, y la rueda no hace nada (para llevarlo en el bolsillo). */
+static bool handled_in_the_dark(InputAction action)
+{
+    if (action.kind == INPUT_OK && store.options[STORE_OK_PAUSES_ASLEEP]) {
+        player_toggle_pause(&services.player);
+        return true;
+    }
+    return action.kind == INPUT_TURN && store.options[STORE_WHEEL_LOCKED_ASLEEP];
+}
+
+/* Despierta la pantalla un gesto completo, no la tecla al bajar: si no, el OK que la
+ * enciende llegaria despues, ya con ella encendida, y ademas actuaria. */
 static void read_input(void)
 {
     HalKeyTransition transition;
-    bool touched = false;
+    bool pressed = false;
+    bool gestured = false;
     while (hal_input_next_transition(&transition)) {
         input_key(&app.input, transition);
-        touched = true;
+        pressed = true;
     }
     input_update(&app.input, services.now_ms);
     InputAction action;
     bool was_asleep = app.asleep;
     while (input_next(&app.input, &action)) {
-        /* Si asi se ha pedido, OK con la pantalla apagada pausa o sigue y no la enciende. */
-        if (was_asleep && action.kind == INPUT_OK && store.options[STORE_OK_PAUSES_ASLEEP]) {
-            player_toggle_pause(&services.player);
+        if (was_asleep && handled_in_the_dark(action)) {
             continue;
         }
-        touched = true;
+        gestured = true;
         /* Con la pantalla apagada el primer gesto solo la enciende; el volumen si actua. */
         if (!was_asleep || works_asleep(action.kind)) {
             act(action);
         }
     }
-    if (touched) {
+    if (pressed || gestured) {
         app.last_input_ms = services.now_ms;
+    }
+    if (gestured) {
         app.dirty = true;
         if (was_asleep && app.asleep) {
             app.asleep = false;

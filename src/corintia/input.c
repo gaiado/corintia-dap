@@ -27,6 +27,11 @@ void input_init(Input *input)
     wheel_speed_init(&input->wheel, INPUT_FAST_CLICKS, INPUT_FAST_WINDOW_MS);
 }
 
+void input_set_fast_clicks(Input *input, uint8_t clicks)
+{
+    wheel_speed_init(&input->wheel, clicks, INPUT_FAST_WINDOW_MS);
+}
+
 static void queue(Input *input, InputKind kind, uint32_t time_ms)
 {
     if (input->pending_count < INPUT_PENDING) {

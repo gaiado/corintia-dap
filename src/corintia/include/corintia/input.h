@@ -13,7 +13,8 @@ enum {
     INPUT_OK_HOLD_MS = 450,
     INPUT_POWER_HOLD_MS = 1000,
     INPUT_VOLUME_HOLD_MS = 700,
-    INPUT_FAST_CLICKS = 5,
+    INPUT_FAST_CLICKS = 5,      /* pasos seguidos que cuentan como giro rapido */
+    INPUT_EASY_FAST_CLICKS = 3, /* lo mismo con la opcion de giro rapido facil */
     INPUT_FAST_WINDOW_MS = 350,
     INPUT_PENDING = 4
 };
@@ -47,6 +48,8 @@ typedef struct Input {
 } Input;
 
 void input_init(Input *input);
+/* Cuantos pasos de rueda seguidos hacen falta para que el giro cuente como rapido. */
+void input_set_fast_clicks(Input *input, uint8_t clicks);
 void input_key(Input *input, HalKeyTransition transition);
 void input_update(Input *input, uint32_t now_ms);
 bool input_next(Input *input, InputAction *action);

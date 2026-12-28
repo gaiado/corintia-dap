@@ -25,8 +25,10 @@ Store store;
 
 /* Como viene cada opcion de fabrica. */
 static const bool DEFAULTS[STORE_OPTION_COUNT] = {
-    [STORE_WRAP_LISTS] = true, [STORE_LIST_COVERS] = true,       [STORE_REST_SCREEN] = false,
-    [STORE_FAST_INDEX] = true, [STORE_OK_PAUSES_ASLEEP] = false,
+    [STORE_WRAP_LISTS] = true,           [STORE_LIST_COVERS] = true,
+    [STORE_REST_SCREEN] = false,         [STORE_FAST_INDEX] = true,
+    [STORE_OK_PAUSES_ASLEEP] = false,    [STORE_EASY_FAST_SPIN] = false,
+    [STORE_WHEEL_LOCKED_ASLEEP] = false,
 };
 
 static void put16(uint8_t *bytes, uint16_t value)

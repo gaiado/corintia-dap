@@ -17,11 +17,13 @@ enum {
 
 /* Preferencias de la interfaz que el motor no guarda. */
 typedef enum StoreOption {
-    STORE_WRAP_LISTS,       /* el cursor da la vuelta en los extremos */
-    STORE_LIST_COVERS,      /* caratulas en las filas de las listas */
-    STORE_REST_SCREEN,      /* al encender la pantalla, la hora y lo que suena */
-    STORE_FAST_INDEX,       /* girar rapido abre el indice de letras */
-    STORE_OK_PAUSES_ASLEEP, /* con la pantalla apagada, OK pausa sin encenderla */
+    STORE_WRAP_LISTS,          /* el cursor da la vuelta en los extremos */
+    STORE_LIST_COVERS,         /* caratulas en las filas de las listas */
+    STORE_REST_SCREEN,         /* al encender la pantalla, la hora y lo que suena */
+    STORE_FAST_INDEX,          /* girar rapido abre el indice de letras */
+    STORE_OK_PAUSES_ASLEEP,    /* con la pantalla apagada, OK pausa sin encenderla */
+    STORE_EASY_FAST_SPIN,      /* el giro rapido salta con menos pasos de rueda */
+    STORE_WHEEL_LOCKED_ASLEEP, /* con la pantalla apagada, la rueda no hace nada */
     STORE_OPTION_COUNT
 } StoreOption;
 
