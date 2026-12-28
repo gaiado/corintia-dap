@@ -35,5 +35,8 @@ bool media_play_set(const uint16_t *tracks, int count, int start);
  * media_undo devuelve la cola anterior con su pista y su punto. */
 bool media_undo_offered(void);
 bool media_undo(void);
+/* La cola anterior, si se guarda una: su lista y la fila por la que iba. No sobrevive al
+ * apagado. */
+bool media_previous_queue(BrowseQuery *source, int *position);
 /* Posicion de la pista que suena dentro de `tracks`, o -1. */
 int media_playing_position(BrowseQuery tracks);

@@ -4,6 +4,7 @@
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
 #include "corintia/lang.h"
+#include "corintia/media.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/store.h"
@@ -37,10 +38,42 @@ static void collect(const PageState *state)
     favorites.collected = true;
 }
 
-/* Favoritas empieza con una fila que lleva a las pistas favoritas; despues, los albumes. */
+/* Antes de los albumes va una fila propia: en Favoritas, la que lleva a las pistas
+ * favoritas; en Recientes, la cola anterior mientras se guarde una. */
 static int lead_rows(const PageState *state)
 {
-    return state->subject == ALBUM_SET_FAVORITES ? 1 : 0;
+    BrowseQuery source;
+    int position;
+    if (state->subject == ALBUM_SET_FAVORITES) {
+        return 1;
+    }
+    return media_previous_queue(&source, &position) ? 1 : 0;
+}
+
+static void lead_row(const PageState *state, Row *row)
+{
+    *row = row_blank(ROW_SIMPLE);
+    row->has_icon = true;
+    if (state->subject == ALBUM_SET_FAVORITES) {
+        text_copy(row->label, sizeof row->label, tr("Pistas favoritas"));
+        StringBuilder value = string_builder_make(row->value, sizeof row->value);
+        string_builder_append_unsigned(&value, store.track_count);
+        row->icon = ICON_NOTE;
+    } else {
+        text_copy(row->label, sizeof row->label, tr("Cola anterior"));
+        row->icon = ICON_CLOCK;
+    }
+}
+
+static void open_lead(const PageState *state)
+{
+    BrowseQuery source;
+    int position;
+    if (state->subject == ALBUM_SET_FAVORITES) {
+        nav_push(&PAGE_FAVORITE_TRACKS, (PageState){0});
+    } else if (media_previous_queue(&source, &position)) {
+        browse_open(source, position);
+    }
 }
 
 static BrowseItem album_at(const PageState *state, int index)
@@ -58,12 +91,7 @@ static void favorites_row(const void *context, int index, Row *row)
 {
     const PageState *state = context;
     if (index < lead_rows(state)) {
-        *row = row_blank(ROW_SIMPLE);
-        text_copy(row->label, sizeof row->label, tr("Pistas favoritas"));
-        StringBuilder value = string_builder_make(row->value, sizeof row->value);
-        string_builder_append_unsigned(&value, store.track_count);
-        row->has_icon = true;
-        row->icon = ICON_NOTE;
+        lead_row(state, row);
         return;
     }
     browse_fill_row(browse_root_query(BROWSE_ALBUMS), album_at(state, index), row);
@@ -103,7 +131,7 @@ static void favorites_input(PageState *state, InputAction action)
         break;
     case INPUT_OK:
         if (state->list.cursor < lead_rows(state)) {
-            nav_push(&PAGE_FAVORITE_TRACKS, (PageState){0});
+            open_lead(state);
         } else if (favorites.count > 0 &&
                    browse_child(albums, album_at(state, state->list.cursor), &tracks)) {
             browse_open(tracks, 0);
@@ -121,7 +149,7 @@ static void favorites_draw(const PageState *state, const PageView *view, Canvas 
 {
     bool recents = state->subject == ALBUM_SET_RECENTS;
     chrome_header(canvas, recents ? tr("Recientes") : tr("Favoritas"), true);
-    if (recents && view->list.count == 0) {
+    if (view->list.count == 0) {
         draw_empty(canvas, tr("Aún no has escuchado nada"));
     }
     list_draw(&view->list, canvas);

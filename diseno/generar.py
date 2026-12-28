@@ -463,6 +463,28 @@ def s_acerca():
     return b + lst(it, 82, 4) + foot("", "5 / 7")
 
 
+def s_fecha():
+    it = [("r", "", "Año", "2026"), ("r", "", "Mes", "12"), ("r", "", "Día", "‹ 28 ›"), ("r", "", "Hora", "21"), ("r", "", "Minuto", "40")]
+    return head("Fecha y hora") + lst(it, 30, 2) + foot("Gira para cambiar, OK para fijar")
+
+
+def s_estad():
+    it = [("s", "Esta semana"), ("r", "", "Tiempo de escucha", "6 h 12 min"), ("r", "", "Pistas", "94"), ("s", "Lo más escuchado"), ("r2", 2, "Marea", "Costa Norte", "31"),
+          ("r2", 4, "Mapas de agua", "La Hierba", "22"), ("r2", 1, "Domingo", "Manglar", "17")]
+    return head("Estadísticas") + lst(it, 30, 4) + foot("Desde el 3 de diciembre", "3 / 5")
+
+
+def s_nombre():
+    b = head("Lista nueva") + r(8, 36, 224, 26, P["BG"], 3, f'stroke="{ACC}"') + t(14, 54, "Para corr", B) + r(76, 42, 1.5, 15, ACC)
+    for i, k in enumerate(["⌫", "c", "d", "e", "f", "g", "␣", "✓"]):
+        x = 22 + i * 28
+        if k == "e":
+            b += sel(x - 13, 67, 26, 28)
+        b += t(x, 86, k, B, P["DIM"] if k in "⌫␣✓" else None, "middle", 600 if k == "e" else 400)
+    b += line(100)
+    return b + center(170, ["La pista se añadirá", "a la lista nueva."], S, P["DIM"]) + foot("✓ para crear la lista")
+
+
 GROUPS = [
     ("Primer uso y estados", [
         ("Idioma", "Primer encendido.", s_idioma), ("Tutorial de gestos", "Cuatro tarjetas; se repite desde Controles.", s_tutorial),
@@ -489,7 +511,9 @@ GROUPS = [
         ("Configurar", "Valor actual a la derecha.", s_config), ("Sonido", "Los deslizadores ocupan dos filas.", s_sonido), ("Opción única", "Con explicación.", s_opcion),
         ("Ecualizador", "Cinco etiquetas de frecuencia; la banda elegida, en el pie.", s_eq), ("Bluetooth", "Guardados y disponibles.", s_bluetooth),
         ("Pantalla", "Esquema, brillo y reposo.", s_pantalla), ("Controles", "Los valores largos pasan a la segunda línea.", s_controles),
-        ("Biblioteca", "Lectura, orden y comportamiento.", s_bibl), ("Acerca de", "Estado, actualización y licencias.", s_acerca)]),
+        ("Biblioteca", "Lectura, orden y comportamiento.", s_bibl), ("Acerca de", "Estado, actualización y licencias.", s_acerca),
+        ("Fecha y hora", "Una fila por campo; OK entra y la rueda cambia.", s_fecha), ("Estadísticas de escucha", "Desde Biblioteca. Solo lectura.", s_estad),
+        ("Nombre de lista nueva", "El mismo teclado que Buscar, con ✓ para terminar.", s_nombre)]),
 ]
 
 CRITICA = [

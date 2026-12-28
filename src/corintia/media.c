@@ -101,6 +101,13 @@ bool media_undo(void)
     return true;
 }
 
+bool media_previous_queue(BrowseQuery *source, int *position)
+{
+    *source = previous.source;
+    *position = previous.position;
+    return previous.kept;
+}
+
 static bool same_list(BrowseQuery left, BrowseQuery right)
 {
     return left.kind == right.kind && left.group == right.group && left.subject == right.subject &&

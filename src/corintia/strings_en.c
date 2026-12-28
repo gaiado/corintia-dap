@@ -47,6 +47,7 @@ const Translation TRANSLATIONS[] = {
     {"Carátulas: ", "Covers: "},
     {"Centro", "Centre"},
     {"Cerca", "Nearby"},
+    {"Cola anterior", "Previous queue"},
     {"Cola anterior recuperada", "Previous queue restored"},
     {"Cola nueva", "New queue"},
     {"Conectado", "Connected"},
