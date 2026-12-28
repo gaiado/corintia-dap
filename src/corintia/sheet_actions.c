@@ -30,6 +30,7 @@ typedef enum Action {
     ACTION_NOW_PLAYING,
     ACTION_HOME,
     ACTION_RESET_SETTINGS,
+    ACTION_RESET_FACTORY,
     ACTION_SCREEN_OFF,
     ACTION_POWER_OFF,
     ACTION_OFF_AFTER_TRACK,
@@ -109,7 +110,8 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_LETTERS] = "Ir a la letra…",
         [ACTION_NOW_PLAYING] = "Ir a Reproduciendo",
         [ACTION_HOME] = "Ir a Inicio",
-        [ACTION_RESET_SETTINGS] = "Restablecer",
+        [ACTION_RESET_SETTINGS] = "Solo los ajustes",
+        [ACTION_RESET_FACTORY] = "De fábrica, con asistente",
         [ACTION_SCREEN_OFF] = "Apagar la pantalla",
         [ACTION_POWER_OFF] = "Apagar",
         [ACTION_OFF_AFTER_TRACK] = "Apagar al acabar la pista",
@@ -239,14 +241,17 @@ static void power_enter(PageState *state)
 }
 
 /* Confirmar la vuelta a los valores de fabrica. Cancelar va primero: un OK de mas no borra
- * nada. */
+ * nada. Hay dos alcances: solo los ajustes, o tambien el asistente del primer arranque
+ * (idioma, gestos y hora), que deja el aparato como recien instalado. Ninguno toca la
+ * musica ni lo guardado: favoritas, anclados y recientes siguen ahi. */
 static void reset_enter(PageState *state)
 {
     sheet.count = 0;
     sheet.detail[0] = '\0';
-    text_copy(sheet.title, sizeof sheet.title, tr("¿Restablecer los ajustes?"));
+    text_copy(sheet.title, sizeof sheet.title, tr("Restablecer"));
     add(ACTION_CANCEL);
     add(ACTION_RESET_SETTINGS);
+    add(ACTION_RESET_FACTORY);
     list_reset(&state->list, MODEL);
 }
 
@@ -381,6 +386,14 @@ static void run(const PageState *state, Action action)
         store_reset_preferences();
         shell_apply_options();
         notice_show(tr("Ajustes restablecidos"));
+        break;
+    case ACTION_RESET_FACTORY:
+        services_reset_settings();
+        store_reset_preferences();
+        store_forget_welcome();
+        shell_apply_options();
+        nav_home();
+        nav_push(&PAGE_WELCOME, (PageState){0});
         break;
     case ACTION_SCREEN_OFF:
         shell_screen_off();

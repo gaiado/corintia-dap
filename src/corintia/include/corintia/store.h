@@ -57,6 +57,8 @@ extern Store store;
 
 void store_load(void);
 void store_set_welcomed(void);
+/* El asistente del primer arranque vuelve a salir. */
+void store_forget_welcome(void);
 /* Opciones y elecciones como de fabrica. Anclados, recientes y favoritas no se tocan. */
 void store_reset_preferences(void);
 void store_toggle_option(StoreOption option);

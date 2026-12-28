@@ -94,7 +94,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_LANGUAGE] = {ROW_SIMPLE, "Idioma"},
     [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
     [SETTING_ABOUT] = {ROW_SIMPLE, "Acerca de"},
-    [SETTING_RESET] = {ROW_SIMPLE, "Restablecer ajustes…"},
+    [SETTING_RESET] = {ROW_SIMPLE, "Restablecer…"},
 };
 
 /* Las categorias, en el orden en que se ven. Bluetooth no tiene filas: abre su pagina. */

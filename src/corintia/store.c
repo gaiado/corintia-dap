@@ -446,6 +446,12 @@ void store_reset_preferences(void)
     save();
 }
 
+void store_forget_welcome(void)
+{
+    store.welcomed = false;
+    save();
+}
+
 void store_set_welcomed(void)
 {
     store.welcomed = true;
