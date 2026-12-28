@@ -48,8 +48,9 @@ enum {
     TIME_BYTES = 12,
     PAUSE_BADGE = 44,
     LYRIC_ROW = 18,
-    LYRIC_ROWS = COVER_SIDE / LYRIC_ROW,
-    LYRIC_BEFORE = 2, /* renglones ya cantados que siguen a la vista */
+    LYRIC_BOTTOM_GAP = 4,
+    LYRIC_ROWS = (TIMES_TOP - LYRIC_BOTTOM_GAP - COVER_TOP) / LYRIC_ROW,
+    LYRIC_BEFORE = 3, /* renglones ya cantados que siguen a la vista */
     LYRIC_WRAP = 3,   /* en cuantos renglones se parte, como mucho, el que suena */
     LYRIC_INDENT = 8,
     LYRIC_MARK = 2
@@ -263,17 +264,18 @@ static void draw_cover(Canvas *canvas)
     }
 }
 
-/* La letra, donde iria la caratula: dos renglones ya cantados, el que suena (resaltado, con
- * la marca de seleccion a su izquierda y partido en los renglones que necesite) y los que
- * vienen. El que suena empieza siempre a la misma altura, para leerlo sin buscarlo. */
-static void draw_lyrics(Canvas *canvas)
+/* La letra, a toda la pantalla entre la cabecera (que dice la pista) y los tiempos: tres
+ * renglones ya cantados, el que suena (resaltado, con la marca de seleccion a su izquierda
+ * y partido en los renglones que necesite) y los que vienen. El que suena empieza siempre a
+ * la misma altura, para leerlo sin buscarlo. `rows` es cuantos renglones caben. */
+static void draw_lyrics(Canvas *canvas, int rows)
 {
     char parts[LYRIC_WRAP][TEXT_LINE_BYTES];
     int current = lrc_current(playing.position_ms, playing.duration_ms);
     int left = MARGIN + LYRIC_INDENT;
     int width = SCREEN_WIDTH - MARGIN - left;
     int row = 0;
-    for (int index = current - LYRIC_BEFORE; row < LYRIC_ROWS; index++) {
+    for (int index = current - LYRIC_BEFORE; row < rows; index++) {
         int top = COVER_TOP + row * LYRIC_ROW;
         if (index != current) {
             draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, left, top + 2, width, lrc_line(index));
@@ -282,7 +284,7 @@ static void draw_lyrics(Canvas *canvas)
         }
         int used = 0;
         text_wrap(FONT_BODY, lrc_line(index), width, parts, LYRIC_WRAP);
-        while (used < LYRIC_WRAP && (used == 0 || parts[used][0] != '\0')) {
+        while (used < LYRIC_WRAP && row + used < rows && (used == 0 || parts[used][0] != '\0')) {
             draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, left, top + used * LYRIC_ROW, width,
                           parts[used]);
             used++;
@@ -386,27 +388,34 @@ static void now_playing_draw(const PageState *state, const PageView *view, Canva
 {
     (void)state;
     (void)view;
-    chrome_header(canvas, tr("Reproduciendo"), true);
+    /* Con la letra a la vista la cabecera dice que pista es: no queda otro sitio. */
+    bool lyrics = playing.has_track && playing.lyrics;
+    chrome_header(canvas, lyrics ? playing.track.title : tr("Reproduciendo"), true);
     if (!playing.has_track) {
         draw_empty(canvas, tr("No hay nada sonando"));
         return;
     }
     bool bar = controls_playing_wheel() == CONTROL_WHEEL_ACTIONS;
+    bool labelled = bar && focus != BAR_PAUSE;
     int width = SCREEN_WIDTH - 2 * MARGIN;
-    if (playing.lyrics) {
-        draw_lyrics(canvas);
+    /* El nombre de lo resaltado va donde el formato; con letra, en su ultimo renglon. */
+    int label_top = lyrics ? COVER_TOP + (LYRIC_ROWS - 1) * LYRIC_ROW
+                           : draw_centred_top(FONT_BODY, CHIPS_TOP, CHIP_HEIGHT);
+    if (lyrics) {
+        draw_lyrics(canvas, LYRIC_ROWS - (labelled ? 1 : 0));
     } else {
         draw_cover(canvas);
+        draw_text_fit(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, width,
+                      playing.track.title);
+        draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, MARGIN, ARTIST_TOP, width,
+                      playing.track.artist);
+        draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, MARGIN, ALBUM_TOP, width, playing.track.album);
     }
-    draw_text_fit(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, width, playing.track.title);
-    draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, MARGIN, ARTIST_TOP, width, playing.track.artist);
-    draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, MARGIN, ALBUM_TOP, width, playing.track.album);
-    if (bar && focus != BAR_PAUSE) {
+    if (labelled) {
         char label[LABEL_BYTES];
         focus_label(label, sizeof label);
-        draw_text_centred(canvas, FONT_BODY, COLOR_TEXT, SCREEN_WIDTH / 2,
-                          draw_centred_top(FONT_BODY, CHIPS_TOP, CHIP_HEIGHT), label);
-    } else {
+        draw_text_centred(canvas, FONT_BODY, COLOR_TEXT, SCREEN_WIDTH / 2, label_top, label);
+    } else if (!lyrics) {
         format_tag_draw(canvas, MARGIN, CHIPS_TOP, playing.format, false);
         (void)draw_chip(canvas, SCREEN_WIDTH - MARGIN, playing.place, true);
     }
