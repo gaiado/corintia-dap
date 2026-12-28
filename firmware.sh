@@ -13,5 +13,10 @@ if [ ! -f "$ROOT/NeoDial/engine/CMakeLists.txt" ]; then
 fi
 cd "$ROOT"
 [ -f build/corintia/CMakeCache.txt ] || cmake --preset corintia >/dev/null
-cmake --build --preset corintia -- -j"$(nproc)" | grep -vE '^\[ *[0-9]+%\] (Building|Built|Linking|Generating)' || true
+# El filtro solo quita el ruido; lo que decide si ha ido bien es la compilación.
+set +e
+cmake --build --preset corintia -- -j"$(nproc)" 2>&1 | grep -vE '^\[ *[0-9]+%\] (Building|Built|Linking|Generating)'
+built=${PIPESTATUS[0]}
+set -e
+[ "$built" -eq 0 ] || { echo "El firmware no compila"; exit 1; }
 ls -la build/corintia/*.IMG build/corintia/neo_slot.bin
