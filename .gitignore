@@ -3,3 +3,4 @@ sim/data/
 __pycache__/
 .venv/
 .toolchain/
+neo_copia*.bin
