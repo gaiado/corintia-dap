@@ -17,7 +17,7 @@
 /* Reproduciendo: caratula grande, que suena, cuanto falta y, abajo, una barra con lo que
  * mas se hace desde aqui. La rueda mueve el resaltado por la barra y OK hace lo resaltado;
  * en reposo es pausar, asi que OK pausa a ciegas como siempre. Las posiciones no cambian
- * nunca: se aprenden de memoria (un paso a la izquierda, aleatorio). El nombre de lo
+ * nunca: se aprenden de memoria (un paso a la derecha, la pista siguiente). El nombre de lo
  * resaltado y como esta se leen en un renglon propio, que en reposo dice el formato.
  * Lo que hace la rueda se elige en Configurar > Controles. */
 enum {
@@ -49,7 +49,9 @@ enum {
 typedef enum BarAction {
     BAR_QUEUE,
     BAR_SHUFFLE,
-    BAR_PAUSE, /* el reposo, en el centro */
+    BAR_PREVIOUS,
+    BAR_PAUSE, /* el reposo, en el centro: saltar de pista queda a un paso */
+    BAR_NEXT,
     BAR_REPEAT,
     BAR_MORE,
     BAR_COUNT
@@ -172,6 +174,12 @@ static void activate(BarAction action)
         player_set_repeat(&services.player,
                           (RepeatMode)((status.playback.repeat + 1) % REPEAT_MODE_COUNT));
         break;
+    case BAR_PREVIOUS:
+        player_skip(&services.player, -1);
+        break;
+    case BAR_NEXT:
+        player_skip(&services.player, 1);
+        break;
     case BAR_MORE:
         nav_open_sheet(&SHEET_PLAYING, (PageState){0});
         break;
@@ -267,6 +275,12 @@ static void focus_label(char *text, size_t capacity)
                 : repeat == REPEAT_ONE ? tr("Una pista")
                                        : tr("No");
         break;
+    case BAR_PREVIOUS:
+        name = tr("Anterior");
+        break;
+    case BAR_NEXT:
+        name = tr("Siguiente");
+        break;
     default:
         name = tr("Más acciones");
         break;
@@ -287,18 +301,22 @@ static void draw_bar(Canvas *canvas)
     } buttons[BAR_COUNT] = {
         [BAR_QUEUE] = {ICON_LINES, false},
         [BAR_SHUFFLE] = {ICON_SHUFFLE, status.playback.shuffle != SHUFFLE_OFF},
+        [BAR_PREVIOUS] = {ICON_TRACK_START, false},
         [BAR_PAUSE] = {playing.paused ? ICON_PLAY : ICON_PAUSE, false},
+        [BAR_NEXT] = {ICON_TRACK_END, false},
         [BAR_REPEAT] = {ICON_REPEAT, status.playback.repeat != REPEAT_OFF},
         [BAR_MORE] = {ICON_MORE, false},
     };
+    /* Siete botones no reparten 240 px exactos: lo que sobra se deja a los lados. */
     int cell = SCREEN_WIDTH / BAR_COUNT;
+    int origin = (SCREEN_WIDTH - cell * BAR_COUNT) / 2;
     canvas_fill_rect(canvas, (Rect){0, BAR_TOP, SCREEN_WIDTH, BAR_HEIGHT}, COLOR_HEADER);
     draw_divider(canvas, 0, BAR_TOP, SCREEN_WIDTH);
     for (int index = 0; index < BAR_COUNT; index++) {
-        int left = index * cell;
+        int left = origin + index * cell;
         bool focused = index == (int)focus;
         if (focused) {
-            draw_selection(canvas, (Rect){left + 3, BAR_TOP + 4, cell - 6, BAR_HEIGHT - 7});
+            draw_selection(canvas, (Rect){left + 2, BAR_TOP + 4, cell - 4, BAR_HEIGHT - 7});
         }
         Color tint = buttons[index].active ? COLOR_ACCENT : focused ? COLOR_TEXT : COLOR_DIM;
         draw_icon(canvas, buttons[index].icon, left + (cell - ICON_SIZE) / 2,

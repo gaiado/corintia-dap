@@ -162,15 +162,17 @@ de «Ver los gestos…» siguen lo elegido.
 
 ## La barra de Reproduciendo
 
-En Reproduciendo la rueda no sale a ninguna lista: recorre una barra fija de cinco botones
-(`Cola · Aleatorio · Pausar · Repetir · Más`) y OK hace lo resaltado.
+En Reproduciendo la rueda no sale a ninguna lista: recorre una barra fija de siete botones
+(`Cola · Aleatorio · Anterior · Pausar · Siguiente · Repetir · Más`) y OK hace lo resaltado.
 
 - **No hay modos ocultos.** OK siempre ejecuta lo resaltado, y lo resaltado en reposo es
   Pausar, en el centro. A los cuatro segundos sin girar el resaltado vuelve ahí, así que
   pausar a ciegas sigue funcionando.
-- **Las posiciones no cambian nunca.** Se aprenden de memoria: un paso a la izquierda,
-  aleatorio; uno a la derecha, repetir.
-- **Los botones no llevan texto.** Con cinco botones en 240 px «Reproducir» y «Aleatorio» no
+- **Las posiciones no cambian nunca.** Se aprenden de memoria: un paso a la derecha, la
+  pista siguiente; uno a la izquierda, la anterior. Saltar de pista es lo que más se hace
+  después de pausar, por eso va pegado al reposo; tras saltar, el resaltado se queda en su
+  sitio y OK vuelve a saltar.
+- **Los botones no llevan texto.** Con siete botones en 240 px «Reproducir» y «Aleatorio» no
   caben a un tamaño legible. El nombre de lo resaltado y su estado («Aleatorio · desactivado»)
   se leen en el renglón de encima, que en reposo enseña el formato de la pista.
 - **El estado no depende solo del color.** Un conmutador encendido cambia de color y además

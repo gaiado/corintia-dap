@@ -234,5 +234,7 @@
   "desactivado": "off",
   "Rueda: avanzar": "Wheel: seek",
   "Rueda: otra pista": "Wheel: skip track",
-  "Rueda: abrir la cola": "Wheel: open queue"
+  "Rueda: abrir la cola": "Wheel: open queue",
+  "Anterior": "Previous",
+  "Siguiente": "Next"
 }
