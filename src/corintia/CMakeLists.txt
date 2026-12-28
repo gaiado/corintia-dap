@@ -10,6 +10,7 @@ add_library(corintia_app STATIC
     media.c
     nav.c
     notice.c
+    page_about.c
     page_bluetooth.c
     page_browse.c
     page_album_set.c
@@ -66,3 +67,14 @@ target_link_libraries(corintia_app
     PUBLIC echo_engine echo_fonts echo_ui echo_gfx echo_hal
     PRIVATE echo_options echo_compact echo_lto
 )
+
+# De que codigo sale esta compilacion, para «Acerca de». Se rehace en cada compilacion.
+set(CORINTIA_GENERATED ${CMAKE_CURRENT_BINARY_DIR}/generated)
+add_custom_target(corintia_build_info
+  COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR}
+          -DOUT=${CORINTIA_GENERATED}/corintia/build_info.h
+          -P ${CMAKE_SOURCE_DIR}/cmake/build_info.cmake
+  BYPRODUCTS ${CORINTIA_GENERATED}/corintia/build_info.h
+  VERBATIM)
+add_dependencies(corintia_app corintia_build_info)
+target_include_directories(corintia_app PRIVATE ${CORINTIA_GENERATED})

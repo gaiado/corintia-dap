@@ -50,8 +50,7 @@ typedef enum Setting {
     SETTING_ALBUMS,
     SETTING_LANGUAGE,
     SETTING_CLOCK,
-    SETTING_VERSION,
-    SETTING_ENGINE,
+    SETTING_ABOUT,
     SETTING_RESET,
     SETTING_COUNT
 } Setting;
@@ -94,8 +93,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_ALBUMS] = {ROW_SIMPLE, "Álbumes"},
     [SETTING_LANGUAGE] = {ROW_SIMPLE, "Idioma"},
     [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
-    [SETTING_VERSION] = {ROW_SIMPLE, "Corintia"},
-    [SETTING_ENGINE] = {ROW_SIMPLE, "Motor"},
+    [SETTING_ABOUT] = {ROW_SIMPLE, "Acerca de"},
     [SETTING_RESET] = {ROW_SIMPLE, "Restablecer ajustes…"},
 };
 
@@ -145,8 +143,7 @@ static const GroupInfo GROUPS[GROUP_COUNT] = {
     [GROUP_LIBRARY] = {"Biblioteca", ICON_NOTE, {SETTING_RESCAN, SETTING_TRACKS, SETTING_ALBUMS}},
     [GROUP_SYSTEM] = {"Sistema",
                       ICON_INFO,
-                      {SETTING_LANGUAGE, SETTING_CLOCK, SETTING_VERSION, SETTING_ENGINE,
-                       SETTING_RESET}},
+                      {SETTING_LANGUAGE, SETTING_CLOCK, SETTING_ABOUT, SETTING_RESET}},
 };
 
 static Settings *settings(void)
@@ -248,11 +245,8 @@ static void value_text(Setting setting, char *text, size_t capacity)
         text_count(text, capacity, browse_count(library(), browse_root_query(BROWSE_ALBUMS)), "",
                    "");
         break;
-    case SETTING_VERSION:
+    case SETTING_ABOUT:
         text_copy(text, capacity, CORINTIA_VERSION);
-        break;
-    case SETTING_ENGINE:
-        text_copy(text, capacity, "NeoDial");
         break;
     default:
         break;
@@ -444,6 +438,9 @@ static void change(Setting setting)
         return;
     case SETTING_FILTER:
         nav_push(&PAGE_FILTER, (PageState){0});
+        return;
+    case SETTING_ABOUT:
+        nav_push(&PAGE_ABOUT, (PageState){0});
         return;
     case SETTING_LANGUAGE:
         now->language = lang_is_english() ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
