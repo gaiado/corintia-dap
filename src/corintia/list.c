@@ -19,13 +19,15 @@ enum {
     SLIDER_TOP = 34
 };
 
-static bool wraps = true;
-static bool shows_covers = true;
+/* Negadas para que valgan cero al arrancar: en el aparato no caben variables con valor
+ * inicial. */
+static bool stops_at_ends;
+static bool hides_covers;
 
 void list_configure(bool wrap, bool covers)
 {
-    wraps = wrap;
-    shows_covers = covers;
+    stops_at_ends = !wrap;
+    hides_covers = !covers;
 }
 
 Row row_blank(RowKind kind)
@@ -77,7 +79,7 @@ void list_move(ListView *view, ListModel model, int steps)
     for (int step = 0; step != steps; step += direction) {
         int next = first_selectable(model, target + direction, direction);
         /* Sin vuelta, un paso que cruzaria el extremo se queda donde esta. */
-        if (!wraps && (next - target) * direction < 0) {
+        if (stops_at_ends && (next - target) * direction < 0) {
             break;
         }
         target = next;
@@ -145,7 +147,7 @@ void list_prepare(ListFrame *frame, ListView *view, ListModel model, Rect area)
         Row *row = &frame->rows[frame->shown];
         *row = row_blank(ROW_SIMPLE);
         model.row(model.context, index, row);
-        if (!shows_covers) {
+        if (hides_covers) {
             row->cover_album = NO_ALBUM;
         }
         if (y + height_of(row->kind) > area.y + area.height) {
