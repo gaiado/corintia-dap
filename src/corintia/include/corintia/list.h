@@ -69,6 +69,13 @@ void list_reset(ListView *view, ListModel model);
 /* Mueve el cursor `steps` filas; da la vuelta en los extremos. */
 void list_move(ListView *view, ListModel model, int steps);
 /* Lleva el cursor a `index` y lo deja arriba. */
+enum {
+    LIST_STRIDE_ROWS = 5, /* filas por clic girando rapido: mas o menos una pantalla */
+    LIST_STRIDE_FROM = 12 /* en listas mas cortas el giro rapido va fila a fila */
+};
+
+/* Un paso de rueda; girando rapido en una lista larga, una pantalla, sin dar la vuelta. */
+void list_turn(ListView *view, ListModel model, int direction, bool fast);
 void list_jump(ListView *view, ListModel model, int index);
 void list_prepare(ListFrame *frame, ListView *view, ListModel model, Rect area);
 void list_draw(const ListFrame *frame, Canvas *canvas);

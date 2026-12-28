@@ -62,6 +62,18 @@ bool nav_back(void)
     return true;
 }
 
+bool nav_back_to(const PageClass *page)
+{
+    for (int level = nav.depth - 1; level >= 0; level--) {
+        if (nav.levels[level].page == page) {
+            nav.sheet.page = NULL;
+            nav.depth = level + 1;
+            return true;
+        }
+    }
+    return false;
+}
+
 void nav_home(void)
 {
     nav.sheet.page = NULL;

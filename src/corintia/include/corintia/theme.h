@@ -31,8 +31,6 @@ enum {
     PROGRESS_HEIGHT = 4,
 
     COVER_ROW = 40,
-    COVER_STRIP = 56,
-    COVER_LARGE = 168,
 
     ALPHA_SELECTION = 5, /* de 15 */
     ALPHA_SCRIM = 9

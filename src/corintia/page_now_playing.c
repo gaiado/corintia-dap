@@ -84,6 +84,12 @@ void now_playing_open(void)
         nav_close_sheet();
         return;
     }
+    /* Si ya esta mas abajo en el camino (Reproduciendo, cola, otra pista), se vuelve a
+     * ella en vez de abrir otra encima: atras no debe pasar dos veces por lo mismo. */
+    if (nav_back_to(&PAGE_NOW_PLAYING)) {
+        focus = BAR_PAUSE;
+        return;
+    }
     focus = BAR_PAUSE;
     nav_push(&PAGE_NOW_PLAYING, (PageState){0});
 }

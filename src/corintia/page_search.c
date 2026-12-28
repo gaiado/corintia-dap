@@ -335,7 +335,7 @@ static void search_input(PageState *state, InputAction action)
     switch (action.kind) {
     case INPUT_TURN:
         if (search.in_results) {
-            list_move(&state->list, RESULTS, action.direction);
+            list_turn(&state->list, RESULTS, action.direction, action.fast);
         } else if (search.key_count > 0) {
             search.key = (search.key + action.direction + search.key_count) % search.key_count;
         }

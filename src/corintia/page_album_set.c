@@ -127,7 +127,7 @@ static void favorites_input(PageState *state, InputAction action)
     BrowseQuery tracks;
     switch (action.kind) {
     case INPUT_TURN:
-        list_move(&state->list, model_of(state), action.direction);
+        list_turn(&state->list, model_of(state), action.direction, action.fast);
         break;
     case INPUT_OK:
         if (state->list.cursor < lead_rows(state)) {
