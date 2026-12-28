@@ -48,6 +48,36 @@ static RowKind kind_at(ListModel model, int index)
     return row.kind;
 }
 
+/* Las filas que se piden al preparar un repintado, para pedir cada una una sola vez: colocar
+ * la lista necesita la altura de las filas de alrededor del cursor y luego hay que pintarlas,
+ * y cada fila son varias lecturas de la tarjeta. Solo vale dentro de `list_prepare`. */
+enum {
+    FRAME_ROWS = 16 /* potencia de dos, y mas que las filas que caben en pantalla */
+};
+static Row frame_rows[FRAME_ROWS];
+static int frame_indexes[FRAME_ROWS]; /* fila guardada mas uno; cero es hueco libre */
+
+static void frame_rows_forget(void)
+{
+    __builtin_memset(frame_indexes, 0, sizeof frame_indexes);
+}
+
+static const Row *frame_row(ListModel model, int index)
+{
+    int slot = index & (FRAME_ROWS - 1);
+    if (frame_indexes[slot] != index + 1) {
+        frame_rows[slot] = row_blank(ROW_SIMPLE);
+        model.row(model.context, index, &frame_rows[slot]);
+        frame_indexes[slot] = index + 1;
+    }
+    return &frame_rows[slot];
+}
+
+static RowKind frame_kind(ListModel model, int index)
+{
+    return frame_row(model, index)->kind;
+}
+
 static int first_selectable(ListModel model, int from, int direction)
 {
     int count = model.count(model.context);
@@ -129,7 +159,7 @@ static void keep_cursor_visible(ListView *view, ListModel model, int count, int 
     if (view->top > view->cursor) {
         view->top = view->cursor;
     }
-    if (view->top > 0 && kind_at(model, view->top - 1) == ROW_SECTION &&
+    if (view->top > 0 && frame_kind(model, view->top - 1) == ROW_SECTION &&
         view->top == view->cursor) {
         view->top--;
     }
@@ -138,9 +168,9 @@ static void keep_cursor_visible(ListView *view, ListModel model, int count, int 
      * cada fila de distancia: al dar la vuelta desde la primera fila de una lista larga el
      * aparato pasaba mas de diez segundos leyendo la tarjeta y se daba por atascado. */
     int lowest = view->cursor;
-    int reach = height_of(kind_at(model, lowest));
+    int reach = height_of(frame_kind(model, lowest));
     while (lowest > 0) {
-        reach += height_of(kind_at(model, lowest - 1));
+        reach += height_of(frame_kind(model, lowest - 1));
         if (reach > height) {
             break;
         }
@@ -152,7 +182,7 @@ static void keep_cursor_visible(ListView *view, ListModel model, int count, int 
     while (view->top > 0) {
         int used = 0;
         for (int index = view->top - 1; index < count && used <= height; index++) {
-            used += height_of(kind_at(model, index));
+            used += height_of(frame_kind(model, index));
         }
         if (used > height) {
             break;
@@ -164,6 +194,7 @@ static void keep_cursor_visible(ListView *view, ListModel model, int count, int 
 void list_prepare(ListFrame *frame, ListView *view, ListModel model, Rect area)
 {
     int count = model.count(model.context);
+    frame_rows_forget();
     keep_cursor_visible(view, model, count, area.height);
     frame->area = area;
     frame->count = count;
@@ -173,8 +204,7 @@ void list_prepare(ListFrame *frame, ListView *view, ListModel model, Rect area)
     int y = area.y;
     for (int index = view->top; index < count && frame->shown < LIST_VISIBLE_ROWS; index++) {
         Row *row = &frame->rows[frame->shown];
-        *row = row_blank(ROW_SIMPLE);
-        model.row(model.context, index, row);
+        *row = *frame_row(model, index);
         if (hides_covers) {
             row->cover_album = NO_ALBUM;
         }
@@ -188,6 +218,7 @@ void list_prepare(ListFrame *frame, ListView *view, ListModel model, Rect area)
         frame->tops[frame->shown++] = y;
         y += height_of(row->kind);
     }
+    frame_rows_forget();
 }
 
 static void draw_toggle(Canvas *canvas, int right, int top, bool on)

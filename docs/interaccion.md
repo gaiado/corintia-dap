@@ -234,3 +234,11 @@ Cuatro ajustes del 28 de diciembre de 2026, tras revisar todos los flujos:
   encendido y se olvida si cambia la música.
 - **Desde Inicio, el gesto de acciones lleva a Reproduciendo.** Con las acciones en Power
   ese botón no hacía nada en Inicio.
+
+## Lo guardado sobrevive a los cambios de música
+
+Los anclados de Inicio, los álbumes recientes y las pistas favoritas se guardan con una clave
+que sale de su nombre (álbum y artista, la ruta de la pista, el título de la lista), además de
+su número en la biblioteca. Si la tarjeta se vuelve a leer con música distinta, al arrancar se
+busca cada uno por su clave y se conserva lo que siga existiendo; antes se borraba todo. Si la
+biblioteca no se puede abrir, las listas se quedan en el archivo sin tocar hasta que vuelva.

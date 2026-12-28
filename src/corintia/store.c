@@ -3,6 +3,7 @@
 
 #include "corintia/services.h"
 #include "hal/storage.h"
+#include "hal/system.h"
 
 enum {
     MAGIC_AT = 0,
@@ -20,7 +21,13 @@ enum {
     PIN_BYTES = 6,
     RECENTS_AT = PINS_AT + STORE_PIN_CAPACITY * PIN_BYTES,
     TRACKS_AT = RECENTS_AT + STORE_RECENT_CAPACITY * 2,
-    FILE_BYTES = TRACKS_AT + STORE_TRACK_CAPACITY * 2
+    /* Una clave por cada anclado, reciente y pista favorita: ver «Claves» mas abajo. */
+    KEY_BYTES = 4,
+    PIN_KEYS_AT = TRACKS_AT + STORE_TRACK_CAPACITY * 2,
+    RECENT_KEYS_AT = PIN_KEYS_AT + STORE_PIN_CAPACITY * KEY_BYTES,
+    TRACK_KEYS_AT = RECENT_KEYS_AT + STORE_RECENT_CAPACITY * KEY_BYTES,
+    FILE_BYTES = TRACK_KEYS_AT + STORE_TRACK_CAPACITY * KEY_BYTES,
+    KEY_TEXT_BYTES = 256
 };
 
 /* En el aparato solo se puede escribir en archivos que ya existen en la tarjeta: el motor
@@ -28,6 +35,8 @@ enum {
 static const char PATH[] = "/.echo/corintia.bin";
 const CardFile INTERFACE_CARD_FILES[] = {{PATH, CARD_FILE_SMALL_BYTES}};
 const uint32_t INTERFACE_CARD_FILE_COUNT = 1;
+/* 'CRN4' vale para los dos: el archivo con claves solo anade bytes al final, que en uno
+ * anterior estan a cero (clave desconocida). */
 static const uint8_t MAGIC[4] = {'C', 'R', 'N', '4'};
 /* El archivo anterior: igual en todo menos en como venian de fabrica los controles. */
 static const uint8_t OLDER_MAGIC[4] = {'C', 'R', 'N', '3'};
@@ -106,22 +115,184 @@ static uint32_t get32(const uint8_t *bytes)
     return get16(bytes) | (uint32_t)get16(bytes + 2) << 16;
 }
 
-static void save(void)
+/* ---- Claves ----
+ *
+ * Anclados, recientes y pistas favoritas se usan por su numero en la biblioteca, que es lo
+ * rapido, pero ese numero cambia en cuanto se vuelve a leer la tarjeta con musica distinta.
+ * Por eso cada uno se guarda tambien con una clave que sale de su nombre (album y artista,
+ * la ruta de la pista, el titulo de la lista). Al cargar, si la biblioteca es otra, se busca
+ * cada clave en la nueva y lo que siga existiendo se conserva. Antes se borraba todo. */
+static uint32_t pin_keys[STORE_PIN_CAPACITY];
+static uint32_t recent_keys[STORE_RECENT_CAPACITY];
+static uint32_t track_keys[STORE_TRACK_CAPACITY];
+/* La biblioteca no estaba al cargar (sin tarjeta, fallo al abrirla): las listas se quedan
+ * en el archivo sin tocar hasta que vuelva. */
+static bool lists_parked;
+static uint8_t file_bytes[FILE_BYTES];
+static char key_text[KEY_TEXT_BYTES];
+
+static const uint32_t HASH_SEED = 0x811C9DC5;
+
+static uint32_t hash_text(uint32_t hash, const char *text)
 {
-    uint8_t bytes[FILE_BYTES] = {0};
-    __builtin_memcpy(bytes + MAGIC_AT, MAGIC, sizeof MAGIC);
+    enum {
+        HASH_PRIME = 16777619
+    };
+    for (; *text != '\0'; text++) {
+        hash = (hash ^ (uint8_t)*text) * HASH_PRIME;
+    }
+    return hash != 0 ? hash : 1; /* cero es «sin clave» */
+}
+
+static uint32_t album_key(uint16_t album)
+{
+    return library_album_key(library(), album);
+}
+
+static uint32_t track_key(uint16_t track)
+{
+    LibraryTrack record;
+    if (!library_read_track(library(), track, &record) ||
+        !library_read_string(library(), record.path, key_text, sizeof key_text)) {
+        return 0;
+    }
+    return hash_text(HASH_SEED, key_text);
+}
+
+static uint32_t pin_key(BrowseQuery list)
+{
+    enum {
+        KIND_SPREAD = 131
+    };
+    if (list.kind == BROWSE_ALBUM_TRACKS) {
+        return album_key(list.subject);
+    }
+    if (!browse_title(library(), list, key_text, sizeof key_text)) {
+        return 0;
+    }
+    return hash_text(HASH_SEED ^ ((uint32_t)list.kind * KIND_SPREAD + (uint32_t)list.group),
+                     key_text);
+}
+
+/* Entre cuantos hay que buscar un anclado; cero si no depende de ningun numero. */
+static uint32_t pin_candidates(BrowseQuery list)
+{
+    switch (list.kind) {
+    case BROWSE_ALBUM_TRACKS:
+        return library_total(LIBRARY_ALBUMS);
+    case BROWSE_GROUP_ALBUMS:
+    case BROWSE_GROUP_TRACKS:
+        return library_total(list.group);
+    case BROWSE_FOLDER:
+    case BROWSE_FOLDER_TRACKS:
+        return library_total(LIBRARY_FOLDERS);
+    case BROWSE_PLAYLIST_TRACKS:
+        return library_total(LIBRARY_PLAYLISTS);
+    default:
+        return 0;
+    }
+}
+
+/* Busca en la biblioteca de ahora cada fila guardada, por su clave, en una sola pasada.
+ * Lo que no aparece se quita. `rows` y `keys` van a la par. */
+static void find_again(uint16_t *rows, uint32_t *keys, uint8_t *count, uint32_t total,
+                       uint32_t (*key_of)(uint16_t row))
+{
+    bool found[STORE_TRACK_CAPACITY] = {0};
+    int missing = 0;
+    for (int index = 0; index < *count; index++) {
+        found[index] =
+            keys[index] != 0 && rows[index] < total && key_of(rows[index]) == keys[index];
+        missing += !found[index] && keys[index] != 0;
+    }
+    for (uint32_t row = 0; row < total && missing > 0; row++) {
+        hal_system_keep_alive();
+        uint32_t key = key_of((uint16_t)row);
+        for (int index = 0; index < *count && key != 0; index++) {
+            if (!found[index] && keys[index] == key) {
+                rows[index] = (uint16_t)row;
+                found[index] = true;
+                missing--;
+            }
+        }
+    }
+    uint8_t kept = 0;
+    for (int index = 0; index < *count; index++) {
+        if (found[index]) {
+            rows[kept] = rows[index];
+            keys[kept++] = keys[index];
+        }
+    }
+    *count = kept;
+}
+
+static void find_pins_again(void)
+{
+    uint8_t kept = 0;
+    for (int index = 0; index < store.pin_count; index++) {
+        BrowseQuery pin = store.pins[index];
+        uint32_t total = pin_candidates(pin);
+        bool found = total == 0;
+        /* El filtro por artista es otro numero de la biblioteca vieja: se suelta. */
+        pin.artist = LIBRARY_NONE;
+        if (!found && pin_keys[index] != 0) {
+            found = pin.subject < total && pin_key(pin) == pin_keys[index];
+            for (uint32_t subject = 0; subject < total && !found; subject++) {
+                hal_system_keep_alive();
+                pin.subject = (uint16_t)subject;
+                found = pin_key(pin) == pin_keys[index];
+            }
+        }
+        if (found) {
+            store.pins[kept] = pin;
+            pin_keys[kept++] = pin_keys[index];
+        }
+    }
+    store.pin_count = kept;
+}
+
+/* Las claves que falten (un archivo de antes de que las hubiera) se calculan ahora. */
+static bool fill_keys(void)
+{
+    bool filled = false;
+    for (int index = 0; index < store.pin_count; index++) {
+        if (pin_keys[index] == 0) {
+            pin_keys[index] = pin_key(store.pins[index]);
+            filled = true;
+        }
+    }
+    for (int index = 0; index < store.recent_count; index++) {
+        if (recent_keys[index] == 0) {
+            recent_keys[index] = album_key(store.recents[index]);
+            filled = true;
+        }
+    }
+    for (int index = 0; index < store.track_count; index++) {
+        if (track_keys[index] == 0) {
+            track_keys[index] = track_key(store.tracks[index]);
+            filled = true;
+        }
+    }
+    return filled;
+}
+
+static bool read_file(void)
+{
+    HalFile file;
+    if (!hal_file_open(&file, PATH)) {
+        return false;
+    }
+    /* Un archivo de antes de las claves es mas corto: lo que falta se lee como ceros. */
+    uint32_t stored = file.size < FILE_BYTES ? file.size : FILE_BYTES;
+    __builtin_memset(file_bytes, 0, FILE_BYTES);
+    bool read = stored >= PIN_KEYS_AT && hal_file_read(file, 0, file_bytes, stored);
+    hal_file_close(&file);
+    return read;
+}
+
+static void put_lists(uint8_t *bytes)
+{
     put32(bytes + FINGERPRINT_AT, library_fingerprint(library()));
-    bytes[WELCOMED_AT] = store.welcomed;
-    for (int option = 0; option < STORE_OPTION_COUNT; option++) {
-        bytes[option_byte(option)] |=
-            (uint8_t)((store.options[option] != DEFAULTS[option]) << option % BITS_PER_BYTE);
-    }
-    for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
-        uint8_t apart =
-            (uint8_t)((store.choices[choice] + CHOICE_VALUES[choice] - CHOICE_DEFAULTS[choice]) %
-                      CHOICE_VALUES[choice]);
-        bytes[choice_byte(choice)] |= (uint8_t)(apart << choice_shift(choice));
-    }
     bytes[PIN_COUNT_AT] = store.pin_count;
     bytes[RECENT_COUNT_AT] = store.recent_count;
     bytes[TRACK_COUNT_AT] = store.track_count;
@@ -138,25 +309,57 @@ static void save(void)
     for (int index = 0; index < store.track_count; index++) {
         put16(bytes + TRACKS_AT + index * 2, store.tracks[index]);
     }
-    (void)hal_file_write_at(PATH, 0, bytes, sizeof bytes);
+    for (int index = 0; index < store.pin_count; index++) {
+        put32(bytes + PIN_KEYS_AT + index * KEY_BYTES, pin_keys[index]);
+    }
+    for (int index = 0; index < store.recent_count; index++) {
+        put32(bytes + RECENT_KEYS_AT + index * KEY_BYTES, recent_keys[index]);
+    }
+    for (int index = 0; index < store.track_count; index++) {
+        put32(bytes + TRACK_KEYS_AT + index * KEY_BYTES, track_keys[index]);
+    }
+}
+
+static void save(void)
+{
+    uint8_t *bytes = file_bytes;
+    /* Con las listas aparcadas el archivo se conserva tal cual y solo se cambia la parte
+     * de las preferencias. */
+    if (!lists_parked || !read_file()) {
+        __builtin_memset(bytes, 0, FILE_BYTES);
+        lists_parked = false;
+    }
+    __builtin_memcpy(bytes + MAGIC_AT, MAGIC, sizeof MAGIC);
+    bytes[WELCOMED_AT] = store.welcomed;
+    bytes[OPTIONS_AT] = bytes[CHOICES_AT] = bytes[MORE_OPTIONS_AT] = bytes[MORE_CHOICES_AT] = 0;
+    for (int option = 0; option < STORE_OPTION_COUNT; option++) {
+        bytes[option_byte(option)] |=
+            (uint8_t)((store.options[option] != DEFAULTS[option]) << option % BITS_PER_BYTE);
+    }
+    for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
+        uint8_t apart =
+            (uint8_t)((store.choices[choice] + CHOICE_VALUES[choice] - CHOICE_DEFAULTS[choice]) %
+                      CHOICE_VALUES[choice]);
+        bytes[choice_byte(choice)] |= (uint8_t)(apart << choice_shift(choice));
+    }
+    if (!lists_parked) {
+        put_lists(bytes);
+    }
+    (void)hal_file_write_at(PATH, 0, bytes, FILE_BYTES);
 }
 
 void store_load(void)
 {
-    uint8_t bytes[FILE_BYTES];
-    HalFile file;
+    const uint8_t *bytes = file_bytes;
     store = (Store){0};
+    lists_parked = false;
     for (int option = 0; option < STORE_OPTION_COUNT; option++) {
         store.options[option] = DEFAULTS[option];
     }
     for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
         store.choices[choice] = CHOICE_DEFAULTS[choice];
     }
-    if (!hal_file_open(&file, PATH)) {
-        return;
-    }
-    bool read = file.size >= FILE_BYTES && hal_file_read(file, 0, bytes, FILE_BYTES);
-    hal_file_close(&file);
+    bool read = read_file();
     /* Quien ya tenia el aparato configurado lo conserva tal cual: su archivo se lee con
      * los valores de fabrica de entonces y se vuelve a guardar con los de ahora. */
     bool older = read && __builtin_memcmp(bytes + MAGIC_AT, OLDER_MAGIC, sizeof OLDER_MAGIC) == 0;
@@ -180,12 +383,17 @@ void store_load(void)
     if (store.choices[STORE_BACK_GESTURE] != 0 && store.choices[STORE_ACTIONS_GESTURE] != 0) {
         store.choices[STORE_ACTIONS_GESTURE] = 0;
     }
-    if (get32(bytes + FINGERPRINT_AT) != library_fingerprint(library()) ||
-        bytes[PIN_COUNT_AT] > STORE_PIN_CAPACITY ||
+    if (bytes[PIN_COUNT_AT] > STORE_PIN_CAPACITY ||
         bytes[RECENT_COUNT_AT] > STORE_RECENT_CAPACITY ||
         bytes[TRACK_COUNT_AT] > STORE_TRACK_CAPACITY) {
         return;
     }
+    /* Sin biblioteca no hay con que comparar: las listas se quedan en el archivo. */
+    if (library_total(LIBRARY_TRACKS) == 0) {
+        lists_parked = true;
+        return;
+    }
+    bool same_library = get32(bytes + FINGERPRINT_AT) == library_fingerprint(library());
     store.pin_count = bytes[PIN_COUNT_AT];
     store.recent_count = bytes[RECENT_COUNT_AT];
     store.track_count = bytes[TRACK_COUNT_AT];
@@ -202,6 +410,29 @@ void store_load(void)
     for (int index = 0; index < store.recent_count; index++) {
         store.recents[index] = get16(bytes + RECENTS_AT + index * 2);
     }
+    for (int index = 0; index < store.pin_count; index++) {
+        pin_keys[index] = get32(bytes + PIN_KEYS_AT + index * KEY_BYTES);
+    }
+    for (int index = 0; index < store.recent_count; index++) {
+        recent_keys[index] = get32(bytes + RECENT_KEYS_AT + index * KEY_BYTES);
+    }
+    for (int index = 0; index < store.track_count; index++) {
+        track_keys[index] = get32(bytes + TRACK_KEYS_AT + index * KEY_BYTES);
+    }
+    if (same_library) {
+        if (fill_keys()) {
+            save();
+        }
+        return;
+    }
+    /* La musica cambio: cada cosa se busca por su clave. Lo guardado sin clave (un archivo
+     * antiguo) no se puede reconocer y se pierde, como antes. */
+    find_pins_again();
+    find_again(store.recents, recent_keys, &store.recent_count, library_total(LIBRARY_ALBUMS),
+               album_key);
+    find_again(store.tracks, track_keys, &store.track_count, library_total(LIBRARY_TRACKS),
+               track_key);
+    save();
 }
 
 void store_reset_preferences(void)
@@ -261,10 +492,12 @@ bool store_toggle_pin(BrowseQuery list)
         if (store.pin_count == STORE_PIN_CAPACITY) {
             return false;
         }
+        pin_keys[store.pin_count] = pin_key(list);
         store.pins[store.pin_count++] = list;
     } else {
         for (; index + 1 < store.pin_count; index++) {
             store.pins[index] = store.pins[index + 1];
+            pin_keys[index] = pin_keys[index + 1];
         }
         store.pin_count--;
     }
@@ -289,8 +522,10 @@ void store_note_album(uint16_t album)
     int last = found < store.recent_count ? found : store.recent_count - 1;
     for (int index = last; index > 0; index--) {
         store.recents[index] = store.recents[index - 1];
+        recent_keys[index] = recent_keys[index - 1];
     }
     store.recents[0] = album;
+    recent_keys[0] = album_key(album);
     save();
 }
 
@@ -315,9 +550,11 @@ bool store_toggle_track(uint16_t track)
     if (at >= 0) {
         for (int index = at; index + 1 < store.track_count; index++) {
             store.tracks[index] = store.tracks[index + 1];
+            track_keys[index] = track_keys[index + 1];
         }
         store.track_count--;
     } else if (store.track_count < STORE_TRACK_CAPACITY) {
+        track_keys[store.track_count] = track_key(track);
         store.tracks[store.track_count++] = track;
     } else {
         return false;
