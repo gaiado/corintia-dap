@@ -212,5 +212,10 @@
   ": olvidar": ": forget",
   ": quitar": ": remove",
   " en una pista": " on a track",
-  "Mantener más": "Hold longer"
+  "Mantener más": "Hold longer",
+  "Normal": "Normal",
+  "Largo": "Long",
+  "Corto": "Short",
+  "Larga": "Long",
+  "Corta": "Short"
 }

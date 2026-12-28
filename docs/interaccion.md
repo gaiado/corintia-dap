@@ -93,8 +93,8 @@ En Configurar → Controles hay cuatro filas. Cada una cambia de valor con OK.
 |---|---|---|
 | Atrás | Mantener OK · Power | Mantener OK |
 | Acciones | Mantener OK · Power | Mantener OK |
-| Tiempo de mantener | 0,3 s · 0,4 s · 0,6 s | 0,4 s |
-| Espera para acciones | 1,1 s · 1,8 s · 2,5 s | 1,8 s |
+| Tiempo de mantener | Corto (0,3 s) · Normal (0,4 s) · Largo (0,6 s) | Normal |
+| Espera para acciones | Corta (1,1 s) · Normal (1,8 s) · Larga (2,5 s) | Normal |
 
 De ahí salen tres maneras de manejar el aparato:
 
@@ -104,7 +104,7 @@ De ahí salen tres maneras de manejar el aparato:
 | Mantener OK | Power | **Atrás al instante.** Al llegar al tiempo vuelve atrás sin esperar a soltar, como en Hydos. Las acciones, con un toque de Power. |
 | Power | Mantener OK | **Clásico.** Mantener OK abre las acciones al instante; atrás con un toque de Power. |
 
-«Espera para acciones» solo cuenta en la escalera; en las otras dos aparece como «—».
+En pantalla se ven los nombres, no los segundos. «Espera para acciones» solo cuenta en la escalera; en las otras dos aparece como «—».
 
 ### Por qué no se puede dejar el aparato inservible
 

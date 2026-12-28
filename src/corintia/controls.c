@@ -7,6 +7,9 @@
 /* El primer valor de cada tabla es el de fabrica, que es el que se guarda como cero. */
 static const uint16_t HOLD_MS[CONTROL_TIME_COUNT] = {400, 600, 300};
 static const uint16_t WAIT_MS[CONTROL_TIME_COUNT] = {1800, 2500, 1100};
+/* Con nombres y no con segundos: lo que importa es si se quiere mas corto o mas largo. */
+static const char *const HOLD_NAMES[CONTROL_TIME_COUNT] = {"Normal", "Largo", "Corto"};
+static const char *const WAIT_NAMES[CONTROL_TIME_COUNT] = {"Normal", "Larga", "Corta"};
 
 ControlGesture controls_back(void)
 {
@@ -62,30 +65,14 @@ const char *controls_gesture_name(ControlGesture gesture)
     return gesture == CONTROL_POWER ? "Power" : tr("Mantener OK");
 }
 
-/* «0,4 s», con punto en ingles. */
-static const char *seconds_name(uint16_t ms)
-{
-    enum {
-        MS_PER_SECOND = 1000,
-        MS_PER_TENTH = 100
-    };
-    static char text[8];
-    StringBuilder builder = string_builder_make(text, sizeof text);
-    string_builder_append_unsigned(&builder, ms / MS_PER_SECOND);
-    string_builder_append_char(&builder, lang_is_english() ? '.' : ',');
-    string_builder_append_unsigned(&builder, ms % MS_PER_SECOND / MS_PER_TENTH);
-    string_builder_append(&builder, " s");
-    return text;
-}
-
 const char *controls_hold_time_name(void)
 {
-    return seconds_name(HOLD_MS[store.choices[STORE_HOLD_TIME]]);
+    return tr(HOLD_NAMES[store.choices[STORE_HOLD_TIME]]);
 }
 
 const char *controls_actions_wait_name(void)
 {
-    return controls_ladder() ? seconds_name(WAIT_MS[store.choices[STORE_ACTIONS_WAIT]]) : "—";
+    return controls_ladder() ? tr(WAIT_NAMES[store.choices[STORE_ACTIONS_WAIT]]) : "—";
 }
 
 void controls_actions_hint(char *text, size_t capacity, const char *what)
