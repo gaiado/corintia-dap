@@ -52,7 +52,10 @@ PAGES=(
   "36-bluetooth-conectado=ccw,play,cw,cw,cw,cw,play,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,cw,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw"
   "37-pista-favorita=cw,cw,cw,play,play:long,cw,cw,cw,play,power,cw,cw,cw,play"
   "38-pistas-favoritas=cw,cw,cw,play,play:long,cw,cw,cw,play,power,cw,cw,cw,play,play"
-  "39-sin-musica=VACIA"
+  "39-brillo=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,ccw,ccw"
+  "40-listas-y-controles=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw"
+  "41-temporizador=cw,cw,play,play,play,power:long,cw,cw,cw,play"
+  "42-sin-musica=VACIA"
 )
 
 # La bienvenida solo sale la primera vez: se pasa una vez y se guarda ese estado para
@@ -96,7 +99,7 @@ source, target, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
 images = [Image.open(source / f"{name}.bmp").convert("RGB") for name in names]
 for name, image in zip(names, images):
     image.save(target / f"{name}.png")
-columns, gap = 10, 8
+columns, gap = 11, 8
 width, height = images[0].size
 rows = (len(images) + columns - 1) // columns
 sheet = Image.new("RGB", (columns * (width + gap) + gap, rows * (height + gap) + gap), (70, 70, 70))

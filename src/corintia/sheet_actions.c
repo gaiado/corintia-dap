@@ -30,6 +30,8 @@ typedef enum Action {
     ACTION_HOME,
     ACTION_SCREEN_OFF,
     ACTION_POWER_OFF,
+    ACTION_OFF_AFTER_TRACK,
+    ACTION_SLEEP_TIMER,
     ACTION_CANCEL
 } Action;
 
@@ -85,6 +87,8 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_HOME] = "Ir a Inicio",
         [ACTION_SCREEN_OFF] = "Apagar la pantalla",
         [ACTION_POWER_OFF] = "Apagar",
+        [ACTION_OFF_AFTER_TRACK] = "Apagar al acabar la pista",
+        [ACTION_SLEEP_TIMER] = "Temporizador",
         [ACTION_CANCEL] = "Cancelar",
     };
     (void)context;
@@ -106,6 +110,14 @@ static void action_row(const void *context, int index, Row *row)
         text_copy(row->label, sizeof row->label, tr("Quitar pista de favoritas"));
     } else if (action == ACTION_PIN && store_pinned(sheet.child)) {
         text_copy(row->label, sizeof row->label, tr("Quitar de Inicio"));
+    } else if (action == ACTION_OFF_AFTER_TRACK && shell_off_after_track_on()) {
+        text_copy(row->label, sizeof row->label, tr("No apagar al acabar"));
+    } else if (action == ACTION_SLEEP_TIMER) {
+        if (shell_sleep_minutes() == 0) {
+            text_copy(row->value, sizeof row->value, tr("No"));
+        } else {
+            text_count(row->value, sizeof row->value, shell_sleep_minutes(), "min", "min");
+        }
     } else if (action == ACTION_REPEAT) {
         text_copy(row->value, sizeof row->value, repeat_name(status.playback.repeat));
     }
@@ -184,6 +196,10 @@ static void power_enter(PageState *state)
     text_copy(sheet.title, sizeof sheet.title, tr("Energía"));
     add(ACTION_SCREEN_OFF);
     add(ACTION_POWER_OFF);
+    if (status.playback.has_track) {
+        add(ACTION_OFF_AFTER_TRACK);
+    }
+    add(ACTION_SLEEP_TIMER);
     add(ACTION_CANCEL);
     list_reset(&state->list, MODEL);
 }
@@ -319,6 +335,14 @@ static void run(const PageState *state, Action action)
     case ACTION_POWER_OFF:
         shell_power_off();
         break;
+    case ACTION_OFF_AFTER_TRACK:
+        shell_off_after_track(!shell_off_after_track_on());
+        notice_show(shell_off_after_track_on() ? tr("Se apagará al acabar la pista")
+                                               : tr("Ya no se apagará"));
+        break;
+    case ACTION_SLEEP_TIMER:
+        shell_sleep_timer_next();
+        break;
     case ACTION_SHUFFLE:
         player_set_shuffle(&services.player,
                            status.playback.shuffle == SHUFFLE_OFF ? SHUFFLE_SONGS : SHUFFLE_OFF,
@@ -342,8 +366,8 @@ static void actions_input(PageState *state, InputAction action)
     case INPUT_OK: {
         Action chosen = sheet.actions[state->list.cursor];
         PageState copy = *state;
-        /* Aleatorio y Repetir cambian en el sitio; lo demas cierra la hoja. */
-        if (chosen != ACTION_SHUFFLE && chosen != ACTION_REPEAT) {
+        /* Aleatorio, Repetir y el temporizador cambian en el sitio; lo demas cierra la hoja. */
+        if (chosen != ACTION_SHUFFLE && chosen != ACTION_REPEAT && chosen != ACTION_SLEEP_TIMER) {
             nav_close_sheet();
         }
         run(&copy, chosen);

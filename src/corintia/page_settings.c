@@ -6,6 +6,7 @@
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/shell.h"
+#include "corintia/store.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
 
@@ -27,8 +28,14 @@ typedef enum Setting {
     SETTING_SCREEN_TIMEOUT,
     SETTING_AUTO_OFF,
     SETTING_CLOCK,
+    SETTING_LISTS,
+    SETTING_WRAP,
+    SETTING_COVERS,
+    SETTING_GESTURES,
     SETTING_LIBRARY,
     SETTING_RESCAN,
+    SETTING_TRACKS,
+    SETTING_ALBUMS,
     SETTING_ABOUT,
     SETTING_VERSION,
     SETTING_ENGINE,
@@ -52,12 +59,18 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_SCREEN] = {ROW_SECTION, "Pantalla y energía"},
     [SETTING_LANGUAGE] = {ROW_SIMPLE, "Idioma"},
     [SETTING_LIGHT] = {ROW_TOGGLE, "Esquema claro"},
-    [SETTING_BRIGHTNESS] = {ROW_SIMPLE, "Brillo"},
+    [SETTING_BRIGHTNESS] = {ROW_SLIDER, "Brillo"},
     [SETTING_SCREEN_TIMEOUT] = {ROW_SIMPLE, "Apagar la pantalla"},
     [SETTING_AUTO_OFF] = {ROW_SIMPLE, "Apagado automático"},
     [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
+    [SETTING_LISTS] = {ROW_SECTION, "Listas y controles"},
+    [SETTING_WRAP] = {ROW_TOGGLE, "Listas circulares"},
+    [SETTING_COVERS] = {ROW_TOGGLE, "Carátulas en las listas"},
+    [SETTING_GESTURES] = {ROW_SIMPLE, "Ver los gestos…"},
     [SETTING_LIBRARY] = {ROW_SECTION, "Biblioteca"},
     [SETTING_RESCAN] = {ROW_SIMPLE, "Volver a leer la tarjeta"},
+    [SETTING_TRACKS] = {ROW_SIMPLE, "Pistas"},
+    [SETTING_ALBUMS] = {ROW_SIMPLE, "Álbumes"},
     [SETTING_ABOUT] = {ROW_SECTION, "Acerca de"},
     [SETTING_VERSION] = {ROW_SIMPLE, "Corintia"},
     [SETTING_ENGINE] = {ROW_SIMPLE, "Motor"},
@@ -122,6 +135,14 @@ static void value_text(Setting setting, char *text, size_t capacity)
     case SETTING_CLOCK:
         text_copy(text, capacity, status.clock);
         break;
+    case SETTING_TRACKS:
+        text_count(text, capacity, browse_count(library(), browse_root_query(BROWSE_ALL_SONGS)), "",
+                   "");
+        break;
+    case SETTING_ALBUMS:
+        text_count(text, capacity, browse_count(library(), browse_root_query(BROWSE_ALBUMS)), "",
+                   "");
+        break;
     case SETTING_VERSION:
         text_copy(text, capacity, CORINTIA_VERSION);
         break;
@@ -139,27 +160,52 @@ static int settings_count(const void *context)
     return SETTING_COUNT;
 }
 
+static bool is_on(const PageState *state, Setting setting)
+{
+    switch (setting) {
+    case SETTING_SHUFFLE:
+        return status.playback.shuffle != SHUFFLE_OFF;
+    case SETTING_LIGHT:
+        return settings()->options[OPTION_THEME] == THEME_LIGHT;
+    case SETTING_WRAP:
+        return store.options[STORE_WRAP_LISTS];
+    case SETTING_COVERS:
+        return store.options[STORE_LIST_COVERS];
+    case SETTING_BRIGHTNESS:
+        return state->subject != 0; /* cambiando el brillo */
+    default:
+        return false;
+    }
+}
+
 static void settings_row(const void *context, int index, Row *row)
 {
-    (void)context;
+    const PageState *state = context;
     *row = row_blank(ROWS[index].kind);
     text_copy(row->label, sizeof row->label, tr(ROWS[index].label));
-    row->on = index == SETTING_SHUFFLE ? status.playback.shuffle != SHUFFLE_OFF
-                                       : settings()->options[OPTION_THEME] == THEME_LIGHT;
+    row->on = is_on(state, (Setting)index);
+    row->level = (uint8_t)(settings()->brightness - SETTINGS_BRIGHTNESS_MIN);
+    row->levels = SETTINGS_BRIGHTNESS_MAX - SETTINGS_BRIGHTNESS_MIN;
     value_text((Setting)index, row->value, sizeof row->value);
 }
 
-static const ListModel MODEL = {settings_count, settings_row, NULL};
+static ListModel model_of(const PageState *state)
+{
+    return (ListModel){settings_count, settings_row, state};
+}
 
 static void settings_enter(PageState *state)
 {
-    list_reset(&state->list, MODEL);
+    list_reset(&state->list, model_of(state));
 }
 
 static void settings_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
-    list_prepare(&view->list, &state->list, MODEL, area);
+    list_prepare(&view->list, &state->list, model_of(state), area);
+    text_copy(view->footer, sizeof view->footer,
+              state->subject != 0 ? tr("Gira para cambiar, OK para fijar")
+                                  : tr("OK cambia el valor"));
 }
 
 static void change(Setting setting)
@@ -184,6 +230,17 @@ static void change(Setting setting)
     case SETTING_BLUETOOTH:
         nav_push(&PAGE_BLUETOOTH, (PageState){0});
         return;
+    case SETTING_GESTURES:
+        nav_push(&PAGE_WELCOME, (PageState){.subject = WELCOME_REVIEW});
+        return;
+    case SETTING_WRAP:
+        store_toggle_option(STORE_WRAP_LISTS);
+        shell_apply_options();
+        return;
+    case SETTING_COVERS:
+        store_toggle_option(STORE_LIST_COVERS);
+        shell_apply_options();
+        return;
     case SETTING_EQUALIZER:
         nav_push(&PAGE_EQUALIZER, (PageState){0});
         return;
@@ -200,11 +257,6 @@ static void change(Setting setting)
     case SETTING_OUTPUT:
         now->output = (OutputJack)((now->output + 1) % OUTPUT_JACK_COUNT);
         break;
-    case SETTING_BRIGHTNESS:
-        now->brightness = now->brightness >= SETTINGS_BRIGHTNESS_MAX
-                              ? SETTINGS_BRIGHTNESS_MIN
-                              : (uint8_t)(now->brightness + 1);
-        break;
     case SETTING_SCREEN_TIMEOUT:
         now->screen_timeout = (uint8_t)((now->screen_timeout + 1) % SCREEN_TIMEOUT_OPTION_COUNT);
         break;
@@ -217,17 +269,42 @@ static void change(Setting setting)
     services_apply_settings();
 }
 
+/* El brillo se ve al momento mientras se gira y se guarda al fijarlo. */
+static void turn_brightness(int direction)
+{
+    int brightness = settings()->brightness + direction;
+    brightness = brightness > SETTINGS_BRIGHTNESS_MAX ? SETTINGS_BRIGHTNESS_MAX : brightness;
+    brightness = brightness < SETTINGS_BRIGHTNESS_MIN ? SETTINGS_BRIGHTNESS_MIN : brightness;
+    settings()->brightness = (uint8_t)brightness;
+    settings_store_apply_hardware(settings());
+}
+
 static void settings_input(PageState *state, InputAction action)
 {
+    bool sliding = state->subject != 0;
     switch (action.kind) {
     case INPUT_TURN:
-        list_move(&state->list, MODEL, action.direction);
+        if (sliding) {
+            turn_brightness(action.direction);
+        } else {
+            list_move(&state->list, model_of(state), action.direction);
+        }
         break;
     case INPUT_OK:
-        change((Setting)state->list.cursor);
+        if (state->list.cursor == SETTING_BRIGHTNESS) {
+            state->subject = !sliding;
+            services_apply_settings();
+        } else {
+            change((Setting)state->list.cursor);
+        }
         break;
     case INPUT_BACK:
-        (void)nav_back();
+        if (sliding) {
+            state->subject = 0;
+            services_apply_settings();
+        } else {
+            (void)nav_back();
+        }
         break;
     default:
         break;
@@ -239,7 +316,7 @@ static void settings_draw(const PageState *state, const PageView *view, Canvas *
     (void)state;
     chrome_header(canvas, tr("Configurar"), true);
     list_draw(&view->list, canvas);
-    chrome_footer(canvas, tr("OK cambia el valor"), NULL);
+    chrome_footer(canvas, view->footer, NULL);
 }
 
 const PageClass PAGE_SETTINGS = {settings_enter, settings_prepare, settings_input, settings_draw};

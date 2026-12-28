@@ -10,7 +10,8 @@ enum {
     PIN_COUNT_AT = 9,
     RECENT_COUNT_AT = 10,
     TRACK_COUNT_AT = 11,
-    PINS_AT = 12,
+    OPTIONS_AT = 12, /* un bit por opcion apagada: sin archivo, todas encendidas */
+    PINS_AT = 16,
     PIN_BYTES = 6,
     RECENTS_AT = PINS_AT + STORE_PIN_CAPACITY * PIN_BYTES,
     TRACKS_AT = RECENTS_AT + STORE_RECENT_CAPACITY * 2,
@@ -18,7 +19,7 @@ enum {
 };
 
 static const char PATH[] = "/.echo/corintia.bin";
-static const uint8_t MAGIC[4] = {'C', 'R', 'N', '2'};
+static const uint8_t MAGIC[4] = {'C', 'R', 'N', '3'};
 
 Store store;
 
@@ -50,6 +51,9 @@ static void save(void)
     __builtin_memcpy(bytes + MAGIC_AT, MAGIC, sizeof MAGIC);
     put32(bytes + FINGERPRINT_AT, library_fingerprint(library()));
     bytes[WELCOMED_AT] = store.welcomed;
+    for (int option = 0; option < STORE_OPTION_COUNT; option++) {
+        bytes[OPTIONS_AT] |= (uint8_t)(!store.options[option] << option);
+    }
     bytes[PIN_COUNT_AT] = store.pin_count;
     bytes[RECENT_COUNT_AT] = store.recent_count;
     bytes[TRACK_COUNT_AT] = store.track_count;
@@ -74,6 +78,9 @@ void store_load(void)
     uint8_t bytes[FILE_BYTES];
     HalFile file;
     store = (Store){0};
+    for (int option = 0; option < STORE_OPTION_COUNT; option++) {
+        store.options[option] = true;
+    }
     if (!hal_file_open(&file, PATH)) {
         return;
     }
@@ -83,6 +90,9 @@ void store_load(void)
         return;
     }
     store.welcomed = bytes[WELCOMED_AT] != 0;
+    for (int option = 0; option < STORE_OPTION_COUNT; option++) {
+        store.options[option] = (bytes[OPTIONS_AT] >> option & 1) == 0;
+    }
     if (get32(bytes + FINGERPRINT_AT) != library_fingerprint(library()) ||
         bytes[PIN_COUNT_AT] > STORE_PIN_CAPACITY ||
         bytes[RECENT_COUNT_AT] > STORE_RECENT_CAPACITY ||
@@ -110,6 +120,12 @@ void store_load(void)
 void store_set_welcomed(void)
 {
     store.welcomed = true;
+    save();
+}
+
+void store_toggle_option(StoreOption option)
+{
+    store.options[option] = !store.options[option];
     save();
 }
 

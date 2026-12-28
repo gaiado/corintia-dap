@@ -12,8 +12,21 @@ enum {
     TOGGLE_WIDTH = 28,
     TOGGLE_HEIGHT = 14,
     TOGGLE_KNOB = 10,
-    SCROLLBAR_MIN = 12
+    SCROLLBAR_MIN = 12,
+    SLIDER_TRACK = 4,
+    SLIDER_KNOB_WIDTH = 6,
+    SLIDER_KNOB_HEIGHT = 12,
+    SLIDER_TOP = 34
 };
+
+static bool wraps = true;
+static bool shows_covers = true;
+
+void list_configure(bool wrap, bool covers)
+{
+    wraps = wrap;
+    shows_covers = covers;
+}
 
 Row row_blank(RowKind kind)
 {
@@ -23,7 +36,7 @@ Row row_blank(RowKind kind)
 
 static int height_of(RowKind kind)
 {
-    return kind == ROW_DOUBLE ? ROW_DOUBLE_HEIGHT : ROW_HEIGHT;
+    return kind == ROW_DOUBLE || kind == ROW_SLIDER ? ROW_DOUBLE_HEIGHT : ROW_HEIGHT;
 }
 
 static RowKind kind_at(ListModel model, int index)
@@ -62,7 +75,12 @@ void list_move(ListView *view, ListModel model, int steps)
     int direction = steps > 0 ? 1 : -1;
     int target = view->cursor;
     for (int step = 0; step != steps; step += direction) {
-        target = first_selectable(model, target + direction, direction);
+        int next = first_selectable(model, target + direction, direction);
+        /* Sin vuelta, un paso que cruzaria el extremo se queda donde esta. */
+        if (!wraps && (next - target) * direction < 0) {
+            break;
+        }
+        target = next;
     }
     view->cursor = target;
 }
@@ -127,6 +145,9 @@ void list_prepare(ListFrame *frame, ListView *view, ListModel model, Rect area)
         Row *row = &frame->rows[frame->shown];
         *row = row_blank(ROW_SIMPLE);
         model.row(model.context, index, row);
+        if (!shows_covers) {
+            row->cover_album = NO_ALBUM;
+        }
         if (y + height_of(row->kind) > area.y + area.height) {
             break;
         }
@@ -146,6 +167,25 @@ static void draw_toggle(Canvas *canvas, int right, int top, bool on)
     canvas_fill_rect(canvas, track, on ? COLOR_ACCENT : COLOR_OFF);
     int knob = on ? track.x + TOGGLE_WIDTH - TOGGLE_KNOB - 2 : track.x + 2;
     canvas_fill_rect(canvas, (Rect){knob, track.y + 2, TOGGLE_KNOB, TOGGLE_KNOB}, COLOR_WHITE);
+}
+
+static void draw_slider(Canvas *canvas, const Row *row, int left, int right, int top)
+{
+    int width = right - left;
+    int filled = row->levels > 0 ? width * row->level / row->levels : 0;
+    int y = top + SLIDER_TOP;
+    canvas_fill_rect(canvas, (Rect){left, y, width, SLIDER_TRACK}, COLOR_LINE);
+    canvas_fill_rect(canvas, (Rect){left, y, filled, SLIDER_TRACK}, COLOR_ACCENT);
+    if (row->on) {
+        int knob = left + filled - SLIDER_KNOB_WIDTH / 2;
+        knob = knob < left                        ? left
+               : knob > right - SLIDER_KNOB_WIDTH ? right - SLIDER_KNOB_WIDTH
+                                                  : knob;
+        canvas_fill_rect(canvas,
+                         (Rect){knob, y - (SLIDER_KNOB_HEIGHT - SLIDER_TRACK) / 2,
+                                SLIDER_KNOB_WIDTH, SLIDER_KNOB_HEIGHT},
+                         COLOR_TEXT);
+    }
 }
 
 static void draw_cover(Canvas *canvas, const Row *row, int slot, int x, int top)
@@ -194,6 +234,13 @@ static void draw_row(Canvas *canvas, const ListFrame *frame, int shown)
     if (row->kind == ROW_TOGGLE) {
         draw_toggle(canvas, value_right, top, row->on);
         value_width = TOGGLE_WIDTH + ICON_GAP;
+    }
+    if (row->kind == ROW_SLIDER) {
+        draw_text_fit(canvas, font, ink, text_left, top + 8, value_right - value_width - text_left,
+                      row->label);
+        draw_text_right(canvas, FONT_SMALL, COLOR_DIM, value_right, top + 10, row->value);
+        draw_slider(canvas, row, text_left, value_right, top);
+        return;
     }
     if (row->kind == ROW_DOUBLE) {
         if (row->cover_album != NO_ALBUM) {

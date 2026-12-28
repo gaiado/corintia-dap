@@ -32,6 +32,7 @@ enum {
 enum {
     STEP_LANGUAGE,
     STEP_GESTURES,
+    STEP_REVIEW = WELCOME_REVIEW, /* desde Configurar: solo los gestos */
     LANGUAGE_ROWS_TOP = TITLE_TOP + 40
 };
 
@@ -65,6 +66,12 @@ static void welcome_input(PageState *state, InputAction action)
             choose_language(!lang_is_english());
         } else if (action.kind == INPUT_OK) {
             state->subject = STEP_GESTURES;
+        }
+        return;
+    }
+    if (state->subject == STEP_REVIEW) {
+        if (action.kind == INPUT_OK || action.kind == INPUT_BACK) {
+            (void)nav_back();
         }
         return;
     }
@@ -107,7 +114,9 @@ static void welcome_draw(const PageState *state, const PageView *view, Canvas *c
         draw_text(canvas, FONT_SMALL, COLOR_DIM, EFFECT_LEFT,
                   draw_centred_top(FONT_SMALL, top, ROW_HEIGHT), tr(GESTURES[index].effect));
     }
-    chrome_footer(canvas, tr("OK para empezar"), "2 / 2");
+    bool review = state->subject == STEP_REVIEW;
+    chrome_footer(canvas, review ? tr("OK para volver") : tr("OK para empezar"),
+                  review ? NULL : "2 / 2");
 }
 
 const PageClass PAGE_WELCOME = {NULL, welcome_prepare, welcome_input, welcome_draw};

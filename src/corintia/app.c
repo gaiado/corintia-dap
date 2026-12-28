@@ -37,6 +37,7 @@
 enum {
     SCAN_TEXT_BYTES = 48,
     BLUETOOTH_REDRAW_MS = 500,
+    MS_PER_MINUTE = 60000,
     MS_PER_SECOND = 1000
 };
 
@@ -44,6 +45,10 @@ static struct {
     bool dirty;
     bool lit;
     bool asleep;
+    uint32_t off_at_ms; /* 0 = sin temporizador */
+    uint8_t off_step;
+    bool off_after_track;
+    uint16_t off_track;
     uint32_t bluetooth_drawn_ms;
     bool rescan_wanted;
     bool heard;
@@ -98,6 +103,7 @@ ECHO_STARTUP_CODE static void start_up(void)
     input_init(&app.input);
     services_start();
     store_load();
+    shell_apply_options();
     nav_start(&PAGE_HOME);
     if (!store.welcomed) {
         nav_push(&PAGE_WELCOME, (PageState){0});
@@ -230,6 +236,55 @@ void shell_power_off(void)
 {
     services_stop();
     hal_power_off();
+}
+
+void shell_apply_options(void)
+{
+    list_configure(store.options[STORE_WRAP_LISTS], store.options[STORE_LIST_COVERS]);
+    app.dirty = true;
+}
+
+static const uint8_t SLEEP_MINUTES[] = {0, 15, 30, 60, 90};
+
+void shell_sleep_timer_next(void)
+{
+    app.off_step = (uint8_t)((app.off_step + 1) % (sizeof SLEEP_MINUTES / sizeof SLEEP_MINUTES[0]));
+    uint32_t minutes = SLEEP_MINUTES[app.off_step];
+    /* 0 significa "sin temporizador", asi que una hora de apagado nunca vale 0. */
+    app.off_at_ms = minutes == 0 ? 0 : (services.now_ms + minutes * MS_PER_MINUTE) | 1;
+}
+
+uint32_t shell_sleep_minutes(void)
+{
+    if (app.off_at_ms == 0) {
+        return 0;
+    }
+    uint32_t left = app.off_at_ms - services.now_ms;
+    return (left + MS_PER_MINUTE - 1) / MS_PER_MINUTE;
+}
+
+void shell_off_after_track(bool on)
+{
+    app.off_after_track = on && status.playback.has_track;
+    app.off_track = status.playback.track;
+}
+
+bool shell_off_after_track_on(void)
+{
+    return app.off_after_track;
+}
+
+/* Apaga cuando vence el temporizador o cuando la pista elegida deja de sonar. */
+static void power_off_when_due(void)
+{
+    bool timed_out = app.off_at_ms != 0 && (int32_t)(services.now_ms - app.off_at_ms) >= 0;
+    bool track_over = app.off_after_track &&
+                      (!status.playback.has_track || status.playback.track != app.off_track);
+    if (timed_out || track_over) {
+        app.off_at_ms = 0;
+        app.off_after_track = false;
+        shell_power_off();
+    }
 }
 
 void shell_rescan(void)
@@ -367,6 +422,7 @@ void app_step(void)
     }
     remember_listening();
     follow_bluetooth();
+    power_off_when_due();
     sleep_when_idle();
     uint32_t shown = shown_now();
     if (shown != app.shown) {

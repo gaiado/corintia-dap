@@ -15,8 +15,16 @@ enum {
     STORE_TRACK_CAPACITY = 64
 };
 
+/* Preferencias de la interfaz que el motor no guarda. */
+typedef enum StoreOption {
+    STORE_WRAP_LISTS,  /* el cursor da la vuelta en los extremos */
+    STORE_LIST_COVERS, /* caratulas en las filas de las listas */
+    STORE_OPTION_COUNT
+} StoreOption;
+
 typedef struct Store {
     bool welcomed;
+    bool options[STORE_OPTION_COUNT];
     uint8_t pin_count;
     uint8_t recent_count;
     BrowseQuery pins[STORE_PIN_CAPACITY];
@@ -29,6 +37,7 @@ extern Store store;
 
 void store_load(void);
 void store_set_welcomed(void);
+void store_toggle_option(StoreOption option);
 bool store_pinned(BrowseQuery list);
 /* Ancla o desancla; false si ya no cabe ninguno mas. */
 bool store_toggle_pin(BrowseQuery list);

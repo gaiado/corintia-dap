@@ -24,7 +24,8 @@ typedef enum RowKind {
     ROW_SIMPLE,  /* una linea: icono, texto y valor */
     ROW_DOUBLE,  /* dos lineas, con caratula opcional */
     ROW_SECTION, /* titulo de seccion; el cursor la salta */
-    ROW_TOGGLE   /* una linea con interruptor */
+    ROW_TOGGLE,  /* una linea con interruptor */
+    ROW_SLIDER   /* dos lineas: texto, valor y una barra; tirador solo mientras se cambia */
 } RowKind;
 
 typedef struct Row {
@@ -34,8 +35,10 @@ typedef struct Row {
     uint16_t cover_album; /* NO_ALBUM si la fila no lleva caratula */
     bool playing;         /* la pista que suena: marca y seminegrita */
     bool dimmed;
-    bool divider; /* linea de separacion encima */
-    bool on;      /* estado de ROW_TOGGLE */
+    bool divider;  /* linea de separacion encima */
+    bool on;       /* estado de ROW_TOGGLE; en ROW_SLIDER, que se esta cambiando */
+    uint8_t level; /* ROW_SLIDER: valor entre 0 y `levels` */
+    uint8_t levels;
     char label[ROW_LABEL_BYTES];
     char detail[ROW_DETAIL_BYTES];
     char value[ROW_VALUE_BYTES];
@@ -71,3 +74,7 @@ void list_prepare(ListFrame *frame, ListView *view, ListModel model, Rect area);
 void list_draw(const ListFrame *frame, Canvas *canvas);
 /* Fila en blanco con los valores por omision. */
 Row row_blank(RowKind kind);
+
+/* Preferencias de todas las listas: si el cursor da la vuelta al llegar a un extremo y si
+ * las filas dobles muestran caratula. */
+void list_configure(bool wrap, bool covers);

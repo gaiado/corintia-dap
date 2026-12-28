@@ -92,6 +92,10 @@ void browse_fill_row(BrowseQuery query, BrowseItem item, Row *row);
 bool browse_has_letters(BrowseKind kind);
 /* Estado del Bluetooth en pocas palabras: No, Sin conectar o el nombre de lo conectado. */
 const char *bluetooth_summary(void);
+/* PAGE_WELCOME con este `subject` solo repasa los gestos y vuelve. */
+enum {
+    WELCOME_REVIEW = 2
+};
 /* Nombre del ajuste del ecualizador en uso. */
 const char *equalizer_preset_name(void);
 /* Abre Reproduciendo, sin apilarla dos veces. */

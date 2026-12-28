@@ -169,5 +169,15 @@
   "Mantén OK en una pista": "Hold OK on a track",
   "Mantén OK: quitar": "Hold OK: remove",
   "Álbum a favoritas": "Add album to favourites",
-  "Quitar álbum de favoritas": "Remove album from favourites"
+  "Quitar álbum de favoritas": "Remove album from favourites",
+  "Apagar al acabar la pista": "Power off after this track",
+  "Temporizador": "Sleep timer",
+  "No apagar al acabar": "Keep on after this track",
+  "Se apagará al acabar la pista": "Will power off after this track",
+  "Ya no se apagará": "Will not power off",
+  "Listas y controles": "Lists and controls",
+  "Listas circulares": "Wrap-around lists",
+  "Carátulas en las listas": "Covers in lists",
+  "Ver los gestos…": "Show the gestures…",
+  "OK para volver": "OK to go back"
 }
