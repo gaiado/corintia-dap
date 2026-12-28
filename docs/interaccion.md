@@ -137,7 +137,7 @@ de «Ver los gestos…» siguen lo elegido.
 
 | Opción | De fábrica | Para qué |
 |---|---|---|
-| Índice al girar rápido | Sí | Apagado: el giro rápido salta de letra en letra y la dice en el pie |
+| Índice al girar rápido | No | Apagado: el giro rápido salta de letra en letra y la dice en el pie |
 | Giro rápido más fácil | No | El giro cuenta como rápido con 5 pasos seguidos en 0,35 s (como antes) en vez de 8 en 0,45 s |
 | Rueda quieta a oscuras | No | Para el bolsillo |
 | OK pausa a oscuras | No | Pausar sin encender la pantalla |
