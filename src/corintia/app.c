@@ -668,6 +668,15 @@ struct ListenHistory *app_history_to_export(void)
 
 /* ---- Enchufado a un ordenador: lo pide y lo mueve el motor ---- */
 
+/* Empieza a leer las teclas de cero, con los gestos elegidos en Configurar > Controles.
+ * Sin ellos OK no llega a pulsarse: se da por mantenido en cuanto se toca. */
+static void fresh_input(void)
+{
+    input_init(&app.input);
+    controls_apply(&app.input);
+    input_set_easy_fast(&app.input, store.options[STORE_EASY_FAST_SPIN]);
+}
+
 static bool next_action(InputAction *action)
 {
     HalKeyTransition transition;
@@ -686,7 +695,7 @@ void app_remember_dac_volume(uint8_t level)
 
 uint32_t app_dac_keys_start(void)
 {
-    input_init(&app.input);
+    fresh_input();
     return settings_screen_timeout_ms(&services.settings.settings);
 }
 
@@ -698,13 +707,13 @@ AppDacKey app_dac_next_key(void)
 
 void app_dac_keys_stop(void)
 {
-    input_init(&app.input);
+    fresh_input();
 }
 
 void app_choice_show(const char *title, const StringId *options, int count, int current)
 {
     usb_choice_open(title, options, count, current);
-    input_init(&app.input);
+    fresh_input();
     app_wake();
 }
 
@@ -728,7 +737,7 @@ int app_choice_step(void)
 
 void app_choice_close(void)
 {
-    input_init(&app.input);
+    fresh_input();
     app_wake();
 }
 
