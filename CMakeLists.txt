@@ -9,5 +9,8 @@ set(ECHO_PRODUCT_NAME "Corintia" CACHE STRING "Nombre del reproductor por USB" F
 set(ECHO_FIRMWARE_VERSION "0.1.0" CACHE STRING "Version de Corintia")
 set(ECHO_NEO_IMAGE_NUMBER "400" CACHE STRING "DP3_V<numero>.IMG, uno mas por cada version")
 
+# Miniaturas de caratula que el motor guarda en memoria. NeoDial reserva 7 para su carrusel;
+# la lista de albumes de Corintia ensena 5 filas, asi que con 6 sobra una.
+add_compile_definitions(ECHO_COVER_CACHE_SLOTS=6)
 add_subdirectory(NeoDial/engine engine)
 add_subdirectory(src/corintia)
