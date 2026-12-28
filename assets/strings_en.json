@@ -7,7 +7,6 @@
   " álbumes": " albums",
   "3,5 mm": "3.5 mm",
   "4,4 mm": "4.4 mm",
-  "Acerca de": "About",
   "Ajuste": "Preset",
   "Aleatorio": "Shuffle",
   "Alta": "High",
@@ -95,7 +94,6 @@
   "Quitar de Inicio": "Remove from Home",
   "Recientes": "Recent",
   "Repetir": "Repeat",
-  "Reproducción": "Playback",
   "Reproduciendo": "Now Playing",
   "Reproducir": "Play",
   "Reproducir a continuación": "Play next",
@@ -240,6 +238,14 @@
   "Ajustes restablecidos": "Settings reset",
   "Restablecer": "Reset",
   "¿Restablecer los ajustes?": "Reset the settings?",
-  "Valores de fábrica": "Factory values",
-  "Restablecer ajustes…": "Reset settings…"
+  "Restablecer ajustes…": "Reset settings…",
+  "Claro": "Light",
+  "Clásico": "Classic",
+  "Escalera": "Ladder",
+  "Ganancia alta": "High gain",
+  "Ganancia baja": "Low gain",
+  "OK abre": "OK opens",
+  "Oscuro": "Dark",
+  "Sistema": "System",
+  "Al instante": "Instant"
 }

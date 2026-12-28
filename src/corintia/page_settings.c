@@ -12,54 +12,46 @@
 #include "corintia/text.h"
 #include "corintia/theme.h"
 
-/* Configurar: una sola lista con secciones. OK cambia el valor de la fila al siguiente;
- * los cambios se aplican y se guardan en el momento. */
+/* Configurar tiene dos niveles, como las preferencias de un escritorio: primero las
+ * categorias, que caben en pantalla sin desplazar, y dentro de cada una sus ajustes. Asi
+ * ningun ajuste queda a mas de unos pocos pasos de rueda. OK cambia el valor de la fila al
+ * siguiente; los cambios se aplican y se guardan en el momento. */
 typedef enum Setting {
-    SETTING_PLAYBACK,
-    SETTING_SHUFFLE,
-    SETTING_REPEAT,
-    SETTING_SOUND,
+    SETTING_NONE, /* cero: en `subject`, que no se esta moviendo ningun deslizador */
     SETTING_GAIN,
     SETTING_OUTPUT,
     SETTING_REPLAY_GAIN,
     SETTING_BALANCE,
     SETTING_FILTER,
-    SETTING_BLUETOOTH,
     SETTING_EQUALIZER,
-    SETTING_SCREEN,
-    SETTING_LANGUAGE,
     SETTING_LIGHT,
     SETTING_BRIGHTNESS,
     SETTING_SCREEN_TIMEOUT,
     SETTING_REST,
     SETTING_AUTO_OFF,
-    SETTING_CLOCK,
     SETTING_BAR,
     SETTING_BAR_PERCENT,
     SETTING_BAR_CLOCK,
     SETTING_BAR_PLAYBACK,
-    SETTING_LISTS,
     SETTING_WRAP,
     SETTING_COVERS,
-    SETTING_CONTROLS,
+    SETTING_FAST_INDEX,
+    SETTING_EASY_FAST,
     SETTING_BACK,
     SETTING_ACTIONS,
     SETTING_HOLD_TIME,
     SETTING_ACTIONS_WAIT,
     SETTING_PLAYING_WHEEL,
-    SETTING_FAST_INDEX,
     SETTING_OK_ASLEEP,
-    SETTING_EASY_FAST,
     SETTING_WHEEL_LOCK,
     SETTING_GESTURES,
-    SETTING_LIBRARY,
     SETTING_RESCAN,
     SETTING_TRACKS,
     SETTING_ALBUMS,
-    SETTING_ABOUT,
+    SETTING_LANGUAGE,
+    SETTING_CLOCK,
     SETTING_VERSION,
     SETTING_ENGINE,
-    SETTING_FACTORY,
     SETTING_RESET,
     SETTING_COUNT
 } Setting;
@@ -70,52 +62,91 @@ typedef struct SettingRow {
 } SettingRow;
 
 static const SettingRow ROWS[SETTING_COUNT] = {
-    [SETTING_PLAYBACK] = {ROW_SECTION, "Reproducción"},
-    [SETTING_SHUFFLE] = {ROW_TOGGLE, "Aleatorio"},
-    [SETTING_REPEAT] = {ROW_SIMPLE, "Repetir"},
-    [SETTING_SOUND] = {ROW_SECTION, "Sonido"},
     [SETTING_GAIN] = {ROW_SIMPLE, "Ganancia"},
     [SETTING_OUTPUT] = {ROW_SIMPLE, "Salida"},
     [SETTING_REPLAY_GAIN] = {ROW_SIMPLE, "Igualar volumen"},
     [SETTING_BALANCE] = {ROW_SLIDER, "Balance"},
     [SETTING_FILTER] = {ROW_SIMPLE, "Filtro del DAC"},
-    [SETTING_BLUETOOTH] = {ROW_SIMPLE, "Bluetooth"},
     [SETTING_EQUALIZER] = {ROW_SIMPLE, "Ecualizador"},
-    [SETTING_SCREEN] = {ROW_SECTION, "Pantalla y energía"},
-    [SETTING_LANGUAGE] = {ROW_SIMPLE, "Idioma"},
     [SETTING_LIGHT] = {ROW_TOGGLE, "Esquema claro"},
     [SETTING_BRIGHTNESS] = {ROW_SLIDER, "Brillo"},
     [SETTING_SCREEN_TIMEOUT] = {ROW_SIMPLE, "Apagar la pantalla"},
     [SETTING_REST] = {ROW_TOGGLE, "Pantalla de reposo"},
     [SETTING_AUTO_OFF] = {ROW_SIMPLE, "Apagado automático"},
-    [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
     [SETTING_BAR] = {ROW_SECTION, "Barra superior"},
     [SETTING_BAR_PERCENT] = {ROW_TOGGLE, "Porcentaje de batería"},
     [SETTING_BAR_CLOCK] = {ROW_TOGGLE, "Hora"},
     [SETTING_BAR_PLAYBACK] = {ROW_TOGGLE, "Iconos de reproducción"},
-    [SETTING_LISTS] = {ROW_SECTION, "Listas"},
     [SETTING_WRAP] = {ROW_TOGGLE, "Listas circulares"},
     [SETTING_COVERS] = {ROW_TOGGLE, "Carátulas en las listas"},
-    [SETTING_CONTROLS] = {ROW_SECTION, "Controles"},
+    [SETTING_FAST_INDEX] = {ROW_TOGGLE, "Índice al girar rápido"},
+    [SETTING_EASY_FAST] = {ROW_TOGGLE, "Giro rápido más fácil"},
     [SETTING_BACK] = {ROW_SIMPLE, "Atrás"},
     [SETTING_ACTIONS] = {ROW_SIMPLE, "Acciones"},
     [SETTING_HOLD_TIME] = {ROW_SIMPLE, "Tiempo de mantener"},
     [SETTING_ACTIONS_WAIT] = {ROW_SIMPLE, "Espera para acciones"},
     [SETTING_PLAYING_WHEEL] = {ROW_SIMPLE, "Rueda al reproducir"},
-    [SETTING_FAST_INDEX] = {ROW_TOGGLE, "Índice al girar rápido"},
     [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
-    [SETTING_EASY_FAST] = {ROW_TOGGLE, "Giro rápido más fácil"},
     [SETTING_WHEEL_LOCK] = {ROW_TOGGLE, "Rueda quieta a oscuras"},
     [SETTING_GESTURES] = {ROW_SIMPLE, "Ver los gestos…"},
-    [SETTING_LIBRARY] = {ROW_SECTION, "Biblioteca"},
     [SETTING_RESCAN] = {ROW_SIMPLE, "Volver a leer la tarjeta"},
     [SETTING_TRACKS] = {ROW_SIMPLE, "Pistas"},
     [SETTING_ALBUMS] = {ROW_SIMPLE, "Álbumes"},
-    [SETTING_ABOUT] = {ROW_SECTION, "Acerca de"},
+    [SETTING_LANGUAGE] = {ROW_SIMPLE, "Idioma"},
+    [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
     [SETTING_VERSION] = {ROW_SIMPLE, "Corintia"},
     [SETTING_ENGINE] = {ROW_SIMPLE, "Motor"},
-    [SETTING_FACTORY] = {ROW_SECTION, "Valores de fábrica"},
     [SETTING_RESET] = {ROW_SIMPLE, "Restablecer ajustes…"},
+};
+
+/* Las categorias, en el orden en que se ven. Bluetooth no tiene filas: abre su pagina. */
+typedef enum Group {
+    GROUP_SOUND,
+    GROUP_BLUETOOTH,
+    GROUP_SCREEN,
+    GROUP_LISTS,
+    GROUP_CONTROLS,
+    GROUP_LIBRARY,
+    GROUP_SYSTEM,
+    GROUP_COUNT
+} Group;
+
+enum {
+    GROUP_ROWS = 9,
+    SLIDING_SHIFT = 8, /* `subject` de una categoria: ella, y encima el deslizador en curso */
+    GROUP_MASK = (1 << SLIDING_SHIFT) - 1
+};
+
+typedef struct GroupInfo {
+    const char *label;
+    IconId icon;
+    uint8_t rows[GROUP_ROWS]; /* acaba en SETTING_NONE si no las usa todas */
+} GroupInfo;
+
+static const GroupInfo GROUPS[GROUP_COUNT] = {
+    [GROUP_SOUND] = {"Sonido",
+                     ICON_VOLUME,
+                     {SETTING_GAIN, SETTING_OUTPUT, SETTING_REPLAY_GAIN, SETTING_BALANCE,
+                      SETTING_FILTER, SETTING_EQUALIZER}},
+    [GROUP_BLUETOOTH] = {"Bluetooth", ICON_BLUETOOTH, {SETTING_NONE}},
+    [GROUP_SCREEN] = {"Pantalla y energía",
+                      ICON_SUN,
+                      {SETTING_LIGHT, SETTING_BRIGHTNESS, SETTING_SCREEN_TIMEOUT, SETTING_REST,
+                       SETTING_AUTO_OFF, SETTING_BAR, SETTING_BAR_PERCENT, SETTING_BAR_CLOCK,
+                       SETTING_BAR_PLAYBACK}},
+    [GROUP_LISTS] = {"Listas",
+                     ICON_LINES,
+                     {SETTING_WRAP, SETTING_COVERS, SETTING_FAST_INDEX, SETTING_EASY_FAST}},
+    [GROUP_CONTROLS] = {"Controles",
+                        ICON_WHEEL,
+                        {SETTING_BACK, SETTING_ACTIONS, SETTING_HOLD_TIME, SETTING_ACTIONS_WAIT,
+                         SETTING_PLAYING_WHEEL, SETTING_OK_ASLEEP, SETTING_WHEEL_LOCK,
+                         SETTING_GESTURES}},
+    [GROUP_LIBRARY] = {"Biblioteca", ICON_NOTE, {SETTING_RESCAN, SETTING_TRACKS, SETTING_ALBUMS}},
+    [GROUP_SYSTEM] = {"Sistema",
+                      ICON_INFO,
+                      {SETTING_LANGUAGE, SETTING_CLOCK, SETTING_VERSION, SETTING_ENGINE,
+                       SETTING_RESET}},
 };
 
 static Settings *settings(void)
@@ -153,16 +184,12 @@ static void balance_text(char *text, size_t capacity)
 static void value_text(Setting setting, char *text, size_t capacity)
 {
     static const char *const REPLAY_GAIN[] = {"No", "Por pista", "Por álbum"};
-    static const char *const REPEAT[] = {"No", "Una pista", "Todo"};
     static const char *const GAIN[] = {"Baja", "Alta"};
     static const char *const OUTPUT[] = {"Automática", "3,5 mm", "4,4 mm"};
     enum {
         SECONDS_PER_MINUTE = 60
     };
     switch (setting) {
-    case SETTING_REPEAT:
-        text_copy(text, capacity, tr(REPEAT[status.playback.repeat % REPEAT_MODE_COUNT]));
-        break;
     case SETTING_GAIN:
         text_copy(text, capacity, tr(GAIN[settings()->gain % GAIN_LEVEL_COUNT]));
         break;
@@ -193,9 +220,6 @@ static void value_text(Setting setting, char *text, size_t capacity)
         break;
     case SETTING_FILTER:
         text_count(text, capacity, settings()->filter + 1u, "", "");
-        break;
-    case SETTING_BLUETOOTH:
-        text_copy(text, capacity, bluetooth_summary());
         break;
     case SETTING_EQUALIZER:
         text_copy(text, capacity, equalizer_preset_name());
@@ -235,17 +259,47 @@ static void value_text(Setting setting, char *text, size_t capacity)
     }
 }
 
+static Group group_of(const PageState *state)
+{
+    return (Group)(state->subject & GROUP_MASK);
+}
+
+static Setting sliding(const PageState *state)
+{
+    return (Setting)(state->subject >> SLIDING_SHIFT);
+}
+
+/* La espera solo cuenta cuando atras y acciones comparten OK; si no, la fila no esta. */
+static bool shown(Setting setting)
+{
+    return setting != SETTING_ACTIONS_WAIT || controls_ladder();
+}
+
+/* El ajuste de la fila `index` de la categoria, o SETTING_NONE pasado el final. */
+static Setting setting_at(Group group, int index)
+{
+    for (int row = 0; row < GROUP_ROWS && GROUPS[group].rows[row] != SETTING_NONE; row++) {
+        Setting setting = (Setting)GROUPS[group].rows[row];
+        if (shown(setting) && index-- == 0) {
+            return setting;
+        }
+    }
+    return SETTING_NONE;
+}
+
 static int settings_count(const void *context)
 {
-    (void)context;
-    return SETTING_COUNT;
+    const PageState *state = context;
+    int count = 0;
+    while (setting_at(group_of(state), count) != SETTING_NONE) {
+        count++;
+    }
+    return count;
 }
 
 static bool is_on(const PageState *state, Setting setting)
 {
     switch (setting) {
-    case SETTING_SHUFFLE:
-        return status.playback.shuffle != SHUFFLE_OFF;
     case SETTING_LIGHT:
         return settings()->options[OPTION_THEME] == THEME_LIGHT;
     case SETTING_WRAP:
@@ -270,7 +324,7 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_WHEEL_LOCKED_ASLEEP];
     case SETTING_BRIGHTNESS:
     case SETTING_BALANCE:
-        return state->subject == (int)setting; /* el deslizador que se esta cambiando */
+        return sliding(state) == setting; /* el deslizador que se esta cambiando */
     default:
         return false;
     }
@@ -279,17 +333,18 @@ static bool is_on(const PageState *state, Setting setting)
 static void settings_row(const void *context, int index, Row *row)
 {
     const PageState *state = context;
-    *row = row_blank(ROWS[index].kind);
-    text_copy(row->label, sizeof row->label, tr(ROWS[index].label));
-    row->on = is_on(state, (Setting)index);
-    if (index == SETTING_BALANCE) {
+    Setting setting = setting_at(group_of(state), index);
+    *row = row_blank(ROWS[setting].kind);
+    text_copy(row->label, sizeof row->label, tr(ROWS[setting].label));
+    row->on = is_on(state, setting);
+    if (setting == SETTING_BALANCE) {
         row->level = settings()->balance;
         row->levels = SETTINGS_BALANCE_STEPS - 1;
     } else {
         row->level = (uint8_t)(settings()->brightness - SETTINGS_BRIGHTNESS_MIN);
         row->levels = SETTINGS_BRIGHTNESS_MAX - SETTINGS_BRIGHTNESS_MIN;
     }
-    value_text((Setting)index, row->value, sizeof row->value);
+    value_text(setting, row->value, sizeof row->value);
 }
 
 static ListModel model_of(const PageState *state)
@@ -307,23 +362,14 @@ static void settings_prepare(PageState *state, PageView *view)
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     list_prepare(&view->list, &state->list, model_of(state), area);
     text_copy(view->footer, sizeof view->footer,
-              state->subject != 0 ? tr("Gira para cambiar, OK para fijar")
-                                  : tr("OK cambia el valor"));
+              sliding(state) != SETTING_NONE ? tr("Gira para cambiar, OK para fijar")
+                                             : tr("OK cambia el valor"));
 }
 
 static void change(Setting setting)
 {
     Settings *now = settings();
     switch (setting) {
-    case SETTING_SHUFFLE:
-        player_set_shuffle(&services.player,
-                           status.playback.shuffle == SHUFFLE_OFF ? SHUFFLE_SONGS : SHUFFLE_OFF,
-                           services.now_ms);
-        return;
-    case SETTING_REPEAT:
-        player_set_repeat(&services.player,
-                          (RepeatMode)((status.playback.repeat + 1) % REPEAT_MODE_COUNT));
-        return;
     case SETTING_RESCAN:
         shell_rescan();
         return;
@@ -332,9 +378,6 @@ static void change(Setting setting)
         return;
     case SETTING_CLOCK:
         nav_push(&PAGE_CLOCK, (PageState){0});
-        return;
-    case SETTING_BLUETOOTH:
-        nav_push(&PAGE_BLUETOOTH, (PageState){0});
         return;
     case SETTING_GESTURES:
         nav_push(&PAGE_WELCOME, (PageState){.subject = WELCOME_REVIEW});
@@ -453,26 +496,28 @@ static void turn_slider(Setting setting, int direction)
 
 static void settings_input(PageState *state, InputAction action)
 {
-    bool sliding = state->subject != 0;
+    Setting moving = sliding(state);
+    Setting chosen = setting_at(group_of(state), state->list.cursor);
     switch (action.kind) {
     case INPUT_TURN:
-        if (sliding) {
-            turn_slider((Setting)state->subject, action.direction);
+        if (moving != SETTING_NONE) {
+            turn_slider(moving, action.direction);
         } else {
             list_move(&state->list, model_of(state), action.direction);
         }
         break;
     case INPUT_OK:
-        if (ROWS[state->list.cursor].kind == ROW_SLIDER) {
-            state->subject = sliding ? 0 : state->list.cursor;
+        if (ROWS[chosen].kind == ROW_SLIDER) {
+            state->subject =
+                (int)group_of(state) | (moving != SETTING_NONE ? 0 : (int)chosen << SLIDING_SHIFT);
             services_apply_settings();
         } else {
-            change((Setting)state->list.cursor);
+            change(chosen);
         }
         break;
     case INPUT_BACK:
-        if (sliding) {
-            state->subject = 0;
+        if (moving != SETTING_NONE) {
+            state->subject = (int)group_of(state);
             services_apply_settings();
         } else {
             (void)nav_back();
@@ -485,10 +530,114 @@ static void settings_input(PageState *state, InputAction action)
 
 static void settings_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
-    (void)state;
-    chrome_header(canvas, tr("Configurar"), true);
+    chrome_header(canvas, tr(GROUPS[group_of(state)].label), true);
     list_draw(&view->list, canvas);
     chrome_footer(canvas, view->footer, NULL);
 }
 
-const PageClass PAGE_SETTINGS = {settings_enter, settings_prepare, settings_input, settings_draw};
+static const PageClass PAGE_SETTINGS_GROUP = {settings_enter, settings_prepare, settings_input,
+                                              settings_draw};
+
+/* ---- El primer nivel: las categorias, cada una con un resumen de como esta ---- */
+
+static void group_summary(Group group, char *text, size_t capacity)
+{
+    switch (group) {
+    case GROUP_SOUND:
+        text_copy(text, capacity,
+                  settings()->gain == GAIN_LOW ? tr("Ganancia baja") : tr("Ganancia alta"));
+        break;
+    case GROUP_BLUETOOTH:
+        text_copy(text, capacity, bluetooth_summary());
+        break;
+    case GROUP_SCREEN:
+        text_copy(text, capacity,
+                  settings()->options[OPTION_THEME] == THEME_LIGHT ? tr("Claro") : tr("Oscuro"));
+        break;
+    case GROUP_CONTROLS:
+        text_copy(text, capacity,
+                  controls_ladder()                    ? tr("Escalera")
+                  : controls_back() == CONTROL_HOLD_OK ? tr("Al instante")
+                                                       : tr("Clásico"));
+        break;
+    case GROUP_LIBRARY:
+        text_count(text, capacity, browse_count(library(), browse_root_query(BROWSE_ALL_SONGS)),
+                   tr("pista"), tr("pistas"));
+        break;
+    case GROUP_SYSTEM:
+        text_copy(text, capacity, CORINTIA_VERSION);
+        break;
+    default:
+        break;
+    }
+}
+
+static int groups_count(const void *context)
+{
+    (void)context;
+    return GROUP_COUNT;
+}
+
+static void groups_row(const void *context, int index, Row *row)
+{
+    (void)context;
+    *row = row_blank(ROW_SIMPLE);
+    row->has_icon = true;
+    row->icon = GROUPS[index].icon;
+    text_copy(row->label, sizeof row->label, tr(GROUPS[index].label));
+    group_summary((Group)index, row->value, sizeof row->value);
+}
+
+static const ListModel GROUPS_MODEL = {groups_count, groups_row, NULL};
+
+static void groups_enter(PageState *state)
+{
+    list_reset(&state->list, GROUPS_MODEL);
+}
+
+static void position_text(const ListView *list, int count, char *text, size_t capacity)
+{
+    StringBuilder builder = string_builder_make(text, capacity);
+    string_builder_append_unsigned(&builder, (uint32_t)list->cursor + 1);
+    string_builder_append(&builder, " / ");
+    string_builder_append_unsigned(&builder, (uint32_t)count);
+}
+
+static void groups_prepare(PageState *state, PageView *view)
+{
+    Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
+    list_prepare(&view->list, &state->list, GROUPS_MODEL, area);
+    text_copy(view->footer, sizeof view->footer, tr("OK abre"));
+    position_text(&state->list, GROUP_COUNT, view->position, sizeof view->position);
+}
+
+static void groups_input(PageState *state, InputAction action)
+{
+    switch (action.kind) {
+    case INPUT_TURN:
+        list_move(&state->list, GROUPS_MODEL, action.direction);
+        break;
+    case INPUT_OK:
+        if (state->list.cursor == GROUP_BLUETOOTH) {
+            nav_push(&PAGE_BLUETOOTH, (PageState){0});
+        } else {
+            nav_push(&PAGE_SETTINGS_GROUP, (PageState){.subject = state->list.cursor});
+        }
+        break;
+    case INPUT_BACK:
+        (void)nav_back();
+        break;
+    default:
+        break;
+    }
+}
+
+static void groups_draw(const PageState *state, const PageView *view, Canvas *canvas)
+{
+    (void)state;
+    chrome_header(canvas, tr("Configurar"), true);
+    list_draw(&view->list, canvas);
+    chrome_footer(canvas, view->footer, view->position);
+}
+
+const PageClass PAGE_SETTINGS = {groups_enter, groups_prepare, groups_input, groups_draw};
