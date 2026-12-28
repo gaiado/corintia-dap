@@ -236,5 +236,10 @@
   "Rueda: otra pista": "Wheel: skip track",
   "Rueda: abrir la cola": "Wheel: open queue",
   "Anterior": "Previous",
-  "Siguiente": "Next"
+  "Siguiente": "Next",
+  "Ajustes restablecidos": "Settings reset",
+  "Restablecer": "Reset",
+  "¿Restablecer los ajustes?": "Reset the settings?",
+  "Valores de fábrica": "Factory values",
+  "Restablecer ajustes…": "Reset settings…"
 }

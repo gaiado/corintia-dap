@@ -54,6 +54,9 @@ void services_stop(void);
 void services_refresh_status(void);
 /* Aplica y guarda los ajustes despues de cambiarlos. */
 void services_apply_settings(void);
+/* Los ajustes del motor como de fabrica, menos lo que no es una preferencia que se pueda
+ * haber torcido: el idioma, el volumen y el modo de reproducir. */
+void services_reset_settings(void);
 /* Vuelve a leer la tarjeta. Cierra la biblioteca; despues hay que llamar a services_start. */
 /* Velocidad del procesador. El aparato arranca despacio y el audio la sube al sonar; sin
  * musica hay que pedirla: rapida con la pantalla encendida o al leer la tarjeta, lenta a

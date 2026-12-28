@@ -83,6 +83,7 @@ extern const PageClass SHEET_LETTERS;
 extern const PageClass SHEET_ACTIONS;
 extern const PageClass SHEET_PLAYING;
 extern const PageClass SHEET_POWER;
+extern const PageClass SHEET_RESET;
 extern const PageClass SHEET_SEEK;
 
 /* Abre la lista `query` con el cursor en `position`. */

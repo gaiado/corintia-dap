@@ -63,7 +63,7 @@ PAGES=(
   "41-temporizador=cw,cw,play,play,play,power:long,cw,cw,cw,play"
   "42-balance=ccw,play,cw,cw,cw,cw,cw,play,ccw,ccw,ccw"
   "43-reposo=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,play:long,cw,cw,cw,play,play,play,play:long,play:long,play:long,play:long,cw"
-  "44-sin-musica=VACIA"
+  "50-restablecer=ccw,play,ccw,play" "44-sin-musica=VACIA"
 )
 
 # La bienvenida solo sale la primera vez: se pasa una vez y se guarda ese estado para

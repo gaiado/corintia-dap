@@ -73,6 +73,21 @@ void services_apply_settings(void)
     (void)settings_store_save(&services.settings);
 }
 
+void services_reset_settings(void)
+{
+    Settings *settings = &services.settings.settings;
+    Settings fresh = settings_defaults();
+    fresh.language = settings->language;
+    fresh.volume = settings->volume;
+    fresh.dac_volume = settings->dac_volume;
+    fresh.shuffle = settings->shuffle;
+    fresh.repeat = settings->repeat;
+    fresh.orientation = settings->orientation;
+    fresh.start_screen = settings->start_screen;
+    *settings = fresh;
+    services_apply_settings();
+}
+
 void services_stop(void)
 {
     settings_store_capture(&services.settings, player_status(&services.player));
