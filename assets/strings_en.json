@@ -223,5 +223,16 @@
   "Iconos de reproducción": "Playback icons",
   "Preparando la tarjeta": "Preparing the card",
   "Abriendo la biblioteca": "Opening the library",
-  "Recuperando lo último": "Restoring what was playing"
+  "Recuperando lo último": "Restoring what was playing",
+  "Avanzar": "Seek",
+  "Otra pista": "Skip track",
+  "Abrir cola": "Open queue",
+  "Rueda al reproducir": "Wheel when playing",
+  "Cola": "Queue",
+  "Más acciones": "More actions",
+  "activado": "on",
+  "desactivado": "off",
+  "Rueda: avanzar": "Wheel: seek",
+  "Rueda: otra pista": "Wheel: skip track",
+  "Rueda: abrir la cola": "Wheel: open queue"
 }

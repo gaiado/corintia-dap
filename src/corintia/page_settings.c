@@ -46,6 +46,7 @@ typedef enum Setting {
     SETTING_ACTIONS,
     SETTING_HOLD_TIME,
     SETTING_ACTIONS_WAIT,
+    SETTING_PLAYING_WHEEL,
     SETTING_FAST_INDEX,
     SETTING_OK_ASLEEP,
     SETTING_EASY_FAST,
@@ -98,6 +99,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_ACTIONS] = {ROW_SIMPLE, "Acciones"},
     [SETTING_HOLD_TIME] = {ROW_SIMPLE, "Tiempo de mantener"},
     [SETTING_ACTIONS_WAIT] = {ROW_SIMPLE, "Espera para acciones"},
+    [SETTING_PLAYING_WHEEL] = {ROW_SIMPLE, "Rueda al reproducir"},
     [SETTING_FAST_INDEX] = {ROW_TOGGLE, "Índice al girar rápido"},
     [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
     [SETTING_EASY_FAST] = {ROW_TOGGLE, "Giro rápido más fácil"},
@@ -181,6 +183,9 @@ static void value_text(Setting setting, char *text, size_t capacity)
         break;
     case SETTING_ACTIONS_WAIT:
         text_copy(text, capacity, controls_actions_wait_name());
+        break;
+    case SETTING_PLAYING_WHEEL:
+        text_copy(text, capacity, controls_playing_wheel_name());
         break;
     case SETTING_FILTER:
         text_count(text, capacity, settings()->filter + 1u, "", "");
@@ -363,6 +368,9 @@ static void change(Setting setting)
     case SETTING_ACTIONS_WAIT:
         controls_next_actions_wait();
         shell_apply_options();
+        return;
+    case SETTING_PLAYING_WHEEL:
+        controls_next_playing_wheel();
         return;
     case SETTING_FAST_INDEX:
         store_toggle_option(STORE_FAST_INDEX);

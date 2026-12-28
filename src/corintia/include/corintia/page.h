@@ -104,3 +104,6 @@ enum {
 const char *equalizer_preset_name(void);
 /* Abre Reproduciendo, sin apilarla dos veces. */
 void now_playing_open(void);
+/* Que boton de la barra de Reproduciendo esta resaltado. Lo devuelve a su reposo cuando
+ * lleva un rato sin tocarse, asi que hay que preguntarlo en cada fotograma. */
+uint32_t now_playing_focus(void);

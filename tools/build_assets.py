@@ -228,6 +228,11 @@ def close(p):
     p.line((12, 4), (4, 12))
 
 
+def more(p):
+    for x in (3.4, 8, 12.6):
+        p.dot(x, 8, 1.4)
+
+
 ICONS = [
     ("person", person), ("disc", disc), ("note", note), ("tag", tag), ("lines", lines),
     ("folder", folder), ("clock", clock), ("shuffle", shuffle), ("search", search),
@@ -235,7 +240,7 @@ ICONS = [
     ("pause", pause), ("check", check), ("volume", volume), ("usb", usb),
     ("warning", warning), ("bluetooth", bluetooth), ("repeat", repeat), ("back", back),
     ("forward", forward), ("bars", bars), ("power", power), ("moon", moon),
-    ("track_end", track_end), ("close", close),
+    ("track_end", track_end), ("close", close), ("more", more),
 ]
 
 

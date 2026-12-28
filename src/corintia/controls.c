@@ -60,6 +60,24 @@ void controls_next_actions_wait(void)
                      (uint8_t)((store.choices[STORE_ACTIONS_WAIT] + 1) % CONTROL_TIME_COUNT));
 }
 
+ControlWheel controls_playing_wheel(void)
+{
+    return (ControlWheel)store.choices[STORE_PLAYING_WHEEL];
+}
+
+void controls_next_playing_wheel(void)
+{
+    store_set_choice(STORE_PLAYING_WHEEL,
+                     (uint8_t)((store.choices[STORE_PLAYING_WHEEL] + 1) % CONTROL_WHEEL_COUNT));
+}
+
+const char *controls_playing_wheel_name(void)
+{
+    static const char *const NAMES[CONTROL_WHEEL_COUNT] = {"Acciones", "Avanzar", "Otra pista",
+                                                           "Abrir cola"};
+    return tr(NAMES[controls_playing_wheel()]);
+}
+
 const char *controls_gesture_name(ControlGesture gesture)
 {
     return gesture == CONTROL_POWER ? "Power" : tr("Mantener OK");

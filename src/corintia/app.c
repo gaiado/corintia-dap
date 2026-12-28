@@ -278,7 +278,8 @@ static uint32_t shown_now(void)
                               status.bluetooth,
                               (uint8_t)status.clock[3],
                               (uint8_t)status.clock[4],
-                              notice_active()};
+                              notice_active(),
+                              now_playing_focus()};
     for (size_t index = 0; index < sizeof parts / sizeof parts[0]; index++) {
         mix = mix * 31u + parts[index];
     }
