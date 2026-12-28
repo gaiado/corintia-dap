@@ -10,8 +10,11 @@
 /* Convierte las teclas del aparato en los gestos de Corintia.
  * Adaptado de src/neodial/input.c de NeoDial (GPL-3.0-or-later). */
 enum {
-    INPUT_OK_HOLD_MS = 450,  /* mantener OK: atras (una mano) o acciones (clasico) */
-    INPUT_OK_LONG_MS = 1000, /* seguir manteniendo OK: acciones (una mano) */
+    INPUT_OK_HOLD_MS = 400, /* mantener OK: atras (una mano) o acciones (clasico) */
+    /* Seguir manteniendo OK: acciones (una mano). Lejos del primer escalon a proposito:
+     * entre los dos queda mas de un segundo para soltar y volver atras sin apuntar. */
+    INPUT_OK_LONG_MS = 1800,
+    INPUT_OK_QUICK_LONG_MS = 1100, /* lo mismo con la opcion de acciones mas rapidas */
     INPUT_POWER_HOLD_MS = 1000,
     INPUT_VOLUME_HOLD_MS = 700,
     /* Giro rapido: tantos pasos seguidos dentro de la ventana. De fabrica hace falta
@@ -51,6 +54,7 @@ typedef struct Input {
     uint32_t side_down_ms;
     bool one_hand;
     bool ok_down;
+    uint16_t ok_long_ms;
     uint8_t ok_stage; /* escalones ya anunciados mientras OK sigue pulsado */
     uint32_t ok_down_ms;
     InputAction pending[INPUT_PENDING];
@@ -63,6 +67,8 @@ void input_set_easy_fast(Input *input, bool easy);
 /* Una mano: mantener OK es atras y seguir manteniendolo, acciones. Si no, mantener OK es
  * acciones y atras solo esta en Power. */
 void input_set_one_hand(Input *input, bool one_hand);
+/* Si las acciones salen manteniendo OK menos tiempo (y queda menos margen para atras). */
+void input_set_quick_actions(Input *input, bool quick);
 void input_key(Input *input, HalKeyTransition transition);
 void input_update(Input *input, uint32_t now_ms);
 bool input_next(Input *input, InputAction *action);

@@ -22,6 +22,7 @@ static const KeyConfig KEY_CONFIG = {
 void input_init(Input *input)
 {
     *input = (Input){0};
+    input->ok_long_ms = INPUT_OK_LONG_MS;
     key_tracker_init(&input->keys, &KEY_CONFIG);
     wheel_speed_init(&input->wheel, INPUT_FAST_CLICKS, INPUT_FAST_WINDOW_MS);
 }
@@ -57,6 +58,11 @@ static void side_key(Input *input, HalKeyTransition transition)
     if (!input->side_held) {
         queue(input, INPUT_VOLUME, transition.time_ms);
     }
+}
+
+void input_set_quick_actions(Input *input, bool quick)
+{
+    input->ok_long_ms = quick ? INPUT_OK_QUICK_LONG_MS : INPUT_OK_LONG_MS;
 }
 
 void input_set_one_hand(Input *input, bool one_hand)
@@ -101,7 +107,7 @@ static void ok_hold(Input *input, uint32_t now_ms)
     if (input->ok_stage == OK_FRESH && held_ms >= INPUT_OK_HOLD_MS) {
         input->ok_stage = input->one_hand ? OK_HELD : OK_SPENT;
         queue(input, input->one_hand ? INPUT_HOLDING : INPUT_ACTIONS, now_ms);
-    } else if (input->ok_stage == OK_HELD && held_ms >= INPUT_OK_LONG_MS) {
+    } else if (input->ok_stage == OK_HELD && held_ms >= input->ok_long_ms) {
         input->ok_stage = OK_SPENT;
         queue(input, INPUT_ACTIONS, now_ms);
     }

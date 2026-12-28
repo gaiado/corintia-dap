@@ -36,6 +36,7 @@ typedef enum Setting {
     SETTING_WRAP,
     SETTING_COVERS,
     SETTING_ONE_HAND,
+    SETTING_QUICK_ACTIONS,
     SETTING_FAST_INDEX,
     SETTING_OK_ASLEEP,
     SETTING_EASY_FAST,
@@ -80,6 +81,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_WRAP] = {ROW_TOGGLE, "Listas circulares"},
     [SETTING_COVERS] = {ROW_TOGGLE, "Carátulas en las listas"},
     [SETTING_ONE_HAND] = {ROW_TOGGLE, "Atrás manteniendo OK"},
+    [SETTING_QUICK_ACTIONS] = {ROW_TOGGLE, "Acciones más rápidas"},
     [SETTING_FAST_INDEX] = {ROW_TOGGLE, "Índice al girar rápido"},
     [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
     [SETTING_EASY_FAST] = {ROW_TOGGLE, "Giro rápido más fácil"},
@@ -217,6 +219,8 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_REST_SCREEN];
     case SETTING_ONE_HAND:
         return store.options[STORE_ONE_HAND];
+    case SETTING_QUICK_ACTIONS:
+        return store.options[STORE_QUICK_ACTIONS];
     case SETTING_FAST_INDEX:
         return store.options[STORE_FAST_INDEX];
     case SETTING_OK_ASLEEP:
@@ -299,6 +303,10 @@ static void change(Setting setting)
         return;
     case SETTING_REST:
         store_toggle_option(STORE_REST_SCREEN);
+        return;
+    case SETTING_QUICK_ACTIONS:
+        store_toggle_option(STORE_QUICK_ACTIONS);
+        shell_apply_options();
         return;
     case SETTING_ONE_HAND:
         store_toggle_option(STORE_ONE_HAND);

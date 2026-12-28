@@ -23,8 +23,8 @@ Con OK se pueden distinguir, sin ambigüedad, estos gestos:
 | Gesto | Coste | Veredicto |
 |---|---|---|
 | Toque | Inmediato | Abrir o reproducir. No se toca. |
-| Mantener (≈0,45 s) | Media pausa | Cómodo y difícil de hacer sin querer. |
-| Seguir manteniendo (≈1 s) | Un segundo | Aceptable para algo menos frecuente. |
+| Mantener (≈0,4 s) | Media pausa | Cómodo y difícil de hacer sin querer. |
+| Seguir manteniendo (≈1,8 s) | Casi dos segundos | Aceptable para algo menos frecuente. |
 | Doble toque | Retrasa **todos** los toques ≈0,25 s, porque hay que esperar por si llega el segundo | Descartado: OK es el botón más usado y se sentiría lento. |
 | Toque + giro | Hay que aprenderlo y no se descubre solo | Descartado. |
 
@@ -92,14 +92,17 @@ En Configurar → Listas y controles:
 | Opción | De fábrica | Para qué |
 |---|---|---|
 | Atrás manteniendo OK | Sí | Apagado vuelve al esquema original: mantener OK = acciones, atrás solo en Power |
+| Acciones más rápidas | No | Las acciones salen a 1,1 s en vez de 1,8 s; queda menos margen para soltar y volver atrás |
 | Índice al girar rápido | Sí | Apagado: el giro rápido salta de letra en letra y la dice en el pie |
 | Giro rápido más fácil | No | El giro cuenta como rápido con 5 pasos seguidos en 0,35 s (como antes) en vez de 8 en 0,45 s |
 | Rueda quieta a oscuras | No | Para el bolsillo |
 | OK pausa a oscuras | No | Pausar sin encender la pantalla |
 | Listas circulares | Sí | El cursor da la vuelta en los extremos |
 
-Los tiempos (0,45 s y 1 s) son fijos por ahora. Si en la mano resultan cortos o largos, lo
-siguiente es una opción «Tiempo de mantener» con tres valores.
+En la primera prueba en el aparato los dos escalones estaban a 0,45 s y 1 s y costaba
+acertar: medio segundo no da para leer la pista y soltar. Ahora están a 0,4 s y 1,8 s, con
+más de un segundo de margen para atrás. Las acciones cuestan más, pero son lo menos
+frecuente.
 
 ## Qué queda sin resolver
 

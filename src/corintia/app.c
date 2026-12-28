@@ -311,6 +311,7 @@ void shell_apply_options(void)
 {
     list_configure(store.options[STORE_WRAP_LISTS], store.options[STORE_LIST_COVERS]);
     input_set_one_hand(&app.input, store.options[STORE_ONE_HAND]);
+    input_set_quick_actions(&app.input, store.options[STORE_QUICK_ACTIONS]);
     input_set_easy_fast(&app.input, store.options[STORE_EASY_FAST_SPIN]);
     app.dirty = true;
 }

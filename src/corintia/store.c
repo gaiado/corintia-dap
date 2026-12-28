@@ -34,6 +34,7 @@ static const bool DEFAULTS[STORE_OPTION_COUNT] = {
     [STORE_REST_SCREEN] = false,         [STORE_FAST_INDEX] = true,
     [STORE_OK_PAUSES_ASLEEP] = false,    [STORE_EASY_FAST_SPIN] = false,
     [STORE_WHEEL_LOCKED_ASLEEP] = false, [STORE_ONE_HAND] = true,
+    [STORE_QUICK_ACTIONS] = false,
 };
 
 static void put16(uint8_t *bytes, uint16_t value)

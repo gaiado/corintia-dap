@@ -10,7 +10,8 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
 
-# nombre=teclas. Teclas del simulador: cw, ccw, play, power, volup, voldown; :long las mantiene.
+# nombre=teclas. Teclas del simulador: cw, ccw, play, power, volup, voldown; :long las mantiene
+# un segundo y :held casi cinco (hace falta para las acciones, que piden mantener OK más).
 PAGES=(
   "00-bienvenida=BIENVENIDA"
   "00-gestos=GESTOS"
@@ -18,41 +19,41 @@ PAGES=(
   "02-artistas=cw,play"
   "03-albumes=cw,cw,play"
   "04-pistas=cw,cw,cw,play"
-  "05-acciones=cw,cw,cw,play,cw,cw,cw,play:long"
-  "06-letras=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
-  "07-segunda-letra=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw"
-  "07-salto-a-letra=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play"
+  "05-acciones=cw,cw,cw,play,cw,cw,cw,play:held"
+  "06-letras=cw,cw,cw,play,play:held,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
+  "07-segunda-letra=cw,cw,cw,play,play:held,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw"
+  "07-salto-a-letra=cw,cw,cw,play,play:held,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play"
   "08-reproduciendo=cw,cw,play,play,play"
   "09-en-pausa=cw,cw,play,play,play,play"
   "10-lista-de-lo-que-suena=cw,cw,play,play,play,cw"
-  "11-acciones-reproduciendo=cw,cw,play,play,play,play:long"
-  "12-posicion=cw,cw,play,play,play,play:long,play,cw,cw"
-  "13-informacion=cw,cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,play"
+  "11-acciones-reproduciendo=cw,cw,play,play,play,play:held"
+  "12-posicion=cw,cw,play,play,play,play:held,play,cw,cw"
+  "13-informacion=cw,cw,cw,play,play:held,cw,cw,cw,cw,cw,cw,play"
   "14-cola-reemplazada=cw,cw,play,play,play,power,power,cw,play,play"
-  "15-deshacer=cw,cw,play,play,play,power,power,cw,play,play,play:long"
+  "15-deshacer=cw,cw,play,play,play,power,power,cw,play,play,play:held"
   "16-volumen=volup,volup"
   "17-energia=power:long"
   "18-configurar=ccw,play,cw,cw,cw,cw,cw,cw,cw"
   "19-buscar=play,cw,cw,cw,cw,play,play"
   "20-buscar-resultados=play,cw,cw,cw,cw,play,play,ccw,play,cw,cw"
-  "21-favorita=cw,cw,play,play:long,cw,cw,play"
-  "22-favoritas=cw,cw,play,play:long,cw,cw,play,power,cw,cw,cw,cw,play"
+  "21-favorita=cw,cw,play,play:held,cw,cw,play"
+  "22-favoritas=cw,cw,play,play:held,cw,cw,play,power,cw,cw,cw,cw,play"
   "23-claro-configurar=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play"
   "24-claro-inicio=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power"
   "25-claro-albumes=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play"
   "26-claro-reproduciendo=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play,play"
-  "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:long"
-  "28-anclar=cw,play,play:long,cw,cw,play,power"
+  "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:held"
+  "28-anclar=cw,play,play:held,cw,cw,play,power"
   "29-recientes=cw,cw,play,play,play,power,power,power,cw,cw,cw,cw,cw,play"
   "30-fecha-y-hora=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play,cw"
   "31-ecualizador=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,play,cw,cw,cw"
   "32-ingles-configurar=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,play"
   "33-ingles-inicio=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power"
-  "34-ingles-acciones=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,cw,play,play:long"
+  "34-ingles-acciones=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,cw,play,play:held"
   "35-bluetooth-buscar=ccw,play,cw,cw,cw,cw,cw,cw,cw,play,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,cw"
   "36-bluetooth-conectado=ccw,play,cw,cw,cw,cw,cw,cw,cw,play,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,cw,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw"
-  "37-pista-favorita=cw,cw,cw,play,play:long,cw,cw,cw,play,power,cw,cw,cw,play"
-  "38-pistas-favoritas=cw,cw,cw,play,play:long,cw,cw,cw,play,power,cw,cw,cw,play,play"
+  "37-pista-favorita=cw,cw,cw,play,play:held,cw,cw,cw,play,power,cw,cw,cw,play"
+  "38-pistas-favoritas=cw,cw,cw,play,play:held,cw,cw,cw,play,power,cw,cw,cw,play,play"
   "39-brillo=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,ccw,ccw"
   "40-listas-y-controles=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw"
   "41-temporizador=cw,cw,play,play,play,power:long,cw,cw,cw,play"
@@ -73,7 +74,8 @@ for page in "${PAGES[@]}"; do
   name="${page%%=*}"; keys="${page#*=}"; names+=("$name")
   taps=$(printf '%s' "$keys" | tr ',' '\n' | grep -c . || true)
   holds=$(printf '%s' "$keys" | { grep -o ':long' || true; } | wc -l)
-  frames=$((120 + taps * 14 + holds * 80))
+  helds=$(printf '%s' "$keys" | { grep -o ':held' || true; } | wc -l)
+  frames=$((120 + taps * 14 + holds * 80 + helds * 310))
   args=(--headless --no-clock --frames "$frames" --screenshot "$TMP/$name.bmp")
   [ -n "$keys" ] && args+=(--keys "$keys")
   # Cada captura empieza sin nada sonando, para que las teclas lleven siempre al mismo sitio.

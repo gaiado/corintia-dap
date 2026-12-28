@@ -10,6 +10,7 @@ const Translation TRANSLATIONS[] = {
     {" álbumes", " albums"},
     {"3,5 mm", "3.5 mm"},
     {"4,4 mm", "4.4 mm"},
+    {"Acciones más rápidas", "Quicker actions"},
     {"Acerca de", "About"},
     {"Ajuste", "Preset"},
     {"Aleatorio", "Shuffle"},
