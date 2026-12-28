@@ -31,7 +31,6 @@ PAGES=(
   "12-posicion=cw,cw,play,play,play,power,play,cw,cw"
   "13-informacion=cw,cw,cw,play,power,cw,cw,cw,cw,cw,cw,play"
   "14-cola-reemplazada=cw,cw,play,play,play,play:long,play:long,cw,play,play"
-  "15-deshacer=cw,cw,play,play,play,play:long,play:long,cw,play,play,power"
   "16-volumen=volup,volup"
   "17-energia=power:long"
   "18-configurar=ccw,play"

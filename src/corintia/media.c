@@ -60,7 +60,6 @@ bool media_tracks_of(BrowseQuery parent, BrowseItem item, BrowseQuery *tracks)
 /* La cola que habia antes de reemplazarla, para poder deshacer. */
 static struct {
     bool kept;
-    bool offered;
     BrowseQuery source;
     int position;
     uint32_t position_ms;
@@ -76,30 +75,6 @@ static void keep_queue(void)
     previous.position = media_playing_position(previous.source);
     previous.position_ms = status.playback.position_ms;
     previous.kept = previous.position >= 0;
-}
-
-bool media_undo_offered(void)
-{
-    bool offered = previous.offered;
-    previous.offered = false;
-    return offered;
-}
-
-bool media_undo(void)
-{
-    if (!previous.kept) {
-        return false;
-    }
-    previous.kept = false;
-    PlayerListStart start = {.source = previous.source,
-                             .position = (uint32_t)previous.position,
-                             .seed = services.now_ms,
-                             .in_order = services.player.shuffle == SHUFFLE_OFF};
-    if (!player_play_from(&services.player, start)) {
-        return false;
-    }
-    player_seek(&services.player, previous.position_ms);
-    return true;
 }
 
 bool media_previous_queue(BrowseQuery *source, int *position)
@@ -132,7 +107,6 @@ bool media_play(BrowseQuery tracks, int position, bool shuffled)
         previous.kept = false;
         return false;
     }
-    previous.offered = previous.kept;
     return true;
 }
 

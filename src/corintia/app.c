@@ -45,6 +45,7 @@ enum {
     BLUETOOTH_REDRAW_MS = 500,
     MS_PER_MINUTE = 60000,
     USER_CHANGE_MS = 1500, /* un cambio de pista tan cerca de un gesto es del usuario */
+    RESTART_NOTICE_MS = 400,
     MS_PER_SECOND = 1000
 };
 
@@ -52,7 +53,8 @@ static struct {
     bool dirty;
     bool lit;
     bool asleep;
-    uint32_t off_at_ms; /* 0 = sin temporizador */
+    uint32_t off_at_ms;     /* 0 = sin temporizador */
+    uint32_t restart_at_ms; /* 0 = no se ha pedido reiniciar */
     uint8_t off_step;
     bool off_after_track;
     uint16_t off_track;
@@ -383,6 +385,26 @@ void shell_power_off(void)
     hal_power_off();
 }
 
+void shell_restart(void)
+{
+    app.restart_at_ms = (services.now_ms + RESTART_NOTICE_MS) | 1;
+    notice_show(tr("Reiniciando…"));
+}
+
+/* No hay una orden de reinicio: se deja de atender al vigilante y es el quien reinicia el
+ * aparato al cabo de unos segundos, con la pantalla quieta en el aviso. */
+static void restart_when_due(void)
+{
+    if (app.restart_at_ms == 0 || (int32_t)(services.now_ms - app.restart_at_ms) < 0) {
+        return;
+    }
+    app.restart_at_ms = 0;
+    services_stop();
+    hal_system_watchdog_test();
+    /* Solo el simulador llega aqui: alli no hay vigilante y se cierra. */
+    hal_power_off();
+}
+
 void shell_apply_options(void)
 {
     list_configure(store.options[STORE_WRAP_LISTS], store.options[STORE_LIST_COVERS]);
@@ -464,16 +486,10 @@ static void act(InputAction action)
         }
         break;
     case INPUT_HOLDING:
-        /* Dice que hace soltar ahora y que hace seguir; no pisa el aviso de deshacer. */
-        if (!notice_offers_undo()) {
-            notice_show(tr("Suelta: atrás · Sigue: acciones"));
-        }
+        /* Dice que hace soltar ahora y que hace seguir. */
+        notice_show(tr("Suelta: atrás · Sigue: acciones"));
         return;
     case INPUT_ACTIONS:
-        if (notice_offers_undo()) {
-            notice_show(media_undo() ? tr("Cola anterior recuperada") : tr("No se pudo deshacer"));
-            return;
-        }
         break;
     case INPUT_POWER_MENU:
         if (!nav_sheet_open()) {
@@ -611,6 +627,7 @@ void app_step(void)
     remember_listening();
     follow_bluetooth();
     power_off_when_due();
+    restart_when_due();
     sleep_when_idle();
     uint32_t shown = shown_now();
     if (shown != app.shown) {
