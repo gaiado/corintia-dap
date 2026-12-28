@@ -146,5 +146,17 @@
   "álbumes": "albums",
   "OK para seguir": "OK to continue",
   "Español": "Español",
-  "English": "English"
+  "English": "English",
+  "Sonando": "Playing",
+  "Conectado": "Connected",
+  "Conectando…": "Connecting…",
+  "Cerca": "Nearby",
+  "Buscando…": "Searching…",
+  "Nuevo": "New",
+  "Sin conectar": "Not connected",
+  "El Bluetooth no responde": "Bluetooth is not responding",
+  "Mantén OK: olvidar": "Hold OK: forget",
+  "Dispositivo olvidado": "Device forgotten",
+  "Bluetooth": "Bluetooth",
+  "Buscar más": "Search again"
 }

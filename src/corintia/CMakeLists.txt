@@ -10,6 +10,7 @@ add_library(corintia_app STATIC
     media.c
     nav.c
     notice.c
+    page_bluetooth.c
     page_browse.c
     page_album_set.c
     page_clock.c

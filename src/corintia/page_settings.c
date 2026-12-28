@@ -18,6 +18,7 @@ typedef enum Setting {
     SETTING_SOUND,
     SETTING_GAIN,
     SETTING_OUTPUT,
+    SETTING_BLUETOOTH,
     SETTING_EQUALIZER,
     SETTING_SCREEN,
     SETTING_LANGUAGE,
@@ -46,6 +47,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_SOUND] = {ROW_SECTION, "Sonido"},
     [SETTING_GAIN] = {ROW_SIMPLE, "Ganancia"},
     [SETTING_OUTPUT] = {ROW_SIMPLE, "Salida"},
+    [SETTING_BLUETOOTH] = {ROW_SIMPLE, "Bluetooth"},
     [SETTING_EQUALIZER] = {ROW_SIMPLE, "Ecualizador"},
     [SETTING_SCREEN] = {ROW_SECTION, "Pantalla y energía"},
     [SETTING_LANGUAGE] = {ROW_SIMPLE, "Idioma"},
@@ -97,6 +99,9 @@ static void value_text(Setting setting, char *text, size_t capacity)
         break;
     case SETTING_OUTPUT:
         text_copy(text, capacity, tr(OUTPUT[settings()->output % OUTPUT_JACK_COUNT]));
+        break;
+    case SETTING_BLUETOOTH:
+        text_copy(text, capacity, bluetooth_summary());
         break;
     case SETTING_EQUALIZER:
         text_copy(text, capacity, equalizer_preset_name());
@@ -175,6 +180,9 @@ static void change(Setting setting)
         return;
     case SETTING_CLOCK:
         nav_push(&PAGE_CLOCK, (PageState){0});
+        return;
+    case SETTING_BLUETOOTH:
+        nav_push(&PAGE_BLUETOOTH, (PageState){0});
         return;
     case SETTING_EQUALIZER:
         nav_push(&PAGE_EQUALIZER, (PageState){0});

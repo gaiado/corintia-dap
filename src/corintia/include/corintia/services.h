@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "engine/bluetooth_link.h"
 #include "engine/clock_store.h"
 #include "engine/cover_cache.h"
 #include "engine/equalizer_store.h"
@@ -22,6 +23,7 @@ typedef struct Services {
     Player player;
     CoverCache covers;
     FavoritesStore favorites;
+    BluetoothLink bluetooth;
 } Services;
 
 /* Lo que la cabecera muestra en todas las paginas; se lee una vez por fotograma. */

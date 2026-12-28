@@ -35,6 +35,7 @@
 
 enum {
     SCAN_TEXT_BYTES = 48,
+    BLUETOOTH_REDRAW_MS = 500,
     MS_PER_SECOND = 1000
 };
 
@@ -42,6 +43,7 @@ static struct {
     bool dirty;
     bool lit;
     bool asleep;
+    uint32_t bluetooth_drawn_ms;
     bool rescan_wanted;
     bool heard;
     uint16_t heard_track;
@@ -335,6 +337,26 @@ void app_start(void)
     }
 }
 
+/* El motor solo busca dispositivos mientras se mira la pagina de Bluetooth, y avisa de lo
+ * que pasa (conectado, no se pudo...) con un texto que aqui sale como aviso. La pantalla se
+ * repinta mientras la pagina esta a la vista porque la lista cambia sola. */
+static void follow_bluetooth(void)
+{
+    bool shown = nav_shows(&PAGE_BLUETOOTH);
+    if (shown != services.bluetooth.browsing) {
+        bluetooth_link_browse(&services.bluetooth, shown, services.now_ms);
+    }
+    if (services.bluetooth.toast_text[0] != '\0') {
+        notice_show(services.bluetooth.toast_text);
+        services.bluetooth.toast_text[0] = '\0';
+        app.dirty = true;
+    }
+    if (shown && services.now_ms - app.bluetooth_drawn_ms >= BLUETOOTH_REDRAW_MS) {
+        app.bluetooth_drawn_ms = services.now_ms;
+        app.dirty = true;
+    }
+}
+
 void app_step(void)
 {
     services_step();
@@ -343,6 +365,7 @@ void app_step(void)
         rescan();
     }
     remember_listening();
+    follow_bluetooth();
     sleep_when_idle();
     uint32_t shown = shown_now();
     if (shown != app.shown) {
@@ -391,6 +414,7 @@ void app_wake(void)
 void app_release_audio(void)
 {
     player_release_output(&services.player);
+    bluetooth_link_sleep(&services.bluetooth);
 }
 
 struct ListenHistory *app_history_to_export(void)

@@ -68,6 +68,7 @@ void nav_draw(Canvas *canvas);
 extern const PageClass PAGE_HOME;
 extern const PageClass PAGE_BROWSE;
 extern const PageClass PAGE_ALBUM_SET; /* subject: ALBUM_SET_FAVORITES o ALBUM_SET_RECENTS */
+extern const PageClass PAGE_BLUETOOTH;
 extern const PageClass PAGE_CLOCK;
 extern const PageClass PAGE_EQUALIZER;
 extern const PageClass PAGE_WELCOME;
@@ -88,6 +89,8 @@ void browse_open(BrowseQuery query, int position);
 void browse_fill_row(BrowseQuery query, BrowseItem item, Row *row);
 /* true si la lista esta ordenada por nombre y admite el indice de letras. */
 bool browse_has_letters(BrowseKind kind);
+/* Estado del Bluetooth en pocas palabras: No, Sin conectar o el nombre de lo conectado. */
+const char *bluetooth_summary(void);
 /* Nombre del ajuste del ecualizador en uso. */
 const char *equalizer_preset_name(void);
 /* Abre Reproduciendo, sin apilarla dos veces. */

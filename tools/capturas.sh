@@ -36,19 +36,21 @@ PAGES=(
   "20-buscar-resultados=play,cw,cw,cw,cw,play,play,ccw,play,cw,cw"
   "21-favorita=cw,cw,play,play:long,cw,cw,play"
   "22-favoritas=cw,cw,play,play:long,cw,cw,play,power,cw,cw,cw,cw,play"
-  "23-claro-configurar=ccw,play,cw,cw,cw,cw,cw,cw,play"
-  "24-claro-inicio=ccw,play,cw,cw,cw,cw,cw,cw,play,power"
-  "25-claro-albumes=ccw,play,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play"
-  "26-claro-reproduciendo=ccw,play,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play,play"
-  "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:long"
+  "23-claro-configurar=ccw,play,cw,cw,cw,cw,cw,cw,cw,play"
+  "24-claro-inicio=ccw,play,cw,cw,cw,cw,cw,cw,cw,play,power"
+  "25-claro-albumes=ccw,play,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play"
+  "26-claro-reproduciendo=ccw,play,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play,play"
+  "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:long"
   "28-anclar=cw,play,play:long,cw,cw,play,power"
   "29-recientes=cw,cw,play,play,play,power,power,power,cw,cw,cw,cw,cw,play"
-  "30-fecha-y-hora=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play,cw"
-  "31-ecualizador=ccw,play,cw,cw,cw,cw,play,cw,cw,cw,play,cw,cw,cw"
-  "32-ingles-configurar=ccw,play,cw,cw,cw,cw,cw,play"
-  "33-ingles-inicio=ccw,play,cw,cw,cw,cw,cw,play,power"
-  "34-ingles-acciones=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,cw,play,play:long"
-  "35-sin-musica=VACIA"
+  "30-fecha-y-hora=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play,cw"
+  "31-ecualizador=ccw,play,cw,cw,cw,cw,cw,play,cw,cw,cw,play,cw,cw,cw"
+  "32-ingles-configurar=ccw,play,cw,cw,cw,cw,cw,cw,play"
+  "33-ingles-inicio=ccw,play,cw,cw,cw,cw,cw,cw,play,power"
+  "34-ingles-acciones=ccw,play,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,cw,play,play:long"
+  "35-bluetooth-buscar=ccw,play,cw,cw,cw,cw,play,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,cw"
+  "36-bluetooth-conectado=ccw,play,cw,cw,cw,cw,play,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,cw,play,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw,cw,ccw"
+  "37-sin-musica=VACIA"
 )
 
 # La bienvenida solo sale la primera vez: se pasa una vez y se guarda ese estado para
@@ -67,7 +69,7 @@ for page in "${PAGES[@]}"; do
   args=(--headless --no-clock --frames "$frames" --screenshot "$TMP/$name.bmp")
   [ -n "$keys" ] && args+=(--keys "$keys")
   # Cada captura empieza sin nada sonando, para que las teclas lleven siempre al mismo sitio.
-  (cd "$ROOT/sim/data/system-grande" 2>/dev/null && rm -f resume.bin upnext.bin settings.bin favorites.bin equalizer.bin) || true
+  (cd "$ROOT/sim/data/system-grande" 2>/dev/null && rm -f resume.bin upnext.bin settings.bin favorites.bin equalizer.bin bluetooth.bin) || true
   card=(grande)
   cp "$TMP/sin-bienvenida.bin" "$SYSTEM/corintia.bin"
   if [ "$keys" = "VACIA" ]; then
@@ -92,7 +94,7 @@ source, target, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
 images = [Image.open(source / f"{name}.bmp").convert("RGB") for name in names]
 for name, image in zip(names, images):
     image.save(target / f"{name}.png")
-columns, gap = 9, 8
+columns, gap = 10, 8
 width, height = images[0].size
 rows = (len(images) + columns - 1) // columns
 sheet = Image.new("RGB", (columns * (width + gap) + gap, rows * (height + gap) + gap), (70, 70, 70))

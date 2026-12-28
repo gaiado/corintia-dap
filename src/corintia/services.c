@@ -39,6 +39,7 @@ ECHO_STARTUP_CODE void services_start(void)
     equalizer_store_apply(&services.equalizer);
     cover_cache_open(&services.covers, library());
     favorites_store_load(&services.favorites, library());
+    bluetooth_link_start(&services.bluetooth, NULL, services.now_ms);
     theme_use_light(services.settings.settings.options[OPTION_THEME] == THEME_LIGHT);
     /* Sin ajustes guardados (primer arranque) se empieza en espanol; la bienvenida pregunta. */
     if (!services.settings.has_saved) {
@@ -54,6 +55,7 @@ void services_step(void)
     hal_bluetooth_service();
     services.now_ms = hal_clock_milliseconds();
     player_update(&services.player, services.now_ms);
+    bluetooth_link_step(&services.bluetooth, &services.player, services.now_ms);
     clock_store_step(&services.clock, services.now_ms);
 }
 
