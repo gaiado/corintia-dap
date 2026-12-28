@@ -75,6 +75,9 @@ extern const PageClass PAGE_CLOCK;
 extern const PageClass PAGE_REST;
 extern const PageClass PAGE_FAVORITE_TRACKS;
 extern const PageClass PAGE_EQUALIZER;
+extern const PageClass PAGE_FILTER;
+/* Nombre corto del filtro del DAC, para mostrarlo como valor. */
+const char *filter_brief(uint8_t filter);
 extern const PageClass PAGE_WELCOME;
 extern const PageClass PAGE_NOW_PLAYING;
 extern const PageClass PAGE_SEARCH;

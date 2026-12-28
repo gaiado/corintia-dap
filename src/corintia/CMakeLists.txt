@@ -16,6 +16,7 @@ add_library(corintia_app STATIC
     page_clock.c
     page_equalizer.c
     page_favorite_tracks.c
+    page_filter.c
     page_welcome.c
     page_home.c
     page_now_playing.c
