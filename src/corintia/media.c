@@ -1,6 +1,7 @@
 #include "corintia/media.h"
 #include "corintia/lang.h"
 #include "corintia/text.h"
+#include "hal/system.h"
 
 #include "corintia/services.h"
 
@@ -148,6 +149,7 @@ int media_playing_position(BrowseQuery tracks)
         return (int)guess;
     }
     for (uint32_t position = 0; position < count && position < SEARCH_LIMIT; position++) {
+        hal_system_keep_alive();
         if (browse_item(library(), tracks, position, &item) && item.kind == BROWSE_ITEM_TRACK &&
             item.index == status.playback.track) {
             return (int)position;
@@ -194,6 +196,8 @@ bool media_play_in_album(uint16_t track)
     uint32_t count = browse_count(library(), tracks);
     for (uint32_t position = 0; position < count; position++) {
         BrowseItem item;
+        /* Un album con miles de pistas tarda: que no parezca un atasco. */
+        hal_system_keep_alive();
         if (browse_item(library(), tracks, position, &item) && item.kind == BROWSE_ITEM_TRACK &&
             item.index == track) {
             return media_play(tracks, (int)position, false);
