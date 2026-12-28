@@ -189,9 +189,31 @@ barra no se dibuja, OK pausa y el pie dice qué hace la rueda.
 
 ![La barra de Reproduciendo](capturas/reproduciendo-barra.png)
 
+## Configurar en dos niveles
+
+Configurar era una sola lista de 48 filas: para llegar a Controles había que dar más de
+veinte pasos de rueda. Ahora tiene dos niveles, como las preferencias de KDE:
+
+| Categoría | Dentro |
+|---|---|
+| Sonido | Ganancia, Salida, Igualar volumen, Balance, Filtro del DAC, Ecualizador |
+| Bluetooth | Abre su página directamente |
+| Pantalla y energía | Esquema claro, Brillo, Apagar la pantalla, Pantalla de reposo, Apagado automático y la barra superior |
+| Listas | Circulares, Carátulas, Índice al girar rápido, Giro rápido más fácil |
+| Controles | Atrás, Acciones, tiempos, Rueda al reproducir, lo de «a oscuras», Ver los gestos |
+| Biblioteca | Volver a leer la tarjeta, Pistas, Álbumes |
+| Sistema | Idioma, Fecha y hora, versión, Restablecer ajustes |
+
+- Las siete categorías caben en pantalla sin desplazar, y cada una dice a la derecha cómo
+  está («Ganancia baja», «Oscuro», «Al instante», «1200 pistas»).
+- Al volver de una categoría el cursor queda sobre ella.
+- Aleatorio y Repetir ya no están aquí: se cambian en la barra de Reproduciendo.
+- «Espera para acciones» solo aparece cuando atrás y acciones comparten OK, que es cuando
+  cuenta.
+
 ## Volver a los valores de fábrica
 
-Al final de Configurar está «Restablecer ajustes…». Pide confirmación con «Cancelar»
+En Configurar → Sistema está «Restablecer ajustes…». Pide confirmación con «Cancelar»
 resaltado, para que un OK de más no cambie nada. Devuelve a su valor de fábrica todas las
 preferencias (controles, listas, barra superior, pantalla, energía y sonido). No toca lo
 que es del dueño y no una preferencia: favoritas, anclados, recientes, el ecualizador, los

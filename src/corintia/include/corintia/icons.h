@@ -33,6 +33,9 @@ typedef enum IconId {
     ICON_CLOSE,
     ICON_MORE,
     ICON_TRACK_START,
+    ICON_SUN,
+    ICON_WHEEL,
+    ICON_INFO,
     ICON_COUNT
 } IconId;
 

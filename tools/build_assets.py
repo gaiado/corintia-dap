@@ -238,6 +238,26 @@ def more(p):
         p.dot(x, 8, 1.4)
 
 
+def sun(p):
+    p.ring(8, 8, 2.8)
+    for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        p.line((8 + dx * 5.2, 8 + dy * 5.2), (8 + dx * 6.6, 8 + dy * 6.6))
+    for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        p.line((8 + dx * 3.7, 8 + dy * 3.7), (8 + dx * 4.7, 8 + dy * 4.7))
+
+
+def wheel(p):
+    """La rueda del aparato con su boton: los controles."""
+    p.ring(8, 8, 6)
+    p.ring(8, 8, 2.2)
+
+
+def info(p):
+    p.ring(8, 8, 6)
+    p.dot(8, 5, 1.0)
+    p.line((8, 7.6), (8, 11.4))
+
+
 ICONS = [
     ("person", person), ("disc", disc), ("note", note), ("tag", tag), ("lines", lines),
     ("folder", folder), ("clock", clock), ("shuffle", shuffle), ("search", search),
@@ -246,6 +266,7 @@ ICONS = [
     ("warning", warning), ("bluetooth", bluetooth), ("repeat", repeat), ("back", back),
     ("forward", forward), ("bars", bars), ("power", power), ("moon", moon),
     ("track_end", track_end), ("close", close), ("more", more), ("track_start", track_start),
+    ("sun", sun), ("wheel", wheel), ("info", info),
 ]
 
 
