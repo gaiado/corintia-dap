@@ -1,8 +1,9 @@
 # Instalar Corintia en el Fosi DAP Neo
 
-> **Aviso.** Estas instrucciones siguen las de NeoDial, el proyecto del que Corintia toma
-> el motor, y **todavía no se han probado con una imagen de Corintia en un aparato real**.
-> Corintia no es de Fosi Audio ni tiene su respaldo; instalarlo es bajo tu responsabilidad.
+> **Estado.** Corintia se cargó por primera vez en un DAP Neo el 28 de diciembre de 2026,
+> por el modo de recuperación: arranca, lee la tarjeta y reproduce música. La instalación
+> copiando el archivo al almacenamiento interno sigue sin probarse. Corintia no es de Fosi
+> Audio ni tiene su respaldo; instalarlo es bajo tu responsabilidad.
 
 ## Antes de empezar: cómo se vuelve atrás
 
@@ -54,6 +55,28 @@ imagen nueva, expulsa y desenchufa.
 - La rueda, OK, Vol + y −, y Power hacen lo que dice la bienvenida.
 - Suena por las dos salidas (3,5 mm y 4,4 mm).
 - Al enchufarlo al ordenador aparece «Ordenador conectado».
+
+## Instalar por el modo de recuperación (probado)
+
+1. Apaga el Neo del todo con el botón RST (el del agujero, con una aguja). Con solo Power
+   arranca normal.
+2. Mantén Vol +, Vol − y OK, enchufa el cable y suelta a los 2 o 3 segundos. La pantalla
+   se queda negra.
+3. Comprueba la conexión, guarda lo que tiene el aparato y escribe las dos copias:
+
+```
+sudo .toolchain/rkdeveloptool/rkdeveloptool ld      # debe decir Maskrom
+sudo .toolchain/rkdeveloptool/rkdeveloptool td      # debe decir Test Device OK.
+sudo .toolchain/rkdeveloptool/rkdeveloptool rl 0 26624 neo_copia1.bin
+sudo .toolchain/rkdeveloptool/rkdeveloptool rl 30720 26624 neo_copia2.bin
+sudo .toolchain/rkdeveloptool/rkdeveloptool wl 30720 build/corintia/neo_slot.bin
+sudo .toolchain/rkdeveloptool/rkdeveloptool wl 0 build/corintia/neo_slot.bin
+sudo .toolchain/rkdeveloptool/rkdeveloptool rd
+```
+
+Si un `wl` se queda en `(0%)` y dice `Write LBA failed!`, la sesión se ha bloqueado:
+desenchufa, pulsa RST, vuelve a entrar y repite ese mismo comando. Pasó en la primera
+carga, tras dos lecturas largas en la misma sesión.
 
 ## Si no arranca
 
