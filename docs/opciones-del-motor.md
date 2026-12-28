@@ -23,19 +23,19 @@ ofrecer sin escribir código nuevo en el motor.
 | `auto_off` (4 valores) | Apagado automático |
 | Reloj (`clock_store`) | Fecha y hora |
 | `volume` | Vol + y − |
+| `options[OPTION_TIME_ZONE]` (106 zonas, de cuarto en cuarto de hora) | Sistema → Fecha y hora → Zona horaria |
+| `options[OPTION_USB_PROMPT]` | Sistema → Preguntar al conectar USB |
+| `options[OPTION_POWER_ON]` | Sistema → Encender manteniendo |
+| `start_screen` (solo Inicio y Reproduciendo) | Sistema → Al encender |
+| `options[OPTION_LYRICS]` | Acciones de Reproduciendo → Letra de la canción |
 | `usb_mode`, `dac_volume` | Los guarda el motor al elegir en «Ordenador conectado» |
 
 ## Las que el motor tiene y Corintia no ofrece todavía
 
 | Ajuste | Qué haría | Por qué no está |
 |---|---|---|
-| `options[OPTION_TIME_ZONE]` (106 zonas) | Zona horaria | Falta una página para elegirla |
-| `options[OPTION_USB_PROMPT]` | No preguntar al enchufar | Fácil de añadir |
-| `options[OPTION_POWER_ON]` | Encender con toque o manteniendo | Fácil de añadir; hay que probarlo en el aparato |
 | `options[OPTION_BLUETOOTH_LEVEL]` | Nivel de salida por Bluetooth | Sin aparato no se puede valorar |
-| `options[OPTION_LYRICS]` | Letras `.lrc` en Reproduciendo | Reproduciendo de Corintia no las dibuja |
-| `options[OPTION_LISTEN_HISTORY]` | Historial de escucha del motor | Corintia lleva sus propios recientes |
-| `start_screen` | Pantalla al arrancar | Corintia siempre abre Inicio |
+| `options[OPTION_LISTEN_HISTORY]` | Historial de escucha del motor | Leerlo obliga a parar la música; Corintia cuenta las escuchas por su cuenta (`plays.c`) |
 | `orientation` | Girar la pantalla | La interfaz es solo vertical |
 | Más idiomas (`LANGUAGE_*`) | Otros idiomas | Los textos de Corintia solo están en dos |
 
@@ -49,3 +49,5 @@ describen la interfaz de NeoDial, no el motor.
 
 En `/.echo/corintia.bin` (`store.c`): bienvenida vista, listas circulares, carátulas en las
 listas, anclados a Inicio, álbumes recientes y pistas favoritas.
+
+En `/.echo/corintia-plays.bin` (`plays.c`): cuántas veces se ha escuchado cada pista.

@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#include "corintia/lrc.h"
 #include "fold_table.h"
 
 enum {
@@ -12,6 +13,7 @@ enum {
 typedef struct CorintiaFaces {
     uint32_t magic;
     FoldTable fold;
+    void (*read_lrc)(Lrc *lrc, HalFile file); /* el lector de letras, lrc_reader.c */
 } CorintiaFaces;
 
 /* La tabla de plegado, cargandola si hace falta. NULL si ahora no se puede leer: entonces

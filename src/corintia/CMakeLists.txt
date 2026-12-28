@@ -8,6 +8,7 @@ add_library(corintia_app STATIC
     input.c
     lang.c
     list.c
+    lrc.c
     media.c
     nav.c
     notice.c
@@ -19,6 +20,8 @@ add_library(corintia_app STATIC
     page_equalizer.c
     page_favorite_tracks.c
     page_filter.c
+    page_most_played.c
+    plays.c
     page_welcome.c
     page_home.c
     page_now_playing.c
@@ -40,7 +43,8 @@ add_library(corintia_app STATIC
 target_include_directories(corintia_app PUBLIC include)
 target_compile_definitions(corintia_app PUBLIC CORINTIA_VERSION="${ECHO_FIRMWARE_VERSION}")
 if(CMAKE_CROSSCOMPILING)
-    target_compile_definitions(corintia_app PRIVATE ECHO_RESIDENT_TABLES ECHO_STARTUP_SECTIONS)
+    target_compile_definitions(corintia_app PRIVATE
+        ECHO_RESIDENT_TABLES ECHO_STARTUP_SECTIONS CORINTIA_LRC_IN_FACES)
     # La busqueda y el indice de letras comparan con las claves de orden del motor, que en
     # el aparato solo van en el modulo que lee la tarjeta: se compilan tambien aqui. Todo lo
     # suyo lleva otro nombre porque el motor no admite que el programa y ese modulo
@@ -54,7 +58,7 @@ if(CMAKE_CROSSCOMPILING)
     target_compile_definitions(corintia_app PRIVATE
         sort_key_make=corintia_sort_key_make
         ECHO_SORT_FOLD_LOADER=corintia_fold_table)
-    add_library(corintia_faces STATIC faces.c)
+    add_library(corintia_faces STATIC faces.c lrc_reader.c)
     target_include_directories(corintia_faces PRIVATE
         include ${PROJECT_SOURCE_DIR}/NeoDial/engine/src/library)
     target_compile_definitions(corintia_faces PRIVATE
@@ -62,7 +66,10 @@ if(CMAKE_CROSSCOMPILING)
         SORT_FOLD_BYTES=CORINTIA_SORT_FOLD_BYTES
         SORT_FOLD_RUNS=CORINTIA_SORT_FOLD_RUNS
         SORT_FOLD_TEXTS=CORINTIA_SORT_FOLD_TEXTS)
-    target_link_libraries(corintia_faces PRIVATE echo_core echo_options echo_compact echo_lto)
+    target_link_libraries(corintia_faces PRIVATE
+        echo_core echo_hal echo_options echo_compact echo_lto)
+else()
+    target_sources(corintia_app PRIVATE lrc_reader.c)
 endif()
 target_link_libraries(corintia_app
     PUBLIC echo_engine echo_fonts echo_ui echo_gfx echo_hal

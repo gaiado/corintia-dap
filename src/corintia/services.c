@@ -31,6 +31,8 @@ ECHO_STARTUP_CODE void services_start(void (*show)(StartStep step))
     show(START_CARD);
     (void)card_files_prepare(NULL);
     settings_store_load(&services.settings);
+    /* Con «Encender manteniendo», un toque suelto no arranca: se apaga aqui mismo. */
+    hal_power_confirm_start(services.settings.settings.options[OPTION_POWER_ON] == POWER_ON_HOLD);
     /* El tema y el idioma, en cuanto se saben: el resto del arranque ya se ve con ellos.
      * Sin ajustes guardados (primer arranque) se empieza en espanol; la bienvenida pregunta. */
     theme_use_light(services.settings.settings.options[OPTION_THEME] == THEME_LIGHT);

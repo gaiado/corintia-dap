@@ -7,6 +7,7 @@
 #include "corintia/draw.h"
 #include "corintia/format_tag.h"
 #include "corintia/lang.h"
+#include "corintia/lrc.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
@@ -44,7 +45,13 @@ enum {
     SEEK_FAST_STEP_MS = 15000,
     LABEL_BYTES = 48,
     TIME_BYTES = 12,
-    PAUSE_BADGE = 44
+    PAUSE_BADGE = 44,
+    LYRIC_ROW = 18,
+    LYRIC_ROWS = COVER_SIDE / LYRIC_ROW,
+    LYRIC_BEFORE = 2, /* renglones ya cantados que siguen a la vista */
+    LYRIC_WRAP = 3,   /* en cuantos renglones se parte, como mucho, el que suena */
+    LYRIC_INDENT = 8,
+    LYRIC_MARK = 2
 };
 
 typedef enum BarAction {
@@ -66,6 +73,7 @@ static struct {
     bool has_track;
     bool paused;
     bool has_cover;
+    bool lyrics; /* la pista trae letra y se quiere ver: ocupa el sitio de la caratula */
     Image cover;
     uint32_t position_ms;
     uint32_t duration_ms;
@@ -91,6 +99,11 @@ void now_playing_open(void)
     nav_push(&PAGE_NOW_PLAYING, (PageState){0});
 }
 
+bool now_playing_lyrics_wanted(void)
+{
+    return services.settings.settings.options[OPTION_LYRICS] == LYRICS_ON;
+}
+
 uint32_t now_playing_focus(void)
 {
     if (focus != BAR_PAUSE && services.now_ms - focus_ms >= FOCUS_REST_MS) {
@@ -107,9 +120,12 @@ static void now_playing_prepare(PageState *state, PageView *view)
     playing.has_track = now.has_track && media_track(now.track, &playing.track);
     playing.paused = now.state != PLAYER_PLAYING;
     playing.has_cover = false;
+    playing.lyrics = false;
     if (!playing.has_track) {
         return;
     }
+    lrc_use(now.track);
+    playing.lyrics = lrc_any() && now_playing_lyrics_wanted();
     (void)cover_cache_load_full(&services.covers, playing.track.album_index);
     playing.has_cover = cover_cache_full(&services.covers, playing.track.album_index,
                                          &playing.cover) == COVER_LOADED;
@@ -246,6 +262,36 @@ static void draw_cover(Canvas *canvas)
     }
 }
 
+/* La letra, donde iria la caratula: dos renglones ya cantados, el que suena (resaltado, con
+ * la marca de seleccion a su izquierda y partido en los renglones que necesite) y los que
+ * vienen. El que suena empieza siempre a la misma altura, para leerlo sin buscarlo. */
+static void draw_lyrics(Canvas *canvas)
+{
+    char parts[LYRIC_WRAP][TEXT_LINE_BYTES];
+    int current = lrc_current(playing.position_ms, playing.duration_ms);
+    int left = MARGIN + LYRIC_INDENT;
+    int width = SCREEN_WIDTH - MARGIN - left;
+    int row = 0;
+    for (int index = current - LYRIC_BEFORE; row < LYRIC_ROWS; index++) {
+        int top = COVER_TOP + row * LYRIC_ROW;
+        if (index != current) {
+            draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, left, top + 2, width, lrc_line(index));
+            row++;
+            continue;
+        }
+        int used = 0;
+        text_wrap(FONT_BODY, lrc_line(index), width, parts, LYRIC_WRAP);
+        while (used < LYRIC_WRAP && (used == 0 || parts[used][0] != '\0')) {
+            draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, left, top + used * LYRIC_ROW, width,
+                          parts[used]);
+            used++;
+        }
+        canvas_fill_rect(canvas, (Rect){MARGIN, top + 1, LYRIC_MARK, used * LYRIC_ROW - 2},
+                         playing.paused ? COLOR_DIM : COLOR_ACCENT);
+        row += used;
+    }
+}
+
 /* El nombre de lo resaltado y, si lo tiene, como esta ahora. */
 static void focus_label(char *text, size_t capacity)
 {
@@ -346,7 +392,11 @@ static void now_playing_draw(const PageState *state, const PageView *view, Canva
     }
     bool bar = controls_playing_wheel() == CONTROL_WHEEL_ACTIONS;
     int width = SCREEN_WIDTH - 2 * MARGIN;
-    draw_cover(canvas);
+    if (playing.lyrics) {
+        draw_lyrics(canvas);
+    } else {
+        draw_cover(canvas);
+    }
     draw_text_fit(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, width, playing.track.title);
     draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, MARGIN, ARTIST_TOP, width, playing.track.artist);
     draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, MARGIN, ALBUM_TOP, width, playing.track.album);

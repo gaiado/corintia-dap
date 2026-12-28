@@ -74,6 +74,7 @@ extern const PageClass PAGE_BLUETOOTH;
 extern const PageClass PAGE_CLOCK;
 extern const PageClass PAGE_REST;
 extern const PageClass PAGE_FAVORITE_TRACKS;
+extern const PageClass PAGE_MOST_PLAYED;
 extern const PageClass PAGE_EQUALIZER;
 extern const PageClass PAGE_ABOUT;
 extern const PageClass PAGE_FILTER;
@@ -113,6 +114,8 @@ enum {
 const char *equalizer_preset_name(void);
 /* Abre Reproduciendo, sin apilarla dos veces. */
 void now_playing_open(void);
+/* Si se quiere ver la letra en vez de la caratula cuando la pista la trae. */
+bool now_playing_lyrics_wanted(void);
 /* Que boton de la barra de Reproduciendo esta resaltado. Lo devuelve a su reposo cuando
  * lleva un rato sin tocarse, asi que hay que preguntarlo en cada fotograma. */
 uint32_t now_playing_focus(void);

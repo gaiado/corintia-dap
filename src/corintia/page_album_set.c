@@ -38,41 +38,73 @@ static void collect(const PageState *state)
     favorites.collected = true;
 }
 
-/* Antes de los albumes va una fila propia: en Favoritas, la que lleva a las pistas
- * favoritas; en Recientes, la cola anterior mientras se guarde una. */
-static int lead_rows(const PageState *state)
+/* Antes de los albumes van filas propias: en Favoritas, la que lleva a las pistas
+ * favoritas; en Recientes, la cola anterior mientras se guarde una y las mas escuchadas. */
+typedef enum Lead {
+    LEAD_FAVORITE_TRACKS,
+    LEAD_PREVIOUS_QUEUE,
+    LEAD_MOST_PLAYED
+} Lead;
+
+static bool has_previous_queue(void)
 {
     BrowseQuery source;
     int position;
-    if (state->subject == ALBUM_SET_FAVORITES) {
-        return 1;
-    }
-    return media_previous_queue(&source, &position) ? 1 : 0;
+    return media_previous_queue(&source, &position);
 }
 
-static void lead_row(const PageState *state, Row *row)
+static int lead_rows(const PageState *state)
+{
+    return state->subject == ALBUM_SET_FAVORITES ? 1 : has_previous_queue() ? 2 : 1;
+}
+
+static Lead lead_at(const PageState *state, int index)
+{
+    if (state->subject == ALBUM_SET_FAVORITES) {
+        return LEAD_FAVORITE_TRACKS;
+    }
+    return index == 0 && has_previous_queue() ? LEAD_PREVIOUS_QUEUE : LEAD_MOST_PLAYED;
+}
+
+static void lead_row(const PageState *state, int index, Row *row)
 {
     *row = row_blank(ROW_SIMPLE);
     row->has_icon = true;
-    if (state->subject == ALBUM_SET_FAVORITES) {
+    switch (lead_at(state, index)) {
+    case LEAD_FAVORITE_TRACKS: {
         text_copy(row->label, sizeof row->label, tr("Pistas favoritas"));
         StringBuilder value = string_builder_make(row->value, sizeof row->value);
         string_builder_append_unsigned(&value, store.track_count);
         row->icon = ICON_NOTE;
-    } else {
+        break;
+    }
+    case LEAD_PREVIOUS_QUEUE:
         text_copy(row->label, sizeof row->label, tr("Cola anterior"));
         row->icon = ICON_CLOCK;
+        break;
+    case LEAD_MOST_PLAYED:
+        text_copy(row->label, sizeof row->label, tr("Más escuchadas"));
+        row->icon = ICON_REPEAT;
+        break;
     }
 }
 
-static void open_lead(const PageState *state)
+static void open_lead(const PageState *state, int index)
 {
     BrowseQuery source;
     int position;
-    if (state->subject == ALBUM_SET_FAVORITES) {
+    switch (lead_at(state, index)) {
+    case LEAD_FAVORITE_TRACKS:
         nav_push(&PAGE_FAVORITE_TRACKS, (PageState){0});
-    } else if (media_previous_queue(&source, &position)) {
-        browse_open(source, position);
+        break;
+    case LEAD_PREVIOUS_QUEUE:
+        if (media_previous_queue(&source, &position)) {
+            browse_open(source, position);
+        }
+        break;
+    case LEAD_MOST_PLAYED:
+        nav_push(&PAGE_MOST_PLAYED, (PageState){0});
+        break;
     }
 }
 
@@ -91,7 +123,7 @@ static void favorites_row(const void *context, int index, Row *row)
 {
     const PageState *state = context;
     if (index < lead_rows(state)) {
-        lead_row(state, row);
+        lead_row(state, index, row);
         return;
     }
     browse_fill_row(browse_root_query(BROWSE_ALBUMS), album_at(state, index), row);
@@ -131,7 +163,7 @@ static void favorites_input(PageState *state, InputAction action)
         break;
     case INPUT_OK:
         if (state->list.cursor < lead_rows(state)) {
-            open_lead(state);
+            open_lead(state, state->list.cursor);
         } else if (favorites.count > 0 &&
                    browse_child(albums, album_at(state, state->list.cursor), &tracks)) {
             browse_open(tracks, 0);

@@ -270,5 +270,12 @@
   "Género": "Genre",
   "Pista": "Track",
   " · disco ": " · disc ",
-  "Formato": "Format"
+  "Formato": "Format",
+  "Al encender": "On power-on",
+  "Encender manteniendo": "Hold to power on",
+  "Preguntar al conectar USB": "Ask when USB is plugged",
+  "Zona horaria": "Time zone",
+  "Inicio": "Home",
+  "Más escuchadas": "Most played",
+  "Letra de la canción": "Song lyrics"
 }

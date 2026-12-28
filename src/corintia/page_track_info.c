@@ -32,7 +32,7 @@ enum {
     TABLE_ROW = 22,
     FILE_TOP = TABLE_TOP + 5 * TABLE_ROW + 8,
     FILE_LINES = 3,
-    LINE_BYTES = 64,
+    LINE_BYTES = TEXT_LINE_BYTES,
     VALUE_BYTES = 32,
     PATH_BYTES = 200,
     EXTENSION_BYTES = 8
@@ -57,61 +57,6 @@ static struct {
     char file[FILE_LINES][LINE_BYTES];
     bool playing; /* suena ahora: se sabe su formato exacto y se pinta la etiqueta */
 } info;
-
-/* Parte `text` en renglones que quepan en `width`, cortando si puede tras un espacio o una
- * barra. Lo que no quepa en el ultimo renglon se queda fuera: `draw_text_fit` lo acorta. */
-static void wrap(const Font *font, const char *text, int width, char lines[][LINE_BYTES], int count)
-{
-    for (int line = 0; line < count; line++) {
-        size_t length = 0;
-        size_t fits = 0;
-        size_t good = 0;
-        lines[line][0] = '\0';
-        while (text[length] != '\0' && length < LINE_BYTES - 1) {
-            size_t next = length + 1;
-            while (((uint8_t)text[next] & 0xC0u) == 0x80u) {
-                next++;
-            }
-            if (next > LINE_BYTES - 1) {
-                break;
-            }
-            __builtin_memcpy(lines[line], text, next);
-            lines[line][next] = '\0';
-            if (line + 1 < count && text_width(font, lines[line]) > width) {
-                break;
-            }
-            length = next;
-            fits = length;
-            if (text[length - 1] == ' ' || text[length - 1] == '/') {
-                good = length;
-            }
-        }
-        if (text[length] == '\0' || line + 1 == count) {
-            __builtin_memcpy(lines[line], text, length);
-            lines[line][length] = '\0';
-            text += length;
-            if (line + 1 == count && *text != '\0') {
-                /* Queda texto: el ultimo renglon se lleva el resto que le quepa y
-                 * `draw_text_fit` pone los puntos. */
-                size_t rest = 0;
-                while (text[rest] != '\0' && length + rest < LINE_BYTES - 1) {
-                    rest++;
-                }
-                while (rest > 0 && ((uint8_t)text[rest] & 0xC0u) == 0x80u) {
-                    rest--;
-                }
-                __builtin_memcpy(lines[line] + length, text, rest);
-                lines[line][length + rest] = '\0';
-                text += rest;
-            }
-            continue;
-        }
-        size_t cut = good > 0 ? good : fits;
-        __builtin_memcpy(lines[line], text, cut);
-        lines[line][cut] = '\0';
-        text += cut;
-    }
-}
 
 /* La extension del archivo en mayusculas: lo que se sabe del formato sin abrirlo. */
 static void extension_of(const char *path, char *text, size_t capacity)
@@ -154,7 +99,7 @@ static void info_enter(PageState *state)
     if (!info.found) {
         return;
     }
-    wrap(FONT_SMALL, info.text.album, TEXT_WIDTH, info.album, ALBUM_LINES);
+    text_wrap(FONT_SMALL, info.text.album, TEXT_WIDTH, info.album, ALBUM_LINES);
     if (library_read_group(library(), LIBRARY_GENRES, track.genre, &genre)) {
         (void)library_read_string(library(), genre.name, info.values[FIELD_GENRE], VALUE_BYTES);
     }
@@ -167,7 +112,7 @@ static void info_enter(PageState *state)
     path[0] = '\0';
     (void)library_read_string(library(), track.path, path, sizeof path);
     extension_of(path, info.values[FIELD_FORMAT], EXTENSION_BYTES);
-    wrap(FONT_SMALL, path, SCREEN_WIDTH - 2 * MARGIN, info.file, FILE_LINES);
+    text_wrap(FONT_SMALL, path, SCREEN_WIDTH - 2 * MARGIN, info.file, FILE_LINES);
 }
 
 static void info_prepare(PageState *state, PageView *view)
