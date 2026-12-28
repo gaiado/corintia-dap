@@ -11,6 +11,7 @@
 #include "corintia/services.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
+#include "gfx/text.h"
 
 /* Reproduciendo: caratula grande, que suena y cuanto falta.
  * OK pausa o sigue; girar la rueda abre la lista de lo que suena; Power vuelve. */
@@ -18,6 +19,7 @@ enum {
     COVER_LEFT = (SCREEN_WIDTH - COVER_LARGE) / 2,
     COVER_TOP = HEADER_HEIGHT + 8,
     TITLE_TOP = COVER_TOP + COVER_LARGE + 8,
+    FORMAT_GAP = 8, /* entre el album y el formato */
     ARTIST_TOP = TITLE_TOP + 24,
     ALBUM_TOP = ARTIST_TOP + 19,
     PROGRESS_TOP = 288,
@@ -155,8 +157,10 @@ static void now_playing_draw(const PageState *state, const PageView *view, Canva
     draw_cover(canvas);
     draw_text_fit(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, width, playing.track.title);
     draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, MARGIN, ARTIST_TOP, width, playing.track.artist);
-    draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, MARGIN, ALBUM_TOP, width - 70,
-                  playing.track.album);
+    /* El album se queda con lo que deje libre el formato, que cambia de ancho con el codec
+     * y la frecuencia. */
+    draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, MARGIN, ALBUM_TOP,
+                  width - text_width(FONT_SMALL, playing.format) - FORMAT_GAP, playing.track.album);
     draw_text_right(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH - MARGIN, ALBUM_TOP,
                     playing.format);
     draw_progress(canvas, (Rect){MARGIN, PROGRESS_TOP, width, PROGRESS_HEIGHT}, playing.position_ms,
