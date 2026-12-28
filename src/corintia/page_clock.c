@@ -72,7 +72,7 @@ static void set_value(ClockField field, int value)
 static int clock_count(const void *context)
 {
     (void)context;
-    return CLOCK_FIELD_COUNT;
+    return CLOCK_FIELD_COUNT + 1; /* los campos y, al final, la fila para salir */
 }
 
 static void clock_row(const void *context, int index, Row *row)
@@ -80,6 +80,11 @@ static void clock_row(const void *context, int index, Row *row)
     const PageState *state = context;
     bool editing = state->subject != 0 && index == state->list.cursor;
     *row = row_blank(ROW_SIMPLE);
+    if (index == CLOCK_FIELD_COUNT) {
+        text_copy(row->label, sizeof row->label, tr("Listo"));
+        row->divider = true;
+        return;
+    }
     text_copy(row->label, sizeof row->label, tr(FIELDS[index].label));
     StringBuilder value = string_builder_make(row->value, sizeof row->value);
     string_builder_append(&value, editing ? "‹ " : "");
@@ -109,8 +114,9 @@ static void clock_prepare(PageState *state, PageView *view)
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     list_prepare(&view->list, &state->list, model_of(state), area);
     text_copy(view->footer, sizeof view->footer,
-              state->subject != 0 ? tr("Gira para cambiar, OK para fijar")
-                                  : tr("OK cambia el valor"));
+              state->subject != 0                       ? tr("Gira para cambiar, OK para fijar")
+              : state->list.cursor == CLOCK_FIELD_COUNT ? tr("OK para seguir")
+                                                        : tr("OK cambia el valor"));
 }
 
 /* Cambia el valor dando la vuelta en los extremos; un dia que no existe baja al ultimo. */
@@ -144,6 +150,10 @@ static void clock_input(PageState *state, InputAction action)
         }
         break;
     case INPUT_OK:
+        if (state->list.cursor == CLOCK_FIELD_COUNT) {
+            (void)nav_back();
+            return;
+        }
         if (editing) {
             commit();
         }

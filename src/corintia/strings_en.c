@@ -99,6 +99,7 @@ const Translation TRANSLATIONS[] = {
     {"Listas", "Playlists"},
     {"Listas circulares", "Wrap-around lists"},
     {"Listas y controles", "Lists and controls"},
+    {"Listo", "Done"},
     {"Mantener OK", "Hold OK"},
     {"Mantener Power", "Hold Power"},
     {"Mantener Vol", "Hold Vol"},
