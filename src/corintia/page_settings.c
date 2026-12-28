@@ -11,6 +11,7 @@
 #include "corintia/store.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
+#include "hal/time.h"
 
 /* Configurar: una sola lista con secciones. OK cambia el valor de la fila al siguiente;
  * los cambios se aplican y se guardan en el momento. */
@@ -58,6 +59,7 @@ typedef enum Setting {
     SETTING_ALBUMS,
     SETTING_ABOUT,
     SETTING_VERSION,
+    SETTING_CLOCK_CHIP,
     SETTING_ENGINE,
     SETTING_COUNT
 } Setting;
@@ -111,6 +113,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_ALBUMS] = {ROW_SIMPLE, "Álbumes"},
     [SETTING_ABOUT] = {ROW_SECTION, "Acerca de"},
     [SETTING_VERSION] = {ROW_SIMPLE, "Corintia"},
+    [SETTING_CLOCK_CHIP] = {ROW_SIMPLE, "Probar el reloj"},
     [SETTING_ENGINE] = {ROW_SIMPLE, "Motor"},
 };
 
@@ -307,6 +310,30 @@ static void settings_prepare(PageState *state, PageView *view)
                                   : tr("OK cambia el valor"));
 }
 
+/* Pregunta al aparato si tiene chip de reloj y dice que ha respondido: las direcciones del
+ * bus que contestan y, si el reloj lo hace, sus nueve registros tal cual. Es para averiguar
+ * donde esta el reloj del Neo; no cambia nada. */
+static void probe_clock(void)
+{
+    static const char HEX[] = "0123456789ABCDEF";
+    HalTimeProbe probe;
+    char text[64];
+    hal_time_probe(&probe);
+    StringBuilder builder = string_builder_make(text, sizeof text);
+    string_builder_append(&builder, probe.answered ? "R:" : "Bus:");
+    const uint8_t *bytes = probe.answered ? probe.registers : probe.found;
+    int count = probe.answered ? HAL_TIME_PROBE_REGISTERS : probe.count;
+    for (int index = 0; index < count; index++) {
+        string_builder_append_char(&builder, ' ');
+        string_builder_append_char(&builder, HEX[bytes[index] >> 4]);
+        string_builder_append_char(&builder, HEX[bytes[index] & 0xF]);
+    }
+    if (count == 0) {
+        string_builder_append(&builder, " —");
+    }
+    notice_show(text);
+}
+
 static void change(Setting setting)
 {
     Settings *now = settings();
@@ -328,6 +355,9 @@ static void change(Setting setting)
         return;
     case SETTING_BLUETOOTH:
         nav_push(&PAGE_BLUETOOTH, (PageState){0});
+        return;
+    case SETTING_CLOCK_CHIP:
+        probe_clock();
         return;
     case SETTING_GESTURES:
         nav_push(&PAGE_WELCOME, (PageState){.subject = WELCOME_REVIEW});
