@@ -39,7 +39,16 @@ typedef struct Status {
 extern Services services;
 extern Status status;
 
-void services_start(void);
+/* Los tramos del arranque, en orden; lo que la pantalla de arranque dice que esta pasando. */
+typedef enum StartStep {
+    START_CARD,     /* preparar los archivos de la tarjeta y leer los ajustes */
+    START_LIBRARY,  /* abrir la biblioteca */
+    START_PLAYBACK, /* recuperar lo ultimo que sonaba */
+    START_STEP_COUNT
+} StartStep;
+
+/* Arranca los servicios. Llama a `show` justo antes de cada tramo, para que se vea. */
+void services_start(void (*show)(StartStep step));
 void services_step(void);
 void services_stop(void);
 void services_refresh_status(void);
