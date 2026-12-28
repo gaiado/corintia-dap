@@ -204,6 +204,17 @@ void store_load(void)
     }
 }
 
+void store_reset_preferences(void)
+{
+    for (int option = 0; option < STORE_OPTION_COUNT; option++) {
+        store.options[option] = DEFAULTS[option];
+    }
+    for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
+        store.choices[choice] = CHOICE_DEFAULTS[choice];
+    }
+    save();
+}
+
 void store_set_welcomed(void)
 {
     store.welcomed = true;

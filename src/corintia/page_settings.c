@@ -59,6 +59,8 @@ typedef enum Setting {
     SETTING_ABOUT,
     SETTING_VERSION,
     SETTING_ENGINE,
+    SETTING_FACTORY,
+    SETTING_RESET,
     SETTING_COUNT
 } Setting;
 
@@ -112,6 +114,8 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_ABOUT] = {ROW_SECTION, "Acerca de"},
     [SETTING_VERSION] = {ROW_SIMPLE, "Corintia"},
     [SETTING_ENGINE] = {ROW_SIMPLE, "Motor"},
+    [SETTING_FACTORY] = {ROW_SECTION, "Valores de fábrica"},
+    [SETTING_RESET] = {ROW_SIMPLE, "Restablecer ajustes…"},
 };
 
 static Settings *settings(void)
@@ -322,6 +326,9 @@ static void change(Setting setting)
         return;
     case SETTING_RESCAN:
         shell_rescan();
+        return;
+    case SETTING_RESET:
+        nav_open_sheet(&SHEET_RESET, (PageState){0});
         return;
     case SETTING_CLOCK:
         nav_push(&PAGE_CLOCK, (PageState){0});

@@ -188,3 +188,11 @@ Acciones (de fábrica), Avanzar dentro de la pista, Otra pista o Abrir cola. En 
 barra no se dibuja, OK pausa y el pie dice qué hace la rueda.
 
 ![La barra de Reproduciendo](capturas/reproduciendo-barra.png)
+
+## Volver a los valores de fábrica
+
+Al final de Configurar está «Restablecer ajustes…». Pide confirmación con «Cancelar»
+resaltado, para que un OK de más no cambie nada. Devuelve a su valor de fábrica todas las
+preferencias (controles, listas, barra superior, pantalla, energía y sonido). No toca lo
+que es del dueño y no una preferencia: favoritas, anclados, recientes, el ecualizador, los
+dispositivos Bluetooth, el idioma, la hora, el volumen ni la música.

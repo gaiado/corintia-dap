@@ -29,6 +29,7 @@ typedef enum Action {
     ACTION_LETTERS,
     ACTION_NOW_PLAYING,
     ACTION_HOME,
+    ACTION_RESET_SETTINGS,
     ACTION_SCREEN_OFF,
     ACTION_POWER_OFF,
     ACTION_OFF_AFTER_TRACK,
@@ -108,6 +109,7 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_LETTERS] = "Ir a la letra…",
         [ACTION_NOW_PLAYING] = "Ir a Reproduciendo",
         [ACTION_HOME] = "Ir a Inicio",
+        [ACTION_RESET_SETTINGS] = "Restablecer",
         [ACTION_SCREEN_OFF] = "Apagar la pantalla",
         [ACTION_POWER_OFF] = "Apagar",
         [ACTION_OFF_AFTER_TRACK] = "Apagar al acabar la pista",
@@ -233,6 +235,18 @@ static void power_enter(PageState *state)
     }
     add(ACTION_SLEEP_TIMER);
     add(ACTION_CANCEL);
+    list_reset(&state->list, MODEL);
+}
+
+/* Confirmar la vuelta a los valores de fabrica. Cancelar va primero: un OK de mas no borra
+ * nada. */
+static void reset_enter(PageState *state)
+{
+    sheet.count = 0;
+    sheet.detail[0] = '\0';
+    text_copy(sheet.title, sizeof sheet.title, tr("¿Restablecer los ajustes?"));
+    add(ACTION_CANCEL);
+    add(ACTION_RESET_SETTINGS);
     list_reset(&state->list, MODEL);
 }
 
@@ -362,6 +376,12 @@ static void run(const PageState *state, Action action)
     case ACTION_HOME:
         nav_home();
         break;
+    case ACTION_RESET_SETTINGS:
+        services_reset_settings();
+        store_reset_preferences();
+        shell_apply_options();
+        notice_show(tr("Ajustes restablecidos"));
+        break;
     case ACTION_SCREEN_OFF:
         shell_screen_off();
         break;
@@ -424,4 +444,5 @@ static void actions_draw(const PageState *state, const PageView *view, Canvas *c
 const PageClass SHEET_ACTIONS = {row_actions_enter, actions_prepare, actions_input, actions_draw};
 const PageClass SHEET_PLAYING = {playing_actions_enter, actions_prepare, actions_input,
                                  actions_draw};
+const PageClass SHEET_RESET = {reset_enter, actions_prepare, actions_input, actions_draw};
 const PageClass SHEET_POWER = {power_enter, actions_prepare, actions_input, actions_draw};
