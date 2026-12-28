@@ -13,10 +13,12 @@ add_library(corintia_app STATIC
     page_home.c
     page_now_playing.c
     page_settings.c
+    page_track_info.c
     services.c
     sheet.c
     sheet_actions.c
     sheet_letters.c
+    sheet_seek.c
     text.c)
 target_include_directories(corintia_app PUBLIC include)
 target_compile_definitions(corintia_app PUBLIC CORINTIA_VERSION="${ECHO_FIRMWARE_VERSION}")

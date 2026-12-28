@@ -64,11 +64,13 @@ extern const PageClass PAGE_HOME;
 extern const PageClass PAGE_BROWSE;
 extern const PageClass PAGE_NOW_PLAYING;
 extern const PageClass PAGE_SETTINGS;
+extern const PageClass PAGE_TRACK_INFO; /* subject: numero de pista */
 /* Hojas. */
 extern const PageClass SHEET_LETTERS;
 extern const PageClass SHEET_ACTIONS;
 extern const PageClass SHEET_PLAYING;
 extern const PageClass SHEET_POWER;
+extern const PageClass SHEET_SEEK;
 
 /* Abre la lista `query` con el cursor en `position`. */
 void browse_open(BrowseQuery query, int position);

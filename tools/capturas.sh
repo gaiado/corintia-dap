@@ -17,15 +17,17 @@ PAGES=(
   "03-albumes=cw,play"
   "04-pistas=cw,cw,play"
   "05-acciones=cw,cw,play,cw,cw,cw,play:long"
-  "06-letras=cw,cw,play,play:long,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
-  "07-salto-a-letra=cw,cw,play,play:long,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
+  "06-letras=cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
+  "07-salto-a-letra=cw,cw,play,play:long,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
   "08-reproduciendo=cw,play,play,play"
   "09-en-pausa=cw,play,play,play,play"
   "10-lista-de-lo-que-suena=cw,play,play,play,cw"
   "11-acciones-reproduciendo=cw,play,play,play,play:long"
-  "12-volumen=volup,volup"
-  "13-energia=power:long"
-  "14-configurar=ccw,play,cw"
+  "12-posicion=cw,play,play,play,play:long,play,cw,cw"
+  "13-informacion=cw,cw,play,play:long,cw,cw,cw,cw,cw,play"
+  "14-volumen=volup,volup"
+  "15-energia=power:long"
+  "16-configurar=ccw,play,cw"
 )
 
 names=()
@@ -52,7 +54,7 @@ source, target, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
 images = [Image.open(source / f"{name}.bmp").convert("RGB") for name in names]
 for name, image in zip(names, images):
     image.save(target / f"{name}.png")
-columns, gap = 7, 8
+columns, gap = 8, 8
 width, height = images[0].size
 rows = (len(images) + columns - 1) // columns
 sheet = Image.new("RGB", (columns * (width + gap) + gap, rows * (height + gap) + gap), (70, 70, 70))

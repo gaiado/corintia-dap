@@ -18,6 +18,8 @@ typedef enum Action {
     ACTION_REPEAT,
     ACTION_OPEN_ALBUM,
     ACTION_OPEN_ARTIST,
+    ACTION_TRACK_INFO,
+    ACTION_SEEK,
     ACTION_LETTERS,
     ACTION_NOW_PLAYING,
     ACTION_HOME,
@@ -62,6 +64,8 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_REPEAT] = "Repetir",
         [ACTION_OPEN_ALBUM] = "Ver el álbum",
         [ACTION_OPEN_ARTIST] = "Ver el artista",
+        [ACTION_TRACK_INFO] = "Información",
+        [ACTION_SEEK] = "Ir a una posición…",
         [ACTION_LETTERS] = "Ir a la letra…",
         [ACTION_NOW_PLAYING] = "Ir a Reproduciendo",
         [ACTION_HOME] = "Ir a Inicio",
@@ -113,6 +117,7 @@ static void row_actions_enter(PageState *state)
         add(ACTION_ADD_TO_QUEUE);
         add(ACTION_OPEN_ALBUM);
         add(ACTION_OPEN_ARTIST);
+        add(ACTION_TRACK_INFO);
     } else {
         add(ACTION_PLAY_SHUFFLED);
     }
@@ -130,10 +135,12 @@ static void playing_actions_enter(PageState *state)
     sheet.item = (BrowseItem){BROWSE_ITEM_TRACK, LIBRARY_TRACKS, status.playback.track};
     text_copy(sheet.title, sizeof sheet.title,
               media_track(status.playback.track, &track) ? track.title : "Reproduciendo");
+    add(ACTION_SEEK);
     add(ACTION_SHUFFLE);
     add(ACTION_REPEAT);
     add(ACTION_OPEN_ALBUM);
     add(ACTION_OPEN_ARTIST);
+    add(ACTION_TRACK_INFO);
     add_endings(true);
     list_reset(&state->list, MODEL);
 }
@@ -226,6 +233,12 @@ static void run(const PageState *state, Action action)
     case ACTION_OPEN_ALBUM:
     case ACTION_OPEN_ARTIST:
         open_related(action);
+        break;
+    case ACTION_TRACK_INFO:
+        nav_push(&PAGE_TRACK_INFO, (PageState){.subject = sheet.item.index});
+        break;
+    case ACTION_SEEK:
+        nav_open_sheet(&SHEET_SEEK, (PageState){0});
         break;
     case ACTION_LETTERS:
         nav_open_sheet(&SHEET_LETTERS, *state);

@@ -41,8 +41,8 @@ biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
 | Aplicación | `app.c` | Arranque, reparto de gestos, cuándo se repinta |
 | Servicios | `services.c`, `media.c` | Única puerta al motor: ajustes, biblioteca, reproductor, carátulas |
 | Navegación | `nav.c`, `page.h` | Pila de páginas y hoja superpuesta; cada nivel recuerda su cursor |
-| Páginas | `page_*.c` | Inicio, listas de la biblioteca, Reproduciendo, Configurar |
-| Hojas | `sheet*.c` | Acciones, índice de letras, energía |
+| Páginas | `page_*.c` | Inicio, listas de la biblioteca, Reproduciendo, información de pista, Configurar |
+| Hojas | `sheet*.c` | Acciones, índice de letras, ir a una posición, energía |
 | Componentes | `list.c`, `chrome.c`, `notice.c` | Lista, cabecera y pie, avisos y volumen |
 | Dibujo | `draw.c`, `theme.h` | Primitivas y el sistema de medidas y colores |
 | Generado | `fonts.c`, `icons.c` | Tipografía Inter e iconos; salen de `tools/build_assets.py` |

@@ -40,6 +40,10 @@ static struct {
 
 void now_playing_open(void)
 {
+    if (nav_shows(&PAGE_NOW_PLAYING)) {
+        nav_close_sheet();
+        return;
+    }
     nav_home();
     nav_push(&PAGE_NOW_PLAYING, (PageState){0});
 }
