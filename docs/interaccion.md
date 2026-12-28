@@ -194,7 +194,7 @@ veinte pasos de rueda. Ahora tiene dos niveles, como las preferencias de KDE:
 
 | Categoría | Dentro |
 |---|---|
-| Sonido | Ganancia, Salida, Igualar volumen, Balance, Filtro del DAC, Ecualizador |
+| Sonido | Ganancia, Igualar volumen, Balance, Filtro del DAC, Ecualizador |
 | Bluetooth | Abre su página directamente |
 | Pantalla y energía | Esquema claro, Brillo, Apagar la pantalla, Pantalla de reposo, Apagado automático y la barra superior |
 | Listas | Circulares, Carátulas, Índice al girar rápido, Giro rápido más fácil |

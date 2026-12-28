@@ -19,7 +19,6 @@
 typedef enum Setting {
     SETTING_NONE, /* cero: en `subject`, que no se esta moviendo ningun deslizador */
     SETTING_GAIN,
-    SETTING_OUTPUT,
     SETTING_REPLAY_GAIN,
     SETTING_BALANCE,
     SETTING_FILTER,
@@ -65,7 +64,6 @@ typedef struct SettingRow {
 
 static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_GAIN] = {ROW_SIMPLE, "Ganancia"},
-    [SETTING_OUTPUT] = {ROW_SIMPLE, "Salida"},
     [SETTING_REPLAY_GAIN] = {ROW_SIMPLE, "Igualar volumen"},
     [SETTING_BALANCE] = {ROW_SLIDER, "Balance"},
     [SETTING_FILTER] = {ROW_SIMPLE, "Filtro del DAC"},
@@ -130,8 +128,8 @@ typedef struct GroupInfo {
 static const GroupInfo GROUPS[GROUP_COUNT] = {
     [GROUP_SOUND] = {"Sonido",
                      ICON_VOLUME,
-                     {SETTING_GAIN, SETTING_OUTPUT, SETTING_REPLAY_GAIN, SETTING_BALANCE,
-                      SETTING_FILTER, SETTING_EQUALIZER}},
+                     {SETTING_GAIN, SETTING_REPLAY_GAIN, SETTING_BALANCE, SETTING_FILTER,
+                      SETTING_EQUALIZER}},
     [GROUP_BLUETOOTH] = {"Bluetooth", ICON_BLUETOOTH, {SETTING_NONE}},
     [GROUP_SCREEN] = {"Pantalla y energía",
                       ICON_SUN,
@@ -189,16 +187,12 @@ static void value_text(Setting setting, char *text, size_t capacity)
 {
     static const char *const REPLAY_GAIN[] = {"No", "Por pista", "Por álbum"};
     static const char *const GAIN[] = {"Baja", "Alta"};
-    static const char *const OUTPUT[] = {"Automática", "3,5 mm", "4,4 mm"};
     enum {
         SECONDS_PER_MINUTE = 60
     };
     switch (setting) {
     case SETTING_GAIN:
         text_copy(text, capacity, tr(GAIN[settings()->gain % GAIN_LEVEL_COUNT]));
-        break;
-    case SETTING_OUTPUT:
-        text_copy(text, capacity, tr(OUTPUT[settings()->output % OUTPUT_JACK_COUNT]));
         break;
     case SETTING_REPLAY_GAIN:
         text_copy(text, capacity,
@@ -479,9 +473,6 @@ static void change(Setting setting)
         break;
     case SETTING_GAIN:
         now->gain = (GainLevel)((now->gain + 1) % GAIN_LEVEL_COUNT);
-        break;
-    case SETTING_OUTPUT:
-        now->output = (OutputJack)((now->output + 1) % OUTPUT_JACK_COUNT);
         break;
     case SETTING_REPLAY_GAIN:
         now->options[OPTION_REPLAY_GAIN] =
