@@ -18,6 +18,7 @@ typedef enum Action {
     ACTION_REPEAT,
     ACTION_OPEN_ALBUM,
     ACTION_OPEN_ARTIST,
+    ACTION_FAVORITE,
     ACTION_TRACK_INFO,
     ACTION_SEEK,
     ACTION_LETTERS,
@@ -32,6 +33,7 @@ static struct {
     Action actions[SHEET_MAX_ROWS];
     int count;
     BrowseItem item;
+    uint16_t album; /* el album al que se refiere «favoritas» */
     char title[PAGE_TITLE_BYTES];
 } sheet;
 
@@ -64,6 +66,7 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_REPEAT] = "Repetir",
         [ACTION_OPEN_ALBUM] = "Ver el álbum",
         [ACTION_OPEN_ARTIST] = "Ver el artista",
+        [ACTION_FAVORITE] = "Añadir a favoritas",
         [ACTION_TRACK_INFO] = "Información",
         [ACTION_SEEK] = "Ir a una posición…",
         [ACTION_LETTERS] = "Ir a la letra…",
@@ -85,6 +88,9 @@ static void action_row(const void *context, int index, Row *row)
     if (action == ACTION_SHUFFLE) {
         row->kind = ROW_TOGGLE;
         row->on = status.playback.shuffle != SHUFFLE_OFF;
+    } else if (action == ACTION_FAVORITE &&
+               favorites_store_contains_album(&services.favorites, sheet.album)) {
+        text_copy(row->label, sizeof row->label, "Quitar de favoritas");
     } else if (action == ACTION_REPEAT) {
         text_copy(row->value, sizeof row->value, repeat_name(status.playback.repeat));
     }
@@ -121,6 +127,10 @@ static void row_actions_enter(PageState *state)
     } else {
         add(ACTION_PLAY_SHUFFLED);
     }
+    if (sheet.item.kind == BROWSE_ITEM_ALBUM) {
+        sheet.album = sheet.item.index;
+        add(ACTION_FAVORITE);
+    }
     if (browse_has_letters(state->query.kind)) {
         add(ACTION_LETTERS);
     }
@@ -140,6 +150,8 @@ static void playing_actions_enter(PageState *state)
     add(ACTION_REPEAT);
     add(ACTION_OPEN_ALBUM);
     add(ACTION_OPEN_ARTIST);
+    sheet.album = track.album_index;
+    add(ACTION_FAVORITE);
     add(ACTION_TRACK_INFO);
     add_endings(true);
     list_reset(&state->list, MODEL);
@@ -233,6 +245,19 @@ static void run(const PageState *state, Action action)
     case ACTION_OPEN_ALBUM:
     case ACTION_OPEN_ARTIST:
         open_related(action);
+        break;
+    case ACTION_FAVORITE:
+        switch (favorites_store_toggle_album(&services.favorites, sheet.album).change) {
+        case FAVORITE_ADDED:
+            notice_show("Álbum añadido a favoritas");
+            break;
+        case FAVORITE_REMOVED:
+            notice_show("Álbum quitado de favoritas");
+            break;
+        case FAVORITE_FULL:
+            notice_show("Favoritas está llena");
+            break;
+        }
         break;
     case ACTION_TRACK_INFO:
         nav_push(&PAGE_TRACK_INFO, (PageState){.subject = sheet.item.index});

@@ -10,6 +10,7 @@ add_library(corintia_app STATIC
     nav.c
     notice.c
     page_browse.c
+    page_favorites.c
     page_home.c
     page_now_playing.c
     page_search.c
@@ -20,7 +21,8 @@ add_library(corintia_app STATIC
     sheet_actions.c
     sheet_letters.c
     sheet_seek.c
-    text.c)
+    text.c
+    theme.c)
 target_include_directories(corintia_app PUBLIC include)
 target_compile_definitions(corintia_app PUBLIC CORINTIA_VERSION="${ECHO_FIRMWARE_VERSION}")
 if(CMAKE_CROSSCOMPILING)

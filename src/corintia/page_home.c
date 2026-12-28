@@ -18,6 +18,7 @@ typedef enum HomeEntry {
     HOME_TRACKS,
     HOME_GENRES,
     HOME_PLAYLISTS,
+    HOME_FAVORITES,
     HOME_FILES,
     HOME_SHUFFLE_ALL,
     HOME_SETTINGS,
@@ -39,6 +40,7 @@ static const HomeRow ROWS[HOME_ENTRY_COUNT] = {
     [HOME_TRACKS] = {"Pistas", ICON_NOTE, BROWSE_ALL_SONGS, LIBRARY_TRACKS},
     [HOME_GENRES] = {"Géneros", ICON_TAG, BROWSE_GENRES, LIBRARY_GENRES},
     [HOME_PLAYLISTS] = {"Listas", ICON_LINES, BROWSE_PLAYLISTS, LIBRARY_PLAYLISTS},
+    [HOME_FAVORITES] = {"Favoritas", ICON_STAR, 0, 0},
     [HOME_FILES] = {"Archivos", ICON_FOLDER, BROWSE_FOLDER, LIBRARY_FOLDERS},
     [HOME_SHUFFLE_ALL] = {"Aleatorio", ICON_SHUFFLE, 0, 0},
     [HOME_SETTINGS] = {"Configurar", ICON_GEAR, 0, 0},
@@ -57,7 +59,7 @@ static int home_count(const void *context)
 
 static bool browses(HomeEntry entry)
 {
-    return entry >= HOME_ARTISTS && entry <= HOME_FILES;
+    return (entry >= HOME_ARTISTS && entry <= HOME_PLAYLISTS) || entry == HOME_FILES;
 }
 
 static void home_row(const void *context, int index, Row *row)
@@ -123,6 +125,9 @@ static void open_entry(HomeEntry entry)
             break;
         }
         now_playing_open();
+        break;
+    case HOME_FAVORITES:
+        nav_push(&PAGE_FAVORITES, (PageState){0});
         break;
     case HOME_SEARCH:
         nav_push(&PAGE_SEARCH, (PageState){0});

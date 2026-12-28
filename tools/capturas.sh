@@ -32,7 +32,14 @@ PAGES=(
   "18-configurar=ccw,play,cw,cw,cw,cw"
   "19-buscar=play,cw,cw,cw,cw,play,play"
   "20-buscar-resultados=play,cw,cw,cw,cw,play,play,ccw,play,cw,cw"
-  "21-sin-musica=VACIA"
+  "21-favorita=cw,cw,play,play:long,cw,cw,play"
+  "22-favoritas=cw,cw,play,play:long,cw,cw,play,power,cw,cw,cw,cw,play"
+  "23-claro-configurar=ccw,play,cw,cw,cw,cw,cw,play"
+  "24-claro-inicio=ccw,play,cw,cw,cw,cw,cw,play,power"
+  "25-claro-albumes=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play"
+  "26-claro-reproduciendo=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play,play"
+  "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:long"
+  "28-sin-musica=VACIA"
 )
 
 names=()
@@ -44,7 +51,7 @@ for page in "${PAGES[@]}"; do
   args=(--headless --no-clock --frames "$frames" --screenshot "$TMP/$name.bmp")
   [ -n "$keys" ] && args+=(--keys "$keys")
   # Cada captura empieza sin nada sonando, para que las teclas lleven siempre al mismo sitio.
-  rm -f "$ROOT/sim/data/system-grande/resume.bin" "$ROOT/sim/data/system-grande/upnext.bin"
+  (cd "$ROOT/sim/data/system-grande" 2>/dev/null && rm -f resume.bin upnext.bin settings.bin favorites.bin equalizer.bin) || true
   card=(grande)
   if [ "$keys" = "VACIA" ]; then
     mkdir -p "$TMP/vacia"; card=("$TMP/vacia"); args=(--headless --no-clock --frames 120 --screenshot "$TMP/$name.bmp")

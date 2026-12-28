@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdbool.h>
+
 #include "corintia/fonts.h"
 #include "gfx/color.h"
 #include "hal/display.h"
@@ -36,17 +38,36 @@ enum {
     ALPHA_SCRIM = 9
 };
 
-#define COLOR_VIEW COLOR_RGB(0x1b, 0x1e, 0x20)
-#define COLOR_HEADER COLOR_RGB(0x31, 0x36, 0x3b)
-#define COLOR_PANEL COLOR_RGB(0x2a, 0x2e, 0x32)
-#define COLOR_LINE COLOR_RGB(0x40, 0x46, 0x4c)
-#define COLOR_TEXT COLOR_RGB(0xfc, 0xfc, 0xfc)
-#define COLOR_DIM COLOR_RGB(0xa1, 0xa9, 0xb1)
-#define COLOR_OFF COLOR_RGB(0x56, 0x5c, 0x63)
-#define COLOR_ACCENT COLOR_RGB(0x3d, 0xae, 0xe9)
-#define COLOR_WARNING COLOR_RGB(0xf6, 0x74, 0x00)
-#define COLOR_ERROR COLOR_RGB(0xda, 0x44, 0x53)
+/* Colores: esquema Breeze oscuro o claro. Se leen de la paleta en uso. */
+typedef struct Palette {
+    Color view;   /* fondo de las listas */
+    Color header; /* cabecera y avisos */
+    Color panel;  /* pie y hojas */
+    Color line;   /* separadores */
+    Color text;
+    Color dim; /* texto secundario */
+    Color off; /* controles apagados y texto inactivo */
+    Color accent;
+    Color warning;
+    Color error;
+} Palette;
+
+extern const Palette *palette;
+void theme_use_light(bool light);
+
+#define COLOR_VIEW (palette->view)
+#define COLOR_HEADER (palette->header)
+#define COLOR_PANEL (palette->panel)
+#define COLOR_LINE (palette->line)
+#define COLOR_TEXT (palette->text)
+#define COLOR_DIM (palette->dim)
+#define COLOR_OFF (palette->off)
+#define COLOR_ACCENT (palette->accent)
+#define COLOR_WARNING (palette->warning)
+#define COLOR_ERROR (palette->error)
+/* Fijos en los dos esquemas: el velo y lo que se pinta sobre el. */
 #define COLOR_BLACK COLOR_RGB(0x00, 0x00, 0x00)
+#define COLOR_WHITE COLOR_RGB(0xfc, 0xfc, 0xfc)
 
 /* Los cuatro tamanos de texto del diseno. */
 #define FONT_SMALL (&FONT_CORINTIA_REGULAR_12)

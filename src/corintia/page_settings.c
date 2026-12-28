@@ -17,7 +17,9 @@ typedef enum Setting {
     SETTING_SOUND,
     SETTING_GAIN,
     SETTING_OUTPUT,
+    SETTING_EQUALIZER,
     SETTING_SCREEN,
+    SETTING_LIGHT,
     SETTING_BRIGHTNESS,
     SETTING_SCREEN_TIMEOUT,
     SETTING_AUTO_OFF,
@@ -41,7 +43,9 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_SOUND] = {ROW_SECTION, "Sonido"},
     [SETTING_GAIN] = {ROW_SIMPLE, "Ganancia"},
     [SETTING_OUTPUT] = {ROW_SIMPLE, "Salida"},
+    [SETTING_EQUALIZER] = {ROW_SIMPLE, "Ecualizador"},
     [SETTING_SCREEN] = {ROW_SECTION, "Pantalla y energía"},
+    [SETTING_LIGHT] = {ROW_TOGGLE, "Esquema claro"},
     [SETTING_BRIGHTNESS] = {ROW_SIMPLE, "Brillo"},
     [SETTING_SCREEN_TIMEOUT] = {ROW_SIMPLE, "Apagar la pantalla"},
     [SETTING_AUTO_OFF] = {ROW_SIMPLE, "Apagado automático"},
@@ -76,6 +80,8 @@ static void value_text(Setting setting, char *text, size_t capacity)
     static const char *const REPEAT[] = {"No", "Una pista", "Todo"};
     static const char *const GAIN[] = {"Baja", "Alta"};
     static const char *const OUTPUT[] = {"Automática", "3,5 mm", "4,4 mm"};
+    static const char *const EQUALIZER[] = {"Plano", "Retro", "Graves", "Heavy",
+                                            "Pop",   "Jazz",  "Único"};
     enum {
         SECONDS_PER_MINUTE = 60
     };
@@ -88,6 +94,12 @@ static void value_text(Setting setting, char *text, size_t capacity)
         break;
     case SETTING_OUTPUT:
         text_copy(text, capacity, OUTPUT[settings()->output % OUTPUT_JACK_COUNT]);
+        break;
+    case SETTING_EQUALIZER:
+        text_copy(text, capacity,
+                  services.equalizer.choice.preset < EQUALIZER_PRESET_CUSTOM
+                      ? EQUALIZER[services.equalizer.choice.preset]
+                      : "Propio");
         break;
     case SETTING_BRIGHTNESS:
         text_count(text, capacity, settings()->brightness, "", "");
@@ -121,7 +133,8 @@ static void settings_row(const void *context, int index, Row *row)
     (void)context;
     *row = row_blank(ROWS[index].kind);
     text_copy(row->label, sizeof row->label, ROWS[index].label);
-    row->on = index == SETTING_SHUFFLE && status.playback.shuffle != SHUFFLE_OFF;
+    row->on = index == SETTING_SHUFFLE ? status.playback.shuffle != SHUFFLE_OFF
+                                       : settings()->options[OPTION_THEME] == THEME_LIGHT;
     value_text((Setting)index, row->value, sizeof row->value);
 }
 
@@ -136,12 +149,6 @@ static void settings_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     list_prepare(&view->list, &state->list, MODEL, area);
-}
-
-static void apply(void)
-{
-    settings_store_apply_hardware(settings());
-    (void)settings_store_save(&services.settings);
 }
 
 static void change(Setting setting)
@@ -160,6 +167,17 @@ static void change(Setting setting)
     case SETTING_RESCAN:
         shell_rescan();
         return;
+    case SETTING_EQUALIZER:
+        /* Solo los ajustes de fabrica; las curvas propias y de archivo quedan para despues. */
+        services.equalizer.choice.preset =
+            (EqualizerPreset)((services.equalizer.choice.preset + 1) % EQUALIZER_PRESET_CUSTOM);
+        (void)equalizer_store_apply(&services.equalizer);
+        (void)equalizer_store_save(&services.equalizer);
+        return;
+    case SETTING_LIGHT:
+        now->options[OPTION_THEME] =
+            now->options[OPTION_THEME] == THEME_LIGHT ? THEME_DARK : THEME_LIGHT;
+        break;
     case SETTING_GAIN:
         now->gain = (GainLevel)((now->gain + 1) % GAIN_LEVEL_COUNT);
         break;
@@ -180,7 +198,7 @@ static void change(Setting setting)
     default:
         return;
     }
-    apply();
+    services_apply_settings();
 }
 
 static void settings_input(PageState *state, InputAction action)

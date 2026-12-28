@@ -56,12 +56,12 @@ static void album_row(BrowseItem item, Row *row)
     }
 }
 
-static void track_row(const PageState *state, BrowseItem item, Row *row)
+static void track_row(BrowseKind kind, BrowseItem item, Row *row)
 {
     row->playing = status.playback.has_track && status.playback.track == item.index;
     text_copy(row->value, sizeof row->value, row->detail);
     row->detail[0] = '\0';
-    if (tracks_show_artist(state->query.kind)) {
+    if (tracks_show_artist(kind)) {
         TrackText track;
         row->kind = ROW_DOUBLE;
         if (media_track(item.index, &track)) {
@@ -70,14 +70,11 @@ static void track_row(const PageState *state, BrowseItem item, Row *row)
     }
 }
 
-static void browse_row(const void *context, int index, Row *row)
+void browse_fill_row(BrowseQuery query, BrowseItem item, Row *row)
 {
-    const PageState *state = context;
-    BrowseItem item;
     *row = row_blank(ROW_SIMPLE);
-    if (!browse_item(library(), state->query, (uint32_t)index, &item) ||
-        !browse_item_text(
-            library(), state->query, item,
+    if (!browse_item_text(
+            library(), query, item,
             (BrowseText){row->label, sizeof row->label, row->detail, sizeof row->detail})) {
         return;
     }
@@ -86,7 +83,17 @@ static void browse_row(const void *context, int index, Row *row)
     if (item.kind == BROWSE_ITEM_ALBUM) {
         album_row(item, row);
     } else if (item.kind == BROWSE_ITEM_TRACK) {
-        track_row(state, item, row);
+        track_row(query.kind, item, row);
+    }
+}
+
+static void browse_row(const void *context, int index, Row *row)
+{
+    const PageState *state = context;
+    BrowseItem item;
+    *row = row_blank(ROW_SIMPLE);
+    if (browse_item(library(), state->query, (uint32_t)index, &item)) {
+        browse_fill_row(state->query, item, row);
     }
 }
 

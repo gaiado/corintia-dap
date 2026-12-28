@@ -6,6 +6,7 @@
 #include "engine/clock_store.h"
 #include "engine/cover_cache.h"
 #include "engine/equalizer_store.h"
+#include "engine/favorites_store.h"
 #include "engine/library_store.h"
 #include "engine/player.h"
 #include "engine/settings_store.h"
@@ -20,6 +21,7 @@ typedef struct Services {
     LibraryStore library;
     Player player;
     CoverCache covers;
+    FavoritesStore favorites;
 } Services;
 
 /* Lo que la cabecera muestra en todas las paginas; se lee una vez por fotograma. */
@@ -39,6 +41,8 @@ void services_start(void);
 void services_step(void);
 void services_stop(void);
 void services_refresh_status(void);
+/* Aplica y guarda los ajustes despues de cambiarlos. */
+void services_apply_settings(void);
 /* Vuelve a leer la tarjeta. Cierra la biblioteca; despues hay que llamar a services_start. */
 void services_rescan(void (*tracks)(uint32_t files, uint32_t tracks),
                      void (*covers)(uint32_t done, uint32_t total));

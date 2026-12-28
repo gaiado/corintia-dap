@@ -137,7 +137,7 @@ static void draw_cover(Canvas *canvas)
                       COVER_TOP + (COVER_LARGE - PAUSE_BADGE) / 2, PAUSE_BADGE, PAUSE_BADGE};
         canvas_blend_rect(canvas, badge, COLOR_BLACK, ALPHA_SCRIM + 2);
         draw_icon(canvas, ICON_PAUSE, badge.x + (PAUSE_BADGE - ICON_SIZE) / 2,
-                  badge.y + (PAUSE_BADGE - ICON_SIZE) / 2, COLOR_TEXT);
+                  badge.y + (PAUSE_BADGE - ICON_SIZE) / 2, COLOR_WHITE);
     }
 }
 

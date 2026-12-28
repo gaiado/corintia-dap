@@ -62,6 +62,7 @@ void nav_draw(Canvas *canvas);
 /* Paginas. */
 extern const PageClass PAGE_HOME;
 extern const PageClass PAGE_BROWSE;
+extern const PageClass PAGE_FAVORITES;
 extern const PageClass PAGE_NOW_PLAYING;
 extern const PageClass PAGE_SEARCH;
 extern const PageClass PAGE_SETTINGS;
@@ -75,6 +76,8 @@ extern const PageClass SHEET_SEEK;
 
 /* Abre la lista `query` con el cursor en `position`. */
 void browse_open(BrowseQuery query, int position);
+/* Rellena la fila de un elemento de la biblioteca, igual en todas las paginas. */
+void browse_fill_row(BrowseQuery query, BrowseItem item, Row *row);
 /* true si la lista esta ordenada por nombre y admite el indice de letras. */
 bool browse_has_letters(BrowseKind kind);
 /* Abre Reproduciendo, sin apilarla dos veces. */

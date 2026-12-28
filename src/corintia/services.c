@@ -1,5 +1,7 @@
 #include "corintia/services.h"
 
+#include "corintia/theme.h"
+
 #include <stddef.h>
 
 #include "core/i18n.h"
@@ -35,6 +37,8 @@ ECHO_STARTUP_CODE void services_start(void)
     settings_store_apply_hardware(&services.settings.settings);
     equalizer_store_apply(&services.equalizer);
     cover_cache_open(&services.covers, library());
+    favorites_store_load(&services.favorites, library());
+    theme_use_light(services.settings.settings.options[OPTION_THEME] == THEME_LIGHT);
     services_refresh_status();
 }
 
@@ -45,6 +49,14 @@ void services_step(void)
     services.now_ms = hal_clock_milliseconds();
     player_update(&services.player, services.now_ms);
     clock_store_step(&services.clock, services.now_ms);
+}
+
+void services_apply_settings(void)
+{
+    Settings *settings = &services.settings.settings;
+    theme_use_light(settings->options[OPTION_THEME] == THEME_LIGHT);
+    settings_store_apply_hardware(settings);
+    (void)settings_store_save(&services.settings);
 }
 
 void services_stop(void)

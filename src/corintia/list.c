@@ -145,7 +145,7 @@ static void draw_toggle(Canvas *canvas, int right, int top, bool on)
                   TOGGLE_HEIGHT};
     canvas_fill_rect(canvas, track, on ? COLOR_ACCENT : COLOR_OFF);
     int knob = on ? track.x + TOGGLE_WIDTH - TOGGLE_KNOB - 2 : track.x + 2;
-    canvas_fill_rect(canvas, (Rect){knob, track.y + 2, TOGGLE_KNOB, TOGGLE_KNOB}, COLOR_TEXT);
+    canvas_fill_rect(canvas, (Rect){knob, track.y + 2, TOGGLE_KNOB, TOGGLE_KNOB}, COLOR_WHITE);
 }
 
 static void draw_cover(Canvas *canvas, const Row *row, int slot, int x, int top)
