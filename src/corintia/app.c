@@ -513,6 +513,7 @@ void app_step(void)
 {
     services_step();
     read_input();
+    services_use_clock(!app.asleep);
     if (app.rescan_wanted) {
         rescan();
     }

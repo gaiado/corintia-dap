@@ -14,6 +14,7 @@
 #include "hal/clock.h"
 #include "hal/language.h"
 #include "hal/power.h"
+#include "hal/system.h"
 
 Services services;
 Status status;
@@ -99,11 +100,26 @@ void services_refresh_status(void)
     }
 }
 
+enum {
+    FAST_CLOCK_MHZ = 200, /* los valores que usa NeoDial */
+    IDLE_CLOCK_MHZ = 96
+};
+
+void services_use_clock(bool fast)
+{
+    uint32_t wanted = fast ? FAST_CLOCK_MHZ : IDLE_CLOCK_MHZ;
+    hal_audio_allow_slow_clock(!fast);
+    if (hal_audio_status().idle && hal_system_clock_mhz() != wanted) {
+        (void)hal_system_set_clock_mhz(wanted);
+    }
+}
+
 void services_rescan(void (*tracks)(uint32_t files, uint32_t tracks),
                      void (*covers)(uint32_t done, uint32_t total))
 {
     player_release_output(&services.player);
     cover_cache_close(&services.covers);
     library_store_close(&services.library);
+    services_use_clock(true);
     (void)library_rescan_run((RescanProgress){tracks, covers});
 }

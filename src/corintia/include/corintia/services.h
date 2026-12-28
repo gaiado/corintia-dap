@@ -46,6 +46,10 @@ void services_refresh_status(void);
 /* Aplica y guarda los ajustes despues de cambiarlos. */
 void services_apply_settings(void);
 /* Vuelve a leer la tarjeta. Cierra la biblioteca; despues hay que llamar a services_start. */
+/* Velocidad del procesador. El aparato arranca despacio y el audio la sube al sonar; sin
+ * musica hay que pedirla: rapida con la pantalla encendida o al leer la tarjeta, lenta a
+ * oscuras. Mientras suena algo manda el audio y no se toca. */
+void services_use_clock(bool fast);
 void services_rescan(void (*tracks)(uint32_t files, uint32_t tracks),
                      void (*covers)(uint32_t done, uint32_t total));
 
