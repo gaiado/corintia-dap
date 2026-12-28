@@ -223,6 +223,11 @@ def track_end(p):
     p.line((12.4, 3.4), (12.4, 12.6))
 
 
+def track_start(p):
+    p.polygon((13, 3.2), (5.6, 8), (13, 12.8))
+    p.line((3.6, 3.4), (3.6, 12.6))
+
+
 def close(p):
     p.line((4, 4), (12, 12))
     p.line((12, 4), (4, 12))
@@ -240,7 +245,7 @@ ICONS = [
     ("pause", pause), ("check", check), ("volume", volume), ("usb", usb),
     ("warning", warning), ("bluetooth", bluetooth), ("repeat", repeat), ("back", back),
     ("forward", forward), ("bars", bars), ("power", power), ("moon", moon),
-    ("track_end", track_end), ("close", close), ("more", more),
+    ("track_end", track_end), ("close", close), ("more", more), ("track_start", track_start),
 ]
 
 
