@@ -12,6 +12,7 @@ enum {
     RECENT_COUNT_AT = 10,
     TRACK_COUNT_AT = 11,
     OPTIONS_AT = 12, /* un bit por opcion que no esta como viene de fabrica */
+    CHOICES_AT = 13, /* dos bits por eleccion */
     PINS_AT = 16,
     PIN_BYTES = 6,
     RECENTS_AT = PINS_AT + STORE_PIN_CAPACITY * PIN_BYTES,
@@ -33,8 +34,20 @@ static const bool DEFAULTS[STORE_OPTION_COUNT] = {
     [STORE_WRAP_LISTS] = true,           [STORE_LIST_COVERS] = true,
     [STORE_REST_SCREEN] = false,         [STORE_FAST_INDEX] = true,
     [STORE_OK_PAUSES_ASLEEP] = false,    [STORE_EASY_FAST_SPIN] = false,
-    [STORE_WHEEL_LOCKED_ASLEEP] = false, [STORE_ONE_HAND] = true,
-    [STORE_QUICK_ACTIONS] = false,
+    [STORE_WHEEL_LOCKED_ASLEEP] = false,
+};
+
+enum {
+    CHOICE_BITS = 2,
+    CHOICE_MASK = (1 << CHOICE_BITS) - 1
+};
+
+/* Cuantos valores admite cada eleccion; lo que no quepa se toma como de fabrica. */
+static const uint8_t CHOICE_VALUES[STORE_CHOICE_COUNT] = {
+    [STORE_BACK_GESTURE] = 2,
+    [STORE_ACTIONS_GESTURE] = 2,
+    [STORE_HOLD_TIME] = 3,
+    [STORE_ACTIONS_WAIT] = 3,
 };
 
 static void put16(uint8_t *bytes, uint16_t value)
@@ -67,6 +80,9 @@ static void save(void)
     bytes[WELCOMED_AT] = store.welcomed;
     for (int option = 0; option < STORE_OPTION_COUNT; option++) {
         bytes[OPTIONS_AT] |= (uint8_t)((store.options[option] != DEFAULTS[option]) << option);
+    }
+    for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
+        bytes[CHOICES_AT] |= (uint8_t)(store.choices[choice] << choice * CHOICE_BITS);
     }
     bytes[PIN_COUNT_AT] = store.pin_count;
     bytes[RECENT_COUNT_AT] = store.recent_count;
@@ -107,6 +123,14 @@ void store_load(void)
     for (int option = 0; option < STORE_OPTION_COUNT; option++) {
         store.options[option] = DEFAULTS[option] != ((bytes[OPTIONS_AT] >> option & 1) != 0);
     }
+    for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
+        uint8_t value = bytes[CHOICES_AT] >> choice * CHOICE_BITS & CHOICE_MASK;
+        store.choices[choice] = value < CHOICE_VALUES[choice] ? value : 0;
+    }
+    /* Atras y acciones nunca los dos en Power, aunque el archivo lo diga. */
+    if (store.choices[STORE_BACK_GESTURE] != 0 && store.choices[STORE_ACTIONS_GESTURE] != 0) {
+        store.choices[STORE_ACTIONS_GESTURE] = 0;
+    }
     if (get32(bytes + FINGERPRINT_AT) != library_fingerprint(library()) ||
         bytes[PIN_COUNT_AT] > STORE_PIN_CAPACITY ||
         bytes[RECENT_COUNT_AT] > STORE_RECENT_CAPACITY ||
@@ -134,6 +158,12 @@ void store_load(void)
 void store_set_welcomed(void)
 {
     store.welcomed = true;
+    save();
+}
+
+void store_set_choice(StoreChoice choice, uint8_t value)
+{
+    store.choices[choice] = value < CHOICE_VALUES[choice] ? value : 0;
     save();
 }
 

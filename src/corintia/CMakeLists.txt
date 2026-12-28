@@ -25,6 +25,7 @@ add_library(corintia_app STATIC
     page_track_info.c
     services.c
     sheet.c
+    controls.c
     store.c
     strings_en.c
     sheet_actions.c

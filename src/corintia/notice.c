@@ -1,4 +1,5 @@
 #include "corintia/notice.h"
+#include "corintia/controls.h"
 #include "corintia/lang.h"
 
 #include <stddef.h>
@@ -8,6 +9,10 @@
 #include "corintia/services.h"
 #include "corintia/theme.h"
 #include "settings/settings.h"
+
+enum {
+    HINT_BYTES = 32
+};
 
 enum {
     NOTICE_BYTES = 64,
@@ -99,8 +104,9 @@ void notice_draw(Canvas *canvas)
     if (notice.kind == NOTICE_UNDO) {
         int top = draw_centred_top(FONT_SMALL, FOOTER_TOP, FOOTER_HEIGHT);
         draw_text(canvas, FONT_SMALL, COLOR_TEXT, MARGIN, top, tr("Cola nueva"));
-        draw_text_right(canvas, FONT_SMALL, COLOR_ACCENT, SCREEN_WIDTH - MARGIN, top,
-                        tr("Mantén OK: deshacer"));
+        char hint[HINT_BYTES];
+        controls_actions_hint(hint, sizeof hint, tr(": deshacer"));
+        draw_text_right(canvas, FONT_SMALL, COLOR_ACCENT, SCREEN_WIDTH - MARGIN, top, hint);
         return;
     }
     draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, MARGIN,

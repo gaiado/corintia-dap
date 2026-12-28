@@ -10,11 +10,6 @@
 /* Convierte las teclas del aparato en los gestos de Corintia.
  * Adaptado de src/neodial/input.c de NeoDial (GPL-3.0-or-later). */
 enum {
-    INPUT_OK_HOLD_MS = 400, /* mantener OK: atras (una mano) o acciones (clasico) */
-    /* Seguir manteniendo OK: acciones (una mano). Lejos del primer escalon a proposito:
-     * entre los dos queda mas de un segundo para soltar y volver atras sin apuntar. */
-    INPUT_OK_LONG_MS = 1800,
-    INPUT_OK_QUICK_LONG_MS = 1100, /* lo mismo con la opcion de acciones mas rapidas */
     INPUT_POWER_HOLD_MS = 1000,
     INPUT_VOLUME_HOLD_MS = 700,
     /* Giro rapido: tantos pasos seguidos dentro de la ventana. De fabrica hace falta
@@ -29,8 +24,8 @@ enum {
 typedef enum InputKind {
     INPUT_TURN,       /* rueda: direction -1 o 1; fast si se gira rapido */
     INPUT_OK,         /* abrir o reproducir */
-    INPUT_ACTIONS,    /* mantener OK (clasico) o seguir manteniendolo (una mano) */
-    INPUT_HOLDING,    /* una mano: OK lleva mantenido lo justo; soltar ahora es atras */
+    INPUT_ACTIONS,    /* mantener OK, seguir manteniendolo o toque de Power, segun se elija */
+    INPUT_HOLDING,    /* OK lleva mantenido lo justo: soltar ahora es atras; seguir, acciones */
     INPUT_BACK,       /* toque de Power, o soltar OK tras mantenerlo (soft) */
     INPUT_POWER_MENU, /* mantener Power */
     INPUT_VOLUME,     /* toque de Vol+ o Vol-: direction 1 o -1 */
@@ -45,6 +40,17 @@ typedef struct InputAction {
     uint32_t time_ms;
 } InputAction;
 
+/* Lo que hace OK al mantenerlo y Power al tocarlo; lo elige el usuario (controls.h).
+ * Con atras y acciones los dos en OK hay dos escalones: pasado hold_ms, soltar es atras;
+ * pasado wait_ms sin soltar, salen las acciones. Con uno solo en OK, sale al llegar a
+ * hold_ms sin esperar a soltar, y el otro va en el toque de Power. */
+typedef struct InputGestures {
+    bool back_on_hold;
+    bool actions_on_hold;
+    uint16_t hold_ms;
+    uint16_t wait_ms;
+} InputGestures;
+
 typedef struct Input {
     KeyTracker keys;
     WheelSpeed wheel;
@@ -52,9 +58,8 @@ typedef struct Input {
     bool side_held;
     int side_direction;
     uint32_t side_down_ms;
-    bool one_hand;
+    InputGestures gestures;
     bool ok_down;
-    uint16_t ok_long_ms;
     uint8_t ok_stage; /* escalones ya anunciados mientras OK sigue pulsado */
     uint32_t ok_down_ms;
     InputAction pending[INPUT_PENDING];
@@ -64,11 +69,7 @@ typedef struct Input {
 void input_init(Input *input);
 /* Si el giro rapido salta con menos pasos seguidos. */
 void input_set_easy_fast(Input *input, bool easy);
-/* Una mano: mantener OK es atras y seguir manteniendolo, acciones. Si no, mantener OK es
- * acciones y atras solo esta en Power. */
-void input_set_one_hand(Input *input, bool one_hand);
-/* Si las acciones salen manteniendo OK menos tiempo (y queda menos margen para atras). */
-void input_set_quick_actions(Input *input, bool quick);
+void input_set_gestures(Input *input, InputGestures gestures);
 void input_key(Input *input, HalKeyTransition transition);
 void input_update(Input *input, uint32_t now_ms);
 bool input_next(Input *input, InputAction *action);

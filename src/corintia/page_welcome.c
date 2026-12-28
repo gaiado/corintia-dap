@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "corintia/chrome.h"
+#include "corintia/controls.h"
 #include "corintia/draw.h"
 #include "corintia/lang.h"
 #include "corintia/page.h"
@@ -21,18 +22,22 @@ static const Gesture GESTURES[] = {
     {"Vol + y −", "volumen"},     {"Mantener Vol", "cambia de pista"},
 };
 
-/* Las dos filas que cambian cuando atras no va en OK (Configurar > Atras manteniendo OK). */
+/* Las dos filas que dependen de lo elegido en Configurar > Controles. */
 enum {
-    FIRST_CLASSIC = 3
+    HOLD_ROW = 3,
+    OTHER_ROW = 4
 };
-static const Gesture CLASSIC[] = {{"Mantener OK", "más acciones"}, {"Power", "vuelve atrás"}};
 
 static Gesture gesture_at(int index)
 {
-    int classic = index - FIRST_CLASSIC;
-    bool swapped = !store.options[STORE_ONE_HAND] && classic >= 0 &&
-                   classic < (int)(sizeof CLASSIC / sizeof CLASSIC[0]);
-    return swapped ? CLASSIC[classic] : GESTURES[index];
+    bool back_on_hold = controls_back() == CONTROL_HOLD_OK;
+    if (index == HOLD_ROW) {
+        return (Gesture){"Mantener OK", back_on_hold ? "vuelve atrás" : "acciones"};
+    }
+    if (index == OTHER_ROW && !controls_ladder()) {
+        return (Gesture){"Power", back_on_hold ? "acciones" : "vuelve atrás"};
+    }
+    return GESTURES[index];
 }
 
 enum {

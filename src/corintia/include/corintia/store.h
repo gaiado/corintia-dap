@@ -24,14 +24,23 @@ typedef enum StoreOption {
     STORE_OK_PAUSES_ASLEEP,    /* con la pantalla apagada, OK pausa sin encenderla */
     STORE_EASY_FAST_SPIN,      /* el giro rapido salta con menos pasos de rueda */
     STORE_WHEEL_LOCKED_ASLEEP, /* con la pantalla apagada, la rueda no hace nada */
-    STORE_ONE_HAND,            /* mantener OK es atras; seguir manteniendolo, acciones */
-    STORE_QUICK_ACTIONS,       /* las acciones salen manteniendo OK menos tiempo */
     STORE_OPTION_COUNT
 } StoreOption;
+
+/* Preferencias con mas de dos valores. Cada una guarda un numero pequeno; el cero es
+ * como viene de fabrica. Lo que significan esta en controls.h. */
+typedef enum StoreChoice {
+    STORE_BACK_GESTURE,
+    STORE_ACTIONS_GESTURE,
+    STORE_HOLD_TIME,
+    STORE_ACTIONS_WAIT,
+    STORE_CHOICE_COUNT
+} StoreChoice;
 
 typedef struct Store {
     bool welcomed;
     bool options[STORE_OPTION_COUNT];
+    uint8_t choices[STORE_CHOICE_COUNT];
     uint8_t pin_count;
     uint8_t recent_count;
     BrowseQuery pins[STORE_PIN_CAPACITY];
@@ -45,6 +54,7 @@ extern Store store;
 void store_load(void);
 void store_set_welcomed(void);
 void store_toggle_option(StoreOption option);
+void store_set_choice(StoreChoice choice, uint8_t value);
 bool store_pinned(BrowseQuery list);
 /* Ancla o desancla; false si ya no cabe ninguno mas. */
 bool store_toggle_pin(BrowseQuery list);

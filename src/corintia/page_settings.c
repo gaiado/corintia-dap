@@ -2,7 +2,9 @@
 
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
+#include "corintia/controls.h"
 #include "corintia/lang.h"
+#include "corintia/notice.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/shell.h"
@@ -35,8 +37,11 @@ typedef enum Setting {
     SETTING_LISTS,
     SETTING_WRAP,
     SETTING_COVERS,
-    SETTING_ONE_HAND,
-    SETTING_QUICK_ACTIONS,
+    SETTING_CONTROLS,
+    SETTING_BACK,
+    SETTING_ACTIONS,
+    SETTING_HOLD_TIME,
+    SETTING_ACTIONS_WAIT,
     SETTING_FAST_INDEX,
     SETTING_OK_ASLEEP,
     SETTING_EASY_FAST,
@@ -77,11 +82,14 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_REST] = {ROW_TOGGLE, "Pantalla de reposo"},
     [SETTING_AUTO_OFF] = {ROW_SIMPLE, "Apagado automático"},
     [SETTING_CLOCK] = {ROW_SIMPLE, "Fecha y hora"},
-    [SETTING_LISTS] = {ROW_SECTION, "Listas y controles"},
+    [SETTING_LISTS] = {ROW_SECTION, "Listas"},
     [SETTING_WRAP] = {ROW_TOGGLE, "Listas circulares"},
     [SETTING_COVERS] = {ROW_TOGGLE, "Carátulas en las listas"},
-    [SETTING_ONE_HAND] = {ROW_TOGGLE, "Atrás manteniendo OK"},
-    [SETTING_QUICK_ACTIONS] = {ROW_TOGGLE, "Acciones más rápidas"},
+    [SETTING_CONTROLS] = {ROW_SECTION, "Controles"},
+    [SETTING_BACK] = {ROW_SIMPLE, "Atrás"},
+    [SETTING_ACTIONS] = {ROW_SIMPLE, "Acciones"},
+    [SETTING_HOLD_TIME] = {ROW_SIMPLE, "Tiempo de mantener"},
+    [SETTING_ACTIONS_WAIT] = {ROW_SIMPLE, "Espera para acciones"},
     [SETTING_FAST_INDEX] = {ROW_TOGGLE, "Índice al girar rápido"},
     [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
     [SETTING_EASY_FAST] = {ROW_TOGGLE, "Giro rápido más fácil"},
@@ -154,6 +162,18 @@ static void value_text(Setting setting, char *text, size_t capacity)
     case SETTING_BALANCE:
         balance_text(text, capacity);
         break;
+    case SETTING_BACK:
+        text_copy(text, capacity, controls_gesture_name(controls_back()));
+        break;
+    case SETTING_ACTIONS:
+        text_copy(text, capacity, controls_gesture_name(controls_actions()));
+        break;
+    case SETTING_HOLD_TIME:
+        text_copy(text, capacity, controls_hold_time_name());
+        break;
+    case SETTING_ACTIONS_WAIT:
+        text_copy(text, capacity, controls_actions_wait_name());
+        break;
     case SETTING_FILTER:
         text_count(text, capacity, settings()->filter + 1u, "", "");
         break;
@@ -217,10 +237,6 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_LIST_COVERS];
     case SETTING_REST:
         return store.options[STORE_REST_SCREEN];
-    case SETTING_ONE_HAND:
-        return store.options[STORE_ONE_HAND];
-    case SETTING_QUICK_ACTIONS:
-        return store.options[STORE_QUICK_ACTIONS];
     case SETTING_FAST_INDEX:
         return store.options[STORE_FAST_INDEX];
     case SETTING_OK_ASLEEP:
@@ -304,12 +320,25 @@ static void change(Setting setting)
     case SETTING_REST:
         store_toggle_option(STORE_REST_SCREEN);
         return;
-    case SETTING_QUICK_ACTIONS:
-        store_toggle_option(STORE_QUICK_ACTIONS);
+    case SETTING_BACK:
+        /* Si las acciones estaban en Power, ceden el sitio y se avisa. */
+        if (controls_switch_back()) {
+            notice_show(tr("Acciones pasa a Mantener OK"));
+        }
         shell_apply_options();
         return;
-    case SETTING_ONE_HAND:
-        store_toggle_option(STORE_ONE_HAND);
+    case SETTING_ACTIONS:
+        if (controls_switch_actions()) {
+            notice_show(tr("Atrás pasa a Mantener OK"));
+        }
+        shell_apply_options();
+        return;
+    case SETTING_HOLD_TIME:
+        controls_next_hold_time();
+        shell_apply_options();
+        return;
+    case SETTING_ACTIONS_WAIT:
+        controls_next_actions_wait();
         shell_apply_options();
         return;
     case SETTING_FAST_INDEX:

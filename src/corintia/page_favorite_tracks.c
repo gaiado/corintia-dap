@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "corintia/chrome.h"
+#include "corintia/controls.h"
 #include "corintia/draw.h"
 #include "corintia/lang.h"
 #include "corintia/media.h"
@@ -41,8 +42,10 @@ static void tracks_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     list_prepare(&view->list, &state->list, MODEL, area);
-    text_copy(view->footer, sizeof view->footer,
-              store.track_count > 0 ? tr("Mantén OK: quitar") : "");
+    view->footer[0] = '\0';
+    if (store.track_count > 0) {
+        controls_actions_hint(view->footer, sizeof view->footer, tr(": quitar"));
+    }
     chrome_position(view->position, sizeof view->position, state->list.cursor + 1,
                     store.track_count);
 }
@@ -79,7 +82,9 @@ static void tracks_draw(const PageState *state, const PageView *view, Canvas *ca
     (void)state;
     chrome_header(canvas, tr("Pistas favoritas"), true);
     if (view->list.count == 0) {
-        draw_empty(canvas, tr("Mantén OK en una pista"));
+        char hint[sizeof view->footer];
+        controls_actions_hint(hint, sizeof hint, tr(" en una pista"));
+        draw_empty(canvas, hint);
     }
     list_draw(&view->list, canvas);
     chrome_footer(canvas, view->footer, view->position);

@@ -87,22 +87,63 @@ Detalles que importan:
 
 ## Lo que se puede configurar
 
-En Configurar → Listas y controles:
+En Configurar → Controles hay cuatro filas. Cada una cambia de valor con OK.
+
+| Fila | Valores | De fábrica |
+|---|---|---|
+| Atrás | Mantener OK · Power | Mantener OK |
+| Acciones | Mantener OK · Power | Mantener OK |
+| Tiempo de mantener | 0,3 s · 0,4 s · 0,6 s | 0,4 s |
+| Espera para acciones | 1,1 s · 1,8 s · 2,5 s | 1,8 s |
+
+De ahí salen tres maneras de manejar el aparato:
+
+| Atrás | Acciones | Cómo se siente |
+|---|---|---|
+| Mantener OK | Mantener OK | **Escalera** (de fábrica). Mantener y soltar es atrás; seguir manteniendo, acciones. Todo con el pulgar. |
+| Mantener OK | Power | **Atrás al instante.** Al llegar al tiempo vuelve atrás sin esperar a soltar, como en Hydos. Las acciones, con un toque de Power. |
+| Power | Mantener OK | **Clásico.** Mantener OK abre las acciones al instante; atrás con un toque de Power. |
+
+«Espera para acciones» solo cuenta en la escalera; en las otras dos aparece como «—».
+
+### Por qué no se puede dejar el aparato inservible
+
+El menú no ofrece todos los gestos para todas las funciones a propósito. Lo que protege:
+
+1. **Lo necesario para llegar a Configurar no se toca.** La rueda mueve y un toque de OK
+   abre, siempre. Con eso solo se llega a Configurar → Controles y se cambia cualquier
+   valor. Mantener Power sigue dando el menú de energía.
+2. **Atrás siempre tiene un gesto.** Sus únicos valores son gestos que existen; no hay
+   «ninguno».
+3. **Atrás y acciones nunca comparten Power.** Si se pone uno en Power y el otro ya
+   estaba ahí, el otro vuelve a «Mantener OK» y un aviso lo dice («Acciones pasa a
+   Mantener OK»). Lo mismo si el archivo guardado trae esa combinación.
+4. **Los tiempos no se pisan.** El tiempo de mantener más largo (0,6 s) queda por debajo
+   de la espera más corta (1,1 s), así que cualquier pareja de valores funciona.
+5. **Un valor guardado que no se entienda se toma como el de fábrica.**
+
+Además, cuando Power no tiene las acciones, un toque de Power vuelve atrás: en la
+escalera queda como segunda vía.
+
+Los textos que nombran el gesto («Mantén OK: deshacer», «Mantén OK: quitar») y la lista
+de «Ver los gestos…» siguen lo elegido.
+
+### Otras opciones de la misma sección
 
 | Opción | De fábrica | Para qué |
 |---|---|---|
-| Atrás manteniendo OK | Sí | Apagado vuelve al esquema original: mantener OK = acciones, atrás solo en Power |
-| Acciones más rápidas | No | Las acciones salen a 1,1 s en vez de 1,8 s; queda menos margen para soltar y volver atrás |
 | Índice al girar rápido | Sí | Apagado: el giro rápido salta de letra en letra y la dice en el pie |
 | Giro rápido más fácil | No | El giro cuenta como rápido con 5 pasos seguidos en 0,35 s (como antes) en vez de 8 en 0,45 s |
 | Rueda quieta a oscuras | No | Para el bolsillo |
 | OK pausa a oscuras | No | Pausar sin encender la pantalla |
-| Listas circulares | Sí | El cursor da la vuelta en los extremos |
 
-En la primera prueba en el aparato los dos escalones estaban a 0,45 s y 1 s y costaba
-acertar: medio segundo no da para leer la pista y soltar. Ahora están a 0,4 s y 1,8 s, con
-más de un segundo de margen para atrás. Las acciones cuestan más, pero son lo menos
-frecuente.
+### Lo que se dejó fuera, y por qué
+
+- **Reasignar la rueda, el toque de OK o mantener Power.** Son los que garantizan que
+  siempre se puede volver a este menú.
+- **Doble toque como gesto elegible.** Retrasa todos los toques de OK.
+- **Reasignar el volumen y «mantener Vol».** No hubo queja; se puede añadir con el mismo
+  mecanismo.
 
 ## Qué queda sin resolver
 

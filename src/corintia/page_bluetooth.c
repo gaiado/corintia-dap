@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "corintia/chrome.h"
+#include "corintia/controls.h"
 #include "corintia/lang.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
@@ -140,7 +141,8 @@ static void bluetooth_prepare(PageState *state, PageView *view)
     if (hal_bluetooth_status()->state == HAL_BLUETOOTH_NO_REPLY) {
         hint = tr("El Bluetooth no responde");
     } else if (row_at(state->list.cursor).kind == BLUETOOTH_ROW_SAVED) {
-        hint = tr("Mantén OK: olvidar");
+        controls_actions_hint(view->footer, sizeof view->footer, tr(": olvidar"));
+        return;
     }
     text_copy(view->footer, sizeof view->footer, hint);
 }
