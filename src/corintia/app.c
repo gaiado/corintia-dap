@@ -36,6 +36,7 @@
 
 enum {
     SCAN_TEXT_BYTES = 48,
+    SCAN_SHOW_MS = 250,      /* cada cuanto se repinta el avance de la lectura */
     SCAN_ESTIMATE_AFTER = 8, /* caratulas hechas antes de atreverse a estimar */
 
     SCAN_BAR_INSET = 32,
@@ -66,13 +67,11 @@ static struct {
     char scan_left[SCAN_TEXT_BYTES];
     uint32_t scan_covers_ms; /* cuando empezaron las caratulas */
     uint32_t scan_done;
+    uint32_t scan_shown_ms;
     uint32_t scan_total; /* 0 = aun no hay caratulas que contar */
 } app;
 
 static Color strip_pixels[SCREEN_WIDTH * STRIP_HEIGHT];
-
-const CardFile INTERFACE_CARD_FILES[] = {{NULL, 0}};
-const uint32_t INTERFACE_CARD_FILE_COUNT = 0;
 
 static void start_up(void);
 
@@ -214,9 +213,25 @@ static uint32_t shown_now(void)
 
 /* ---- Tarjeta ---- */
 
+/* La lectura dura minutos y no vuelve al bucle principal. En cada paso hay que decirle al
+ * aparato que el programa sigue vivo, o lo da por colgado y reinicia; pintar, en cambio,
+ * solo cada cierto tiempo, para no frenar la lectura. */
+static bool scan_step_shows(bool always)
+{
+    uint32_t now_ms = hal_clock_milliseconds();
+    hal_system_keep_alive();
+    if (!always && now_ms - app.scan_shown_ms < SCAN_SHOW_MS) {
+        return false;
+    }
+    app.scan_shown_ms = now_ms;
+    return true;
+}
+
 static void show_scan_tracks(uint32_t files, uint32_t tracks)
 {
-    (void)files;
+    if (!scan_step_shows(files <= 1)) {
+        return;
+    }
     text_count(app.scan_text, sizeof app.scan_text, tracks, tr("pista"), tr("pistas"));
     render_with(draw_scan);
 }
@@ -249,6 +264,9 @@ static void estimate_scan(uint32_t done, uint32_t total)
 
 static void show_scan_covers(uint32_t done, uint32_t total)
 {
+    if (!scan_step_shows(done == 0 || done >= total)) {
+        return;
+    }
     StringBuilder builder = string_builder_make(app.scan_text, sizeof app.scan_text);
     string_builder_append(&builder, tr("Carátulas: "));
     string_builder_append_unsigned(&builder, done);

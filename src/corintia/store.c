@@ -1,4 +1,5 @@
 #include "corintia/store.h"
+#include "engine/card_files.h"
 
 #include "corintia/services.h"
 #include "hal/storage.h"
@@ -18,7 +19,11 @@ enum {
     FILE_BYTES = TRACKS_AT + STORE_TRACK_CAPACITY * 2
 };
 
+/* En el aparato solo se puede escribir en archivos que ya existen en la tarjeta: el motor
+ * los crea al arrancar a partir de esta lista, con sitio de sobra. */
 static const char PATH[] = "/.echo/corintia.bin";
+const CardFile INTERFACE_CARD_FILES[] = {{PATH, CARD_FILE_SMALL_BYTES}};
+const uint32_t INTERFACE_CARD_FILE_COUNT = 1;
 static const uint8_t MAGIC[4] = {'C', 'R', 'N', '3'};
 
 Store store;
@@ -78,7 +83,7 @@ static void save(void)
     for (int index = 0; index < store.track_count; index++) {
         put16(bytes + TRACKS_AT + index * 2, store.tracks[index]);
     }
-    (void)hal_file_write(PATH, bytes, sizeof bytes);
+    (void)hal_file_write_at(PATH, 0, bytes, sizeof bytes);
 }
 
 void store_load(void)
@@ -92,7 +97,7 @@ void store_load(void)
     if (!hal_file_open(&file, PATH)) {
         return;
     }
-    bool read = file.size == FILE_BYTES && hal_file_read(file, 0, bytes, FILE_BYTES);
+    bool read = file.size >= FILE_BYTES && hal_file_read(file, 0, bytes, FILE_BYTES);
     hal_file_close(&file);
     if (!read || __builtin_memcmp(bytes + MAGIC_AT, MAGIC, sizeof MAGIC) != 0) {
         return;
