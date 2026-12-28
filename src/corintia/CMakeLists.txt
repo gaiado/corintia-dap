@@ -42,14 +42,24 @@ if(CMAKE_CROSSCOMPILING)
     # el aparato solo van en el modulo que lee la tarjeta: se compilan tambien aqui. Todo lo
     # suyo lleva otro nombre porque el motor no admite que el programa y ese modulo
     # compartan simbolos.
+    # La tabla de plegado, que es lo que mas ocupa, no va en la ventana de codigo: vive en
+    # la de las caras de Reproduciendo (faces.c) y se pide con corintia_fold_table.
     target_sources(corintia_app PRIVATE
-        ${PROJECT_SOURCE_DIR}/NeoDial/engine/src/library/sort_key.c
-        ${PROJECT_SOURCE_DIR}/NeoDial/engine/src/library/sort_fold_table.c)
+        ${PROJECT_SOURCE_DIR}/NeoDial/engine/src/library/sort_key.c)
+    target_include_directories(corintia_app PRIVATE
+        ${PROJECT_SOURCE_DIR}/NeoDial/engine/src/library)
     target_compile_definitions(corintia_app PRIVATE
         sort_key_make=corintia_sort_key_make
+        ECHO_SORT_FOLD_LOADER=corintia_fold_table)
+    add_library(corintia_faces STATIC faces.c)
+    target_include_directories(corintia_faces PRIVATE
+        include ${PROJECT_SOURCE_DIR}/NeoDial/engine/src/library)
+    target_compile_definitions(corintia_faces PRIVATE
+        ECHO_NP_FACES_SECTIONS
         SORT_FOLD_BYTES=CORINTIA_SORT_FOLD_BYTES
         SORT_FOLD_RUNS=CORINTIA_SORT_FOLD_RUNS
         SORT_FOLD_TEXTS=CORINTIA_SORT_FOLD_TEXTS)
+    target_link_libraries(corintia_faces PRIVATE echo_core echo_options echo_compact echo_lto)
 endif()
 target_link_libraries(corintia_app
     PUBLIC echo_engine echo_fonts echo_ui echo_gfx echo_hal

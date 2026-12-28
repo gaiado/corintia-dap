@@ -25,7 +25,10 @@ if [ ! -f "$BUILD/CMakeCache.txt" ]; then
     -DCMAKE_C_FLAGS="-D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wno-error=sign-conversion -Wno-error=conversion -Wno-error=unused-variable" \
     -DCMAKE_C_STANDARD_LIBRARIES="-lm")
 fi
-(cd "$SRC" && cmake --build --preset "$PRESET" -- -j"$(nproc)" | grep -vE '^\[ *[0-9]+%\] Built target' || true)
+# Si no compila se para aqui: antes seguia y abria el simulador viejo, como si nada.
+(cd "$SRC" && set +eo pipefail
+ cmake --build --preset "$PRESET" -- -j"$(nproc)" | grep -vE '^\[ *[0-9]+%\] Built target'
+ exit "${PIPESTATUS[0]}")
 
 # Todo lo que se genera vive en sim/data (fuera de git).
 DATA="$ROOT/sim/data"
