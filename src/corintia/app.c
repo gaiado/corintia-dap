@@ -127,6 +127,16 @@ enum {
 };
 
 static StartStep splash_step;
+/* Cuando se pinto por primera vez en este arranque, para que se llegue a ver. */
+static uint32_t splash_since_us;
+static bool splash_shown;
+
+enum {
+    /* Lo minimo que la pantalla de arranque esta a la vista. Un encendido en frio tarda mas
+     * que esto y no espera nada; un reinicio encuentra la tarjeta ya preparada y sin este
+     * minimo pasaba entero mientras la luz de la pantalla aun subia: no se veia el logo. */
+    SPLASH_MIN_US = 900000
+};
 
 ECHO_STARTUP_CODE static void draw_splash(void *context, Canvas *canvas)
 {
@@ -179,6 +189,20 @@ ECHO_STARTUP_CODE static void show_start(StartStep step)
     splash_step = step;
     hal_system_keep_alive();
     render_with(draw_splash);
+    if (!splash_shown) {
+        splash_shown = true;
+        splash_since_us = hal_clock_microseconds();
+    }
+}
+
+/* Espera, si hace falta, a que la pantalla de arranque haya estado a la vista su minimo.
+ * `keep_alive` atiende mientras tanto la subida de la luz. */
+ECHO_STARTUP_CODE static void hold_splash(void)
+{
+    while (splash_shown && hal_clock_microseconds() - splash_since_us < SPLASH_MIN_US) {
+        hal_system_keep_alive();
+    }
+    splash_shown = false;
 }
 
 ECHO_STARTUP_CODE static void start_up(void)
@@ -186,7 +210,9 @@ ECHO_STARTUP_CODE static void start_up(void)
     hal_power_confirm_start(false);
     hal_display_set_rotation(HAL_DISPLAY_PORTRAIT);
     input_init(&app.input);
+    splash_shown = false;
     services_start(show_start);
+    hold_splash();
     store_load();
     shell_apply_options();
     nav_start(&PAGE_HOME);

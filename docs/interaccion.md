@@ -261,3 +261,8 @@ etiqueta de color, solo se sabe de la pista que suena; de las demás se muestra 
 
 En Reproduciendo, con la barra de iconos a la vista, la hoja de acciones no repite aleatorio
 ni repetir. Sin barra (rueda para otra cosa) siguen ahí, porque es el único sitio.
+
+## La pantalla de arranque se ve siempre
+
+Dura lo que tarde el arranque, con un mínimo de 0,9 s. Sin ese mínimo, tras «Reiniciar» el
+arranque pasaba entero mientras la luz de la pantalla aún subía y el logo no llegaba a verse.
