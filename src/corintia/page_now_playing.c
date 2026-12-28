@@ -5,6 +5,7 @@
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
 #include "corintia/media.h"
+#include "corintia/notice.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/text.h"
@@ -40,11 +41,13 @@ static struct {
 
 void now_playing_open(void)
 {
+    if (media_undo_offered()) {
+        notice_undo();
+    }
     if (nav_shows(&PAGE_NOW_PLAYING)) {
         nav_close_sheet();
         return;
     }
-    nav_home();
     nav_push(&PAGE_NOW_PLAYING, (PageState){0});
 }
 

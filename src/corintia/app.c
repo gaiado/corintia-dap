@@ -14,6 +14,7 @@
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
 #include "corintia/input.h"
+#include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
@@ -237,6 +238,12 @@ static void act(InputAction action)
     case INPUT_VOLUME_HOLD:
         player_skip(&services.player, action.direction);
         return;
+    case INPUT_ACTIONS:
+        if (notice_offers_undo()) {
+            notice_show(media_undo() ? "Cola anterior recuperada" : "No se pudo deshacer");
+            return;
+        }
+        break;
     case INPUT_POWER_MENU:
         if (!nav_sheet_open()) {
             nav_open_sheet(&SHEET_POWER, (PageState){0});

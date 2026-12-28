@@ -25,9 +25,12 @@ PAGES=(
   "11-acciones-reproduciendo=cw,play,play,play,play:long"
   "12-posicion=cw,play,play,play,play:long,play,cw,cw"
   "13-informacion=cw,cw,play,play:long,cw,cw,cw,cw,cw,play"
-  "14-volumen=volup,volup"
-  "15-energia=power:long"
-  "16-configurar=ccw,play,cw"
+  "14-cola-reemplazada=cw,play,play,play,power,power,cw,play,play"
+  "15-deshacer=cw,play,play,play,power,power,cw,play,play,play:long"
+  "16-volumen=volup,volup"
+  "17-energia=power:long"
+  "18-configurar=ccw,play,cw,cw,cw,cw"
+  "19-sin-musica=VACIA"
 )
 
 names=()
@@ -40,7 +43,11 @@ for page in "${PAGES[@]}"; do
   [ -n "$keys" ] && args+=(--keys "$keys")
   # Cada captura empieza sin nada sonando, para que las teclas lleven siempre al mismo sitio.
   rm -f "$ROOT/sim/data/system-grande/resume.bin" "$ROOT/sim/data/system-grande/upnext.bin"
-  if ! "$ROOT/sim.sh" grande "${args[@]}" >/dev/null 2>"$TMP/$name.log"; then
+  card=(grande)
+  if [ "$keys" = "VACIA" ]; then
+    mkdir -p "$TMP/vacia"; card=("$TMP/vacia"); args=(--headless --no-clock --frames 120 --screenshot "$TMP/$name.bmp")
+  fi
+  if ! "$ROOT/sim.sh" "${card[@]}" "${args[@]}" >/dev/null 2>"$TMP/$name.log"; then
     echo "falló $name:"; tail -20 "$TMP/$name.log"; exit 1
   fi
 done
@@ -54,7 +61,7 @@ source, target, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
 images = [Image.open(source / f"{name}.bmp").convert("RGB") for name in names]
 for name, image in zip(names, images):
     image.save(target / f"{name}.png")
-columns, gap = 8, 8
+columns, gap = 7, 8
 width, height = images[0].size
 rows = (len(images) + columns - 1) // columns
 sheet = Image.new("RGB", (columns * (width + gap) + gap, rows * (height + gap) + gap), (70, 70, 70))

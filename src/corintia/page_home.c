@@ -93,7 +93,12 @@ static void home_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     list_prepare(&view->list, &state->list, MODEL, area);
-    text_count(view->footer, sizeof view->footer, library_total(LIBRARY_TRACKS), "pista", "pistas");
+    if (library_total(LIBRARY_TRACKS) == 0) {
+        text_copy(view->footer, sizeof view->footer, "No hay música en la tarjeta");
+    } else {
+        text_count(view->footer, sizeof view->footer, library_total(LIBRARY_TRACKS), "pista",
+                   "pistas");
+    }
     chrome_position(view->position, sizeof view->position, state->list.cursor + 1,
                     home_count(NULL));
 }

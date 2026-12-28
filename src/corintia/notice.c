@@ -12,13 +12,15 @@ enum {
     NOTICE_BYTES = 64,
     NOTICE_MS = 2000,
     VOLUME_MS = 1500,
+    UNDO_MS = 6000,
     VOLUME_VALUE_WIDTH = 24
 };
 
 typedef enum NoticeKind {
     NOTICE_NONE,
     NOTICE_TEXT,
-    NOTICE_VOLUME
+    NOTICE_VOLUME,
+    NOTICE_UNDO
 } NoticeKind;
 
 static struct {
@@ -39,6 +41,17 @@ void notice_volume(void)
 {
     notice.kind = NOTICE_VOLUME;
     notice.until_ms = services.now_ms + VOLUME_MS;
+}
+
+void notice_undo(void)
+{
+    notice.kind = NOTICE_UNDO;
+    notice.until_ms = services.now_ms + UNDO_MS;
+}
+
+bool notice_offers_undo(void)
+{
+    return notice_active() && notice.kind == NOTICE_UNDO;
 }
 
 bool notice_active(void)
@@ -75,6 +88,13 @@ void notice_draw(Canvas *canvas)
     canvas_fill_rect(canvas, (Rect){0, FOOTER_TOP, SCREEN_WIDTH, 1}, COLOR_ACCENT);
     if (notice.kind == NOTICE_VOLUME) {
         draw_volume(canvas);
+        return;
+    }
+    if (notice.kind == NOTICE_UNDO) {
+        int top = draw_centred_top(FONT_SMALL, FOOTER_TOP, FOOTER_HEIGHT);
+        draw_text(canvas, FONT_SMALL, COLOR_TEXT, MARGIN, top, "Cola nueva");
+        draw_text_right(canvas, FONT_SMALL, COLOR_ACCENT, SCREEN_WIDTH - MARGIN, top,
+                        "Mantén OK: deshacer");
         return;
     }
     draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, MARGIN,
