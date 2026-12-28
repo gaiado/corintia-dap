@@ -237,8 +237,6 @@
   "Siguiente": "Next",
   "Ajustes restablecidos": "Settings reset",
   "Restablecer": "Reset",
-  "¿Restablecer los ajustes?": "Reset the settings?",
-  "Restablecer ajustes…": "Reset settings…",
   "Claro": "Light",
   "Clásico": "Classic",
   "Escalera": "Ladder",
@@ -271,5 +269,8 @@
   "Aparato": "Device",
   "Licencia": "Licence",
   "Fosi DAP Neo": "Fosi DAP Neo",
-  "NeoDial ": "NeoDial "
+  "NeoDial ": "NeoDial ",
+  "Solo los ajustes": "Settings only",
+  "De fábrica, con asistente": "Factory, with setup",
+  "Restablecer…": "Reset…"
 }
