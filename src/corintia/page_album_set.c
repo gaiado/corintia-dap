@@ -2,6 +2,7 @@
 
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
+#include "corintia/lang.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/store.h"
@@ -66,7 +67,8 @@ static void favorites_prepare(PageState *state, PageView *view)
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     collect(state);
     list_prepare(&view->list, &state->list, MODEL, area);
-    text_count(view->footer, sizeof view->footer, (uint32_t)favorites.count, "álbum", "álbumes");
+    text_count(view->footer, sizeof view->footer, (uint32_t)favorites.count, tr("álbum"),
+               tr("álbumes"));
     chrome_position(view->position, sizeof view->position, state->list.cursor + 1, favorites.count);
 }
 
@@ -94,9 +96,9 @@ static void favorites_input(PageState *state, InputAction action)
 static void favorites_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
     bool recents = state->subject == ALBUM_SET_RECENTS;
-    chrome_header(canvas, recents ? "Recientes" : "Favoritas", true);
+    chrome_header(canvas, recents ? tr("Recientes") : tr("Favoritas"), true);
     if (view->list.count == 0) {
-        draw_empty(canvas, recents ? "Aún no has escuchado nada" : "Mantén OK en un álbum");
+        draw_empty(canvas, recents ? tr("Aún no has escuchado nada") : tr("Mantén OK en un álbum"));
     }
     list_draw(&view->list, canvas);
     chrome_footer(canvas, view->footer, view->position);

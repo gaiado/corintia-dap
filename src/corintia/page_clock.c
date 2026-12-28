@@ -2,6 +2,7 @@
 
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
+#include "corintia/lang.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/text.h"
@@ -79,7 +80,7 @@ static void clock_row(const void *context, int index, Row *row)
     const PageState *state = context;
     bool editing = state->subject != 0 && index == state->list.cursor;
     *row = row_blank(ROW_SIMPLE);
-    text_copy(row->label, sizeof row->label, FIELDS[index].label);
+    text_copy(row->label, sizeof row->label, tr(FIELDS[index].label));
     StringBuilder value = string_builder_make(row->value, sizeof row->value);
     string_builder_append(&value, editing ? "‹ " : "");
     if (value_of((ClockField)index) < 10) {
@@ -108,7 +109,8 @@ static void clock_prepare(PageState *state, PageView *view)
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     list_prepare(&view->list, &state->list, model_of(state), area);
     text_copy(view->footer, sizeof view->footer,
-              state->subject != 0 ? "Gira para cambiar, OK para fijar" : "OK cambia el valor");
+              state->subject != 0 ? tr("Gira para cambiar, OK para fijar")
+                                  : tr("OK cambia el valor"));
 }
 
 /* Cambia el valor dando la vuelta en los extremos; un dia que no existe baja al ultimo. */
@@ -163,7 +165,7 @@ static void clock_input(PageState *state, InputAction action)
 static void clock_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
     (void)state;
-    chrome_header(canvas, "Fecha y hora", true);
+    chrome_header(canvas, tr("Fecha y hora"), true);
     list_draw(&view->list, canvas);
     chrome_footer(canvas, view->footer, NULL);
 }

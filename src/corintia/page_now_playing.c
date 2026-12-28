@@ -4,6 +4,7 @@
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
+#include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
@@ -145,9 +146,9 @@ static void now_playing_draw(const PageState *state, const PageView *view, Canva
 {
     (void)state;
     (void)view;
-    chrome_header(canvas, "Reproduciendo", true);
+    chrome_header(canvas, tr("Reproduciendo"), true);
     if (!playing.has_track) {
-        draw_empty(canvas, "No hay nada sonando");
+        draw_empty(canvas, tr("No hay nada sonando"));
         return;
     }
     int width = SCREEN_WIDTH - 2 * MARGIN;

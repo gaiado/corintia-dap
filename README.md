@@ -42,10 +42,11 @@ biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
 | Servicios | `services.c`, `media.c` | Única puerta al motor: ajustes, biblioteca, reproductor, carátulas |
 | Almacén | `store.c` | Archivo propio en la tarjeta: bienvenida vista, anclados a Inicio y recientes |
 | Navegación | `nav.c`, `page.h` | Pila de páginas y hoja superpuesta; cada nivel recuerda su cursor |
-| Páginas | `page_*.c` | Inicio, buscar, listas de la biblioteca, favoritas y recientes, Reproduciendo, información de pista, Configurar, fecha y hora, bienvenida |
+| Páginas | `page_*.c` | Inicio, buscar, listas de la biblioteca, favoritas y recientes, Reproduciendo, información de pista, Configurar, ecualizador, fecha y hora, bienvenida |
 | Hojas | `sheet*.c` | Acciones, índice de letras, ir a una posición, energía |
 | Componentes | `list.c`, `chrome.c`, `notice.c` | Lista, cabecera y pie, avisos y volumen |
 | Dibujo | `draw.c`, `theme.c` | Primitivas, el sistema de medidas y los esquemas oscuro y claro |
+| Idioma | `lang.c`, `strings_en.c` | Los textos están en español en el código y pasan por `tr()`; la tabla inglesa sale de `assets/strings_en.json` |
 | Generado | `fonts.c`, `icons.c` | Tipografía Inter e iconos; salen de `tools/build_assets.py` |
 
 Dos reglas sostienen el diseño:
@@ -61,6 +62,7 @@ El diseño de las pantallas está en [diseno/pantallas.html](diseno/pantallas.ht
 ```bash
 python3 -m venv .venv && .venv/bin/pip install fonttools pillow
 .venv/bin/python tools/build_assets.py   # regenera fuentes e iconos
+python3 tools/build_strings.py           # regenera la tabla de traducciones (--check la comprueba)
 tools/capturas.sh                        # regenera docs/capturas
 ```
 

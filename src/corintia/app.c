@@ -14,6 +14,7 @@
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
 #include "corintia/input.h"
+#include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
@@ -147,9 +148,9 @@ static void draw_scan(void *context, Canvas *canvas)
     int middle = CONTENT_TOP + CONTENT_HEIGHT / 2;
     draw_icon(canvas, ICON_FOLDER, (SCREEN_WIDTH - ICON_SIZE) / 2, middle - 44, COLOR_ACCENT);
     draw_text_centred(canvas, FONT_TITLE, COLOR_TEXT, SCREEN_WIDTH / 2, middle - 18,
-                      "Leyendo la tarjeta");
+                      tr("Leyendo la tarjeta"));
     draw_text_centred(canvas, FONT_BODY, COLOR_DIM, SCREEN_WIDTH / 2, middle + 10, app.scan_text);
-    chrome_footer(canvas, "No apagues el reproductor", NULL);
+    chrome_footer(canvas, tr("No apagues el reproductor"), NULL);
 }
 
 static void render(void)
@@ -189,16 +190,16 @@ static uint32_t shown_now(void)
 static void show_scan_tracks(uint32_t files, uint32_t tracks)
 {
     (void)files;
-    text_count(app.scan_text, sizeof app.scan_text, tracks, "pista", "pistas");
+    text_count(app.scan_text, sizeof app.scan_text, tracks, tr("pista"), tr("pistas"));
     render_with(draw_scan);
 }
 
 static void show_scan_covers(uint32_t done, uint32_t total)
 {
     StringBuilder builder = string_builder_make(app.scan_text, sizeof app.scan_text);
-    string_builder_append(&builder, "Carátulas: ");
+    string_builder_append(&builder, tr("Carátulas: "));
     string_builder_append_unsigned(&builder, done);
-    string_builder_append(&builder, " de ");
+    string_builder_append(&builder, tr(" de "));
     string_builder_append_unsigned(&builder, total);
     render_with(draw_scan);
 }
@@ -247,7 +248,7 @@ static void act(InputAction action)
         return;
     case INPUT_ACTIONS:
         if (notice_offers_undo()) {
-            notice_show(media_undo() ? "Cola anterior recuperada" : "No se pudo deshacer");
+            notice_show(media_undo() ? tr("Cola anterior recuperada") : tr("No se pudo deshacer"));
             return;
         }
         break;

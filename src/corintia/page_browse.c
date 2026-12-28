@@ -3,6 +3,7 @@
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
+#include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
@@ -116,18 +117,18 @@ static const char *noun_of(BrowseKind kind, bool many)
     switch (kind) {
     case BROWSE_ARTISTS:
     case BROWSE_ALBUM_ARTISTS:
-        return many ? "artistas" : "artista";
+        return many ? tr("artistas") : tr("artista");
     case BROWSE_GENRES:
-        return many ? "géneros" : "género";
+        return many ? tr("géneros") : tr("género");
     case BROWSE_ALBUMS:
     case BROWSE_GROUP_ALBUMS:
-        return many ? "álbumes" : "álbum";
+        return many ? tr("álbumes") : tr("álbum");
     case BROWSE_PLAYLISTS:
-        return many ? "listas" : "lista";
+        return many ? tr("listas") : tr("lista");
     case BROWSE_FOLDER:
-        return many ? "elementos" : "elemento";
+        return many ? tr("elementos") : tr("elemento");
     default:
-        return many ? "pistas" : "pista";
+        return many ? tr("pistas") : tr("pista");
     }
 }
 
@@ -157,9 +158,10 @@ static bool selected_details(const PageState *state, char *text, size_t capacity
             }
         }
         string_builder_append_unsigned(&builder, album.track_count);
-        string_builder_append(&builder, album.track_count == 1 ? " pista · " : " pistas · ");
+        string_builder_append(&builder,
+                              album.track_count == 1 ? tr(" pista · ") : tr(" pistas · "));
         string_builder_append_unsigned(&builder, (length_ms + MS_PER_MINUTE / 2) / MS_PER_MINUTE);
-        string_builder_append(&builder, " min");
+        string_builder_append(&builder, tr(" min"));
         return true;
     }
     case BROWSE_ITEM_GROUP:
@@ -168,7 +170,7 @@ static bool selected_details(const PageState *state, char *text, size_t capacity
             return false;
         }
         string_builder_append_unsigned(&builder, group.link_count);
-        string_builder_append(&builder, group.link_count == 1 ? " álbum" : " álbumes");
+        string_builder_append(&builder, group.link_count == 1 ? tr(" álbum") : tr(" álbumes"));
         return true;
     case BROWSE_ITEM_TRACK:
         if (!library_read_track(library(), item.index, &track) ||
@@ -199,11 +201,11 @@ static void browse_prepare(PageState *state, PageView *view)
                   {BROWSE_ALL_SONGS, "Pistas"}, {BROWSE_PLAYLISTS, "Listas"}};
     for (size_t index = 0; index < sizeof TITLES / sizeof TITLES[0]; index++) {
         if (TITLES[index].kind == state->query.kind) {
-            text_copy(view->title, sizeof view->title, TITLES[index].title);
+            text_copy(view->title, sizeof view->title, tr(TITLES[index].title));
         }
     }
     if (state->query.kind == BROWSE_FOLDER && nav_depth() == 2) {
-        text_copy(view->title, sizeof view->title, "Archivos");
+        text_copy(view->title, sizeof view->title, tr("Archivos"));
     }
     if (!selected_details(state, view->footer, sizeof view->footer)) {
         text_count(view->footer, sizeof view->footer, (uint32_t)count,
@@ -215,7 +217,7 @@ static void browse_prepare(PageState *state, PageView *view)
 static void play_row(const PageState *state, int position)
 {
     if (!media_play_row(state->query, position)) {
-        notice_show("No se puede reproducir");
+        notice_show(tr("No se puede reproducir"));
         return;
     }
     now_playing_open();
@@ -274,7 +276,7 @@ static void browse_draw(const PageState *state, const PageView *view, Canvas *ca
     (void)state;
     chrome_header(canvas, view->title, true);
     if (view->list.count == 0) {
-        draw_empty(canvas, "Aquí no hay nada");
+        draw_empty(canvas, tr("Aquí no hay nada"));
     }
     list_draw(&view->list, canvas);
     chrome_footer(canvas, view->footer, view->position);

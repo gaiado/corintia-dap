@@ -13,6 +13,7 @@ mkdir -p "$OUT"
 # nombre=teclas. Teclas del simulador: cw, ccw, play, power, volup, voldown; :long las mantiene.
 PAGES=(
   "00-bienvenida=BIENVENIDA"
+  "00-gestos=GESTOS"
   "01-inicio="
   "02-artistas=cw,play"
   "03-albumes=cw,cw,play"
@@ -35,22 +36,26 @@ PAGES=(
   "20-buscar-resultados=play,cw,cw,cw,cw,play,play,ccw,play,cw,cw"
   "21-favorita=cw,cw,play,play:long,cw,cw,play"
   "22-favoritas=cw,cw,play,play:long,cw,cw,play,power,cw,cw,cw,cw,play"
-  "23-claro-configurar=ccw,play,cw,cw,cw,cw,cw,play"
-  "24-claro-inicio=ccw,play,cw,cw,cw,cw,cw,play,power"
-  "25-claro-albumes=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play"
-  "26-claro-reproduciendo=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play,play"
-  "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:long"
+  "23-claro-configurar=ccw,play,cw,cw,cw,cw,cw,cw,play"
+  "24-claro-inicio=ccw,play,cw,cw,cw,cw,cw,cw,play,power"
+  "25-claro-albumes=ccw,play,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play"
+  "26-claro-reproduciendo=ccw,play,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play,play"
+  "27-claro-acciones=ccw,play,cw,cw,cw,cw,cw,cw,play,power,cw,cw,cw,play,play:long"
   "28-anclar=cw,play,play:long,cw,cw,play,power"
   "29-recientes=cw,cw,play,play,play,power,power,power,cw,cw,cw,cw,cw,play"
-  "30-fecha-y-hora=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play,cw"
-  "31-sin-musica=VACIA"
+  "30-fecha-y-hora=ccw,play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,play,cw"
+  "31-ecualizador=ccw,play,cw,cw,cw,cw,play,cw,cw,cw,play,cw,cw,cw"
+  "32-ingles-configurar=ccw,play,cw,cw,cw,cw,cw,play"
+  "33-ingles-inicio=ccw,play,cw,cw,cw,cw,cw,play,power"
+  "34-ingles-acciones=ccw,play,cw,cw,cw,cw,cw,play,power,cw,cw,cw,cw,play,play:long"
+  "35-sin-musica=VACIA"
 )
 
 # La bienvenida solo sale la primera vez: se pasa una vez y se guarda ese estado para
 # empezar cada captura desde el.
 SYSTEM="$ROOT/sim/data/system-grande"
 rm -f "$SYSTEM/corintia.bin"
-"$ROOT/sim.sh" grande --headless --frames 140 --keys play >/dev/null 2>&1
+"$ROOT/sim.sh" grande --headless --frames 160 --keys play,play >/dev/null 2>&1
 cp "$SYSTEM/corintia.bin" "$TMP/sin-bienvenida.bin"
 
 names=()
@@ -67,10 +72,11 @@ for page in "${PAGES[@]}"; do
   cp "$TMP/sin-bienvenida.bin" "$SYSTEM/corintia.bin"
   if [ "$keys" = "VACIA" ]; then
     mkdir -p "$TMP/vacia"; card=("$TMP/vacia")
-    args=(--headless --no-clock --frames 160 --screenshot "$TMP/$name.bmp" --keys play)
-  elif [ "$keys" = "BIENVENIDA" ]; then
+    args=(--headless --frames 200 --screenshot "$TMP/$name.bmp" --keys play,play)
+  elif [ "$keys" = "BIENVENIDA" ] || [ "$keys" = "GESTOS" ]; then
     rm -f "$SYSTEM/corintia.bin"
-    args=(--headless --no-clock --frames 120 --screenshot "$TMP/$name.bmp")
+    args=(--headless --no-clock --frames 140 --screenshot "$TMP/$name.bmp")
+    [ "$keys" = "GESTOS" ] && args+=(--keys play)
   fi
   if ! "$ROOT/sim.sh" "${card[@]}" "${args[@]}" >/dev/null 2>"$TMP/$name.log"; then
     echo "falló $name:"; tail -20 "$TMP/$name.log"; exit 1
@@ -86,7 +92,7 @@ source, target, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
 images = [Image.open(source / f"{name}.bmp").convert("RGB") for name in names]
 for name, image in zip(names, images):
     image.save(target / f"{name}.png")
-columns, gap = 8, 8
+columns, gap = 9, 8
 width, height = images[0].size
 rows = (len(images) + columns - 1) // columns
 sheet = Image.new("RGB", (columns * (width + gap) + gap, rows * (height + gap) + gap), (70, 70, 70))

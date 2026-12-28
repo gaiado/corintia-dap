@@ -2,7 +2,9 @@
 
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
+#include "corintia/lang.h"
 #include "corintia/page.h"
+#include "corintia/services.h"
 #include "corintia/store.h"
 #include "corintia/theme.h"
 
@@ -26,35 +28,86 @@ enum {
     EFFECT_LEFT = 130
 };
 
+/* `subject` es el paso: primero el idioma, luego los gestos. */
+enum {
+    STEP_LANGUAGE,
+    STEP_GESTURES,
+    LANGUAGE_ROWS_TOP = TITLE_TOP + 40
+};
+
 static void welcome_prepare(PageState *state, PageView *view)
 {
     (void)state;
     (void)view;
 }
 
+static void choose_language(bool english)
+{
+    services.settings.settings.language = english ? LANGUAGE_ENGLISH : LANGUAGE_SPANISH;
+    lang_use_english(english);
+}
+
+static void finish(void)
+{
+    WallCivil now;
+    services_apply_settings();
+    store_set_welcomed();
+    (void)nav_back();
+    if (!clock_store_now(&services.clock, services.now_ms, &now)) {
+        nav_push(&PAGE_CLOCK, (PageState){0});
+    }
+}
+
 static void welcome_input(PageState *state, InputAction action)
 {
-    (void)state;
-    if (action.kind == INPUT_OK || action.kind == INPUT_BACK) {
-        store_set_welcomed();
-        (void)nav_back();
+    if (state->subject == STEP_LANGUAGE) {
+        if (action.kind == INPUT_TURN) {
+            choose_language(!lang_is_english());
+        } else if (action.kind == INPUT_OK) {
+            state->subject = STEP_GESTURES;
+        }
+        return;
     }
+    if (action.kind == INPUT_OK) {
+        finish();
+    } else if (action.kind == INPUT_BACK) {
+        state->subject = STEP_LANGUAGE;
+    }
+}
+
+static void draw_language(Canvas *canvas)
+{
+    static const char *const NAMES[] = {"Español", "English"};
+    draw_text(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, "Idioma · Language");
+    for (int index = 0; index < 2; index++) {
+        int top = LANGUAGE_ROWS_TOP + index * ROW_HEIGHT;
+        if ((index == 1) == lang_is_english()) {
+            draw_selection(canvas, (Rect){SELECTION_INSET, top + 1,
+                                          SCREEN_WIDTH - 2 * SELECTION_INSET, ROW_HEIGHT - 2});
+        }
+        draw_text(canvas, FONT_BODY, COLOR_TEXT, TEXT_INSET,
+                  draw_centred_top(FONT_BODY, top, ROW_HEIGHT), NAMES[index]);
+    }
+    chrome_footer(canvas, tr("OK para seguir"), "1 / 2");
 }
 
 static void welcome_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
-    (void)state;
     (void)view;
     chrome_header(canvas, "Corintia", false);
-    draw_text(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, "Así se maneja");
+    if (state->subject == STEP_LANGUAGE) {
+        draw_language(canvas);
+        return;
+    }
+    draw_text(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, tr("Así se maneja"));
     for (int index = 0; index < GESTURE_COUNT; index++) {
         int top = GESTURES_TOP + index * ROW_HEIGHT;
         draw_text(canvas, FONT_STRONG, COLOR_TEXT, MARGIN,
-                  draw_centred_top(FONT_STRONG, top, ROW_HEIGHT), GESTURES[index].control);
+                  draw_centred_top(FONT_STRONG, top, ROW_HEIGHT), tr(GESTURES[index].control));
         draw_text(canvas, FONT_SMALL, COLOR_DIM, EFFECT_LEFT,
-                  draw_centred_top(FONT_SMALL, top, ROW_HEIGHT), GESTURES[index].effect);
+                  draw_centred_top(FONT_SMALL, top, ROW_HEIGHT), tr(GESTURES[index].effect));
     }
-    chrome_footer(canvas, "OK para empezar", NULL);
+    chrome_footer(canvas, tr("OK para empezar"), "2 / 2");
 }
 
 const PageClass PAGE_WELCOME = {NULL, welcome_prepare, welcome_input, welcome_draw};

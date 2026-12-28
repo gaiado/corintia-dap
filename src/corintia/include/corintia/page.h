@@ -69,6 +69,7 @@ extern const PageClass PAGE_HOME;
 extern const PageClass PAGE_BROWSE;
 extern const PageClass PAGE_ALBUM_SET; /* subject: ALBUM_SET_FAVORITES o ALBUM_SET_RECENTS */
 extern const PageClass PAGE_CLOCK;
+extern const PageClass PAGE_EQUALIZER;
 extern const PageClass PAGE_WELCOME;
 extern const PageClass PAGE_NOW_PLAYING;
 extern const PageClass PAGE_SEARCH;
@@ -87,5 +88,7 @@ void browse_open(BrowseQuery query, int position);
 void browse_fill_row(BrowseQuery query, BrowseItem item, Row *row);
 /* true si la lista esta ordenada por nombre y admite el indice de letras. */
 bool browse_has_letters(BrowseKind kind);
+/* Nombre del ajuste del ecualizador en uso. */
+const char *equalizer_preset_name(void);
 /* Abre Reproduciendo, sin apilarla dos veces. */
 void now_playing_open(void);

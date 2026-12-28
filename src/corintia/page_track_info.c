@@ -3,6 +3,7 @@
 #include "core/format.h"
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
+#include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
@@ -53,7 +54,7 @@ static void info_row(const void *context, int index, Row *row)
     TrackText text;
     LibraryTrack track;
     *row = row_blank(ROW_DOUBLE);
-    text_copy(row->detail, sizeof row->detail, NAMES[index]);
+    text_copy(row->detail, sizeof row->detail, tr(NAMES[index]));
     if (!media_track((uint16_t)state->subject, &text) ||
         !library_read_track(library(), (uint32_t)state->subject, &track)) {
         return;
@@ -112,7 +113,7 @@ static void info_input(PageState *state, InputAction action)
 static void info_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
     (void)state;
-    chrome_header(canvas, "Información", true);
+    chrome_header(canvas, tr("Información"), true);
     list_draw(&view->list, canvas);
     chrome_footer(canvas, NULL, view->position);
 }

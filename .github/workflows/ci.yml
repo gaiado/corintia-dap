@@ -14,7 +14,9 @@ jobs:
           submodules: true
       - name: Dependencias
         run: sudo apt-get update && sudo apt-get install -y cmake libsdl2-dev
+      - name: Traducciones completas y al día
+        run: python3 tools/build_strings.py --check
       - name: Compilar y arrancar sin ventana
         run: ./sim.sh --headless --frames 120
       - name: Biblioteca de 1200 pistas, reproducir una
-        run: ./sim.sh grande --headless --frames 300 --keys cw,cw,play,play
+        run: ./sim.sh grande --headless --frames 300 --keys play,play,cw,cw,cw,play,play

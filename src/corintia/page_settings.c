@@ -2,6 +2,7 @@
 
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
+#include "corintia/lang.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/shell.h"
@@ -19,6 +20,7 @@ typedef enum Setting {
     SETTING_OUTPUT,
     SETTING_EQUALIZER,
     SETTING_SCREEN,
+    SETTING_LANGUAGE,
     SETTING_LIGHT,
     SETTING_BRIGHTNESS,
     SETTING_SCREEN_TIMEOUT,
@@ -46,6 +48,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_OUTPUT] = {ROW_SIMPLE, "Salida"},
     [SETTING_EQUALIZER] = {ROW_SIMPLE, "Ecualizador"},
     [SETTING_SCREEN] = {ROW_SECTION, "Pantalla y energía"},
+    [SETTING_LANGUAGE] = {ROW_SIMPLE, "Idioma"},
     [SETTING_LIGHT] = {ROW_TOGGLE, "Esquema claro"},
     [SETTING_BRIGHTNESS] = {ROW_SIMPLE, "Brillo"},
     [SETTING_SCREEN_TIMEOUT] = {ROW_SIMPLE, "Apagar la pantalla"},
@@ -69,7 +72,7 @@ static void duration_text(char *text, size_t capacity, uint32_t seconds)
         SECONDS_PER_MINUTE = 60
     };
     if (seconds == 0) {
-        text_copy(text, capacity, "Nunca");
+        text_copy(text, capacity, tr("Nunca"));
     } else if (seconds < SECONDS_PER_MINUTE) {
         text_count(text, capacity, seconds, "s", "s");
     } else {
@@ -82,26 +85,21 @@ static void value_text(Setting setting, char *text, size_t capacity)
     static const char *const REPEAT[] = {"No", "Una pista", "Todo"};
     static const char *const GAIN[] = {"Baja", "Alta"};
     static const char *const OUTPUT[] = {"Automática", "3,5 mm", "4,4 mm"};
-    static const char *const EQUALIZER[] = {"Plano", "Retro", "Graves", "Heavy",
-                                            "Pop",   "Jazz",  "Único"};
     enum {
         SECONDS_PER_MINUTE = 60
     };
     switch (setting) {
     case SETTING_REPEAT:
-        text_copy(text, capacity, REPEAT[status.playback.repeat % REPEAT_MODE_COUNT]);
+        text_copy(text, capacity, tr(REPEAT[status.playback.repeat % REPEAT_MODE_COUNT]));
         break;
     case SETTING_GAIN:
-        text_copy(text, capacity, GAIN[settings()->gain % GAIN_LEVEL_COUNT]);
+        text_copy(text, capacity, tr(GAIN[settings()->gain % GAIN_LEVEL_COUNT]));
         break;
     case SETTING_OUTPUT:
-        text_copy(text, capacity, OUTPUT[settings()->output % OUTPUT_JACK_COUNT]);
+        text_copy(text, capacity, tr(OUTPUT[settings()->output % OUTPUT_JACK_COUNT]));
         break;
     case SETTING_EQUALIZER:
-        text_copy(text, capacity,
-                  services.equalizer.choice.preset < EQUALIZER_PRESET_CUSTOM
-                      ? EQUALIZER[services.equalizer.choice.preset]
-                      : "Propio");
+        text_copy(text, capacity, equalizer_preset_name());
         break;
     case SETTING_BRIGHTNESS:
         text_count(text, capacity, settings()->brightness, "", "");
@@ -112,6 +110,9 @@ static void value_text(Setting setting, char *text, size_t capacity)
     case SETTING_AUTO_OFF:
         duration_text(text, capacity,
                       settings_auto_off_option_minutes(settings()->auto_off) * SECONDS_PER_MINUTE);
+        break;
+    case SETTING_LANGUAGE:
+        text_copy(text, capacity, lang_is_english() ? "English" : "Español");
         break;
     case SETTING_CLOCK:
         text_copy(text, capacity, status.clock);
@@ -137,7 +138,7 @@ static void settings_row(const void *context, int index, Row *row)
 {
     (void)context;
     *row = row_blank(ROWS[index].kind);
-    text_copy(row->label, sizeof row->label, ROWS[index].label);
+    text_copy(row->label, sizeof row->label, tr(ROWS[index].label));
     row->on = index == SETTING_SHUFFLE ? status.playback.shuffle != SHUFFLE_OFF
                                        : settings()->options[OPTION_THEME] == THEME_LIGHT;
     value_text((Setting)index, row->value, sizeof row->value);
@@ -176,12 +177,11 @@ static void change(Setting setting)
         nav_push(&PAGE_CLOCK, (PageState){0});
         return;
     case SETTING_EQUALIZER:
-        /* Solo los ajustes de fabrica; las curvas propias y de archivo quedan para despues. */
-        services.equalizer.choice.preset =
-            (EqualizerPreset)((services.equalizer.choice.preset + 1) % EQUALIZER_PRESET_CUSTOM);
-        (void)equalizer_store_apply(&services.equalizer);
-        (void)equalizer_store_save(&services.equalizer);
+        nav_push(&PAGE_EQUALIZER, (PageState){0});
         return;
+    case SETTING_LANGUAGE:
+        now->language = lang_is_english() ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
+        break;
     case SETTING_LIGHT:
         now->options[OPTION_THEME] =
             now->options[OPTION_THEME] == THEME_LIGHT ? THEME_DARK : THEME_LIGHT;
@@ -229,9 +229,9 @@ static void settings_input(PageState *state, InputAction action)
 static void settings_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
     (void)state;
-    chrome_header(canvas, "Configurar", true);
+    chrome_header(canvas, tr("Configurar"), true);
     list_draw(&view->list, canvas);
-    chrome_footer(canvas, "OK cambia el valor", NULL);
+    chrome_footer(canvas, tr("OK cambia el valor"), NULL);
 }
 
 const PageClass PAGE_SETTINGS = {settings_enter, settings_prepare, settings_input, settings_draw};

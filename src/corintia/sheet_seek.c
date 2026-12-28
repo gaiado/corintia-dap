@@ -2,6 +2,7 @@
 
 #include "core/format.h"
 #include "corintia/draw.h"
+#include "corintia/lang.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/theme.h"
@@ -68,7 +69,7 @@ static void seek_draw(const PageState *state, const PageView *view, Canvas *canv
     canvas_fill_rect(canvas, (Rect){0, PANEL_TOP, SCREEN_WIDTH, PANEL_HEIGHT}, COLOR_PANEL);
     canvas_fill_rect(canvas, (Rect){0, PANEL_TOP, SCREEN_WIDTH, 1}, COLOR_ACCENT);
     draw_text(canvas, FONT_STRONG, COLOR_TEXT, TEXT_INSET,
-              draw_centred_top(FONT_STRONG, PANEL_TOP, HEADER_HEIGHT), "Ir a una posición");
+              draw_centred_top(FONT_STRONG, PANEL_TOP, HEADER_HEIGHT), tr("Ir a una posición"));
     draw_progress(canvas, (Rect){MARGIN, BAR_TOP, width, PROGRESS_HEIGHT}, chosen_ms,
                   seek.duration_ms, COLOR_ACCENT);
     int handle =

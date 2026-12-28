@@ -3,6 +3,7 @@
 
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
+#include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
@@ -243,7 +244,7 @@ static void results_row(const void *context, int index, Row *row)
     BrowseQuery list = list_of(source);
     if (position < 0) {
         *row = row_blank(ROW_SECTION);
-        text_copy(row->label, sizeof row->label, SOURCES[source].title);
+        text_copy(row->label, sizeof row->label, tr(SOURCES[source].title));
         text_count(row->value, sizeof row->value,
                    (uint32_t)(search.ranges[source].end - search.ranges[source].first), "", "");
         return;
@@ -281,10 +282,10 @@ static void search_prepare(PageState *state, PageView *view)
     Rect area = {0, RESULTS_TOP, SCREEN_WIDTH, RESULTS_HEIGHT};
     list_prepare(&view->list, &state->list, RESULTS, area);
     if (!shows_results()) {
-        text_copy(view->footer, sizeof view->footer, "Gira para elegir letra, OK la escribe");
+        text_copy(view->footer, sizeof view->footer, tr("Gira para elegir letra, OK la escribe"));
     } else {
-        text_count(view->footer, sizeof view->footer, (uint32_t)result_count(), "resultado",
-                   "resultados");
+        text_count(view->footer, sizeof view->footer, (uint32_t)result_count(), tr("resultado"),
+                   tr("resultados"));
     }
 }
 
@@ -324,7 +325,7 @@ static void open_result(const PageState *state)
         return;
     }
     if (!media_play_row(list, position)) {
-        notice_show("No se puede reproducir");
+        notice_show(tr("No se puede reproducir"));
         return;
     }
     now_playing_open();
@@ -381,7 +382,7 @@ static void draw_key(Canvas *canvas, int index, int x)
 static void search_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
     (void)state;
-    chrome_header(canvas, "Buscar", true);
+    chrome_header(canvas, tr("Buscar"), true);
     int text_top = draw_centred_top(FONT_BODY, FIELD_TOP, FIELD_HEIGHT);
     int text_left = MARGIN + ICON_SIZE + ICON_GAP;
     draw_icon(canvas, ICON_SEARCH, MARGIN, FIELD_TOP + (FIELD_HEIGHT - ICON_SIZE) / 2, COLOR_DIM);
@@ -403,7 +404,7 @@ static void search_draw(const PageState *state, const PageView *view, Canvas *ca
     draw_divider(canvas, 0, RESULTS_TOP - 1, SCREEN_WIDTH);
     if (!shows_results()) {
         draw_text_centred(canvas, FONT_BODY, COLOR_DIM, SCREEN_WIDTH / 2,
-                          RESULTS_TOP + RESULTS_HEIGHT / 2 - 10, "Escribe cómo empieza");
+                          RESULTS_TOP + RESULTS_HEIGHT / 2 - 10, tr("Escribe cómo empieza"));
     }
     ListFrame results = view->list;
     if (!search.in_results) {

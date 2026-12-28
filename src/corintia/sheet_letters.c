@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "corintia/draw.h"
+#include "corintia/lang.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/theme.h"
@@ -126,7 +127,7 @@ static void letters_draw(const PageState *state, const PageView *view, Canvas *c
     canvas_fill_rect(canvas, (Rect){0, PANEL_TOP, SCREEN_WIDTH, PANEL_HEIGHT}, COLOR_PANEL);
     canvas_fill_rect(canvas, (Rect){0, PANEL_TOP, SCREEN_WIDTH, 1}, COLOR_ACCENT);
     draw_text(canvas, FONT_STRONG, COLOR_TEXT, TEXT_INSET,
-              draw_centred_top(FONT_STRONG, PANEL_TOP, TITLE_HEIGHT), "Ir a la letra");
+              draw_centred_top(FONT_STRONG, PANEL_TOP, TITLE_HEIGHT), tr("Ir a la letra"));
     for (int letter = 0; letter < LETTER_COUNT; letter++) {
         int x = GRID_LEFT + letter % COLUMNS * CELL;
         int y = GRID_TOP + letter / COLUMNS * CELL;

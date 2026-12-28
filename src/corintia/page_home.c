@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "corintia/chrome.h"
+#include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/page.h"
@@ -115,7 +116,7 @@ static void home_row(const void *context, int index, Row *row)
     }
     row->icon = ROWS[entry].icon;
     row->divider = entry == HOME_SHUFFLE_ALL || (entry == HOME_ARTISTS && store.pin_count > 0);
-    text_copy(row->label, sizeof row->label, ROWS[entry].label);
+    text_copy(row->label, sizeof row->label, tr(ROWS[entry].label));
     if (ROWS[entry].counted) {
         text_count(row->value, sizeof row->value, library_total(ROWS[entry].section), "", "");
     }
@@ -150,10 +151,10 @@ static void home_prepare(PageState *state, PageView *view)
     }
     list_prepare(&view->list, &state->list, MODEL, area);
     if (library_total(LIBRARY_TRACKS) == 0) {
-        text_copy(view->footer, sizeof view->footer, "No hay música en la tarjeta");
+        text_copy(view->footer, sizeof view->footer, tr("No hay música en la tarjeta"));
     } else {
-        text_count(view->footer, sizeof view->footer, library_total(LIBRARY_TRACKS), "pista",
-                   "pistas");
+        text_count(view->footer, sizeof view->footer, library_total(LIBRARY_TRACKS), tr("pista"),
+                   tr("pistas"));
     }
     chrome_position(view->position, sizeof view->position, state->list.cursor + 1,
                     home_count(NULL));
@@ -164,7 +165,7 @@ static void shuffle_all(void)
     uint32_t tracks = library_total(LIBRARY_TRACKS);
     if (tracks == 0 ||
         !media_play(browse_root_query(BROWSE_ALL_SONGS), (int)(services.now_ms % tracks), true)) {
-        notice_show("No hay música en la tarjeta");
+        notice_show(tr("No hay música en la tarjeta"));
         return;
     }
     now_playing_open();

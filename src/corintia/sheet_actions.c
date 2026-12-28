@@ -1,5 +1,6 @@
 #include <stddef.h>
 
+#include "corintia/lang.h"
 #include "corintia/media.h"
 #include "corintia/notice.h"
 #include "corintia/services.h"
@@ -49,7 +50,7 @@ static void add(Action action)
 
 static const char *repeat_name(RepeatMode repeat)
 {
-    return repeat == REPEAT_ALL ? "Todo" : repeat == REPEAT_ONE ? "Una pista" : "No";
+    return repeat == REPEAT_ALL ? tr("Todo") : repeat == REPEAT_ONE ? tr("Una pista") : tr("No");
 }
 
 static int action_count(const void *context)
@@ -83,7 +84,7 @@ static void action_row(const void *context, int index, Row *row)
     (void)context;
     Action action = sheet.actions[index];
     *row = row_blank(ROW_SIMPLE);
-    text_copy(row->label, sizeof row->label, LABELS[action]);
+    text_copy(row->label, sizeof row->label, tr(LABELS[action]));
     row->divider =
         index > 0 &&
         (action == ACTION_LETTERS || action == ACTION_NOW_PLAYING || action == ACTION_CANCEL ||
@@ -94,9 +95,9 @@ static void action_row(const void *context, int index, Row *row)
         row->on = status.playback.shuffle != SHUFFLE_OFF;
     } else if (action == ACTION_FAVORITE &&
                favorites_store_contains_album(&services.favorites, sheet.album)) {
-        text_copy(row->label, sizeof row->label, "Quitar de favoritas");
+        text_copy(row->label, sizeof row->label, tr("Quitar de favoritas"));
     } else if (action == ACTION_PIN && store_pinned(sheet.child)) {
-        text_copy(row->label, sizeof row->label, "Quitar de Inicio");
+        text_copy(row->label, sizeof row->label, tr("Quitar de Inicio"));
     } else if (action == ACTION_REPEAT) {
         text_copy(row->value, sizeof row->value, repeat_name(status.playback.repeat));
     }
@@ -154,7 +155,7 @@ static void playing_actions_enter(PageState *state)
     sheet.count = 0;
     sheet.item = (BrowseItem){BROWSE_ITEM_TRACK, LIBRARY_TRACKS, status.playback.track};
     text_copy(sheet.title, sizeof sheet.title,
-              media_track(status.playback.track, &track) ? track.title : "Reproduciendo");
+              media_track(status.playback.track, &track) ? track.title : tr("Reproduciendo"));
     add(ACTION_SEEK);
     add(ACTION_SHUFFLE);
     add(ACTION_REPEAT);
@@ -170,7 +171,7 @@ static void playing_actions_enter(PageState *state)
 static void power_enter(PageState *state)
 {
     sheet.count = 0;
-    text_copy(sheet.title, sizeof sheet.title, "Energía");
+    text_copy(sheet.title, sizeof sheet.title, tr("Energía"));
     add(ACTION_SCREEN_OFF);
     add(ACTION_POWER_OFF);
     add(ACTION_CANCEL);
@@ -196,7 +197,7 @@ static void play_item(const PageState *state, bool shuffled)
         started = count > 0 && media_play(tracks, first, shuffled);
     }
     if (!started) {
-        notice_show("No se puede reproducir");
+        notice_show(tr("No se puede reproducir"));
         return;
     }
     now_playing_open();
@@ -210,10 +211,10 @@ static void queue_notice(PlayerUpNextResult result, const char *added)
         notice_show(added);
         break;
     case PLAYER_UP_NEXT_FULL:
-        notice_show("La cola está llena");
+        notice_show(tr("La cola está llena"));
         break;
     case PLAYER_UP_NEXT_FAILED:
-        notice_show("No se puede añadir");
+        notice_show(tr("No se puede añadir"));
         break;
     }
 }
@@ -246,11 +247,12 @@ static void run(const PageState *state, Action action)
         play_item(state, true);
         break;
     case ACTION_PLAY_NEXT:
-        queue_notice(player_play_next(&services.player, sheet.item.index), "Sonará a continuación");
+        queue_notice(player_play_next(&services.player, sheet.item.index),
+                     tr("Sonará a continuación"));
         break;
     case ACTION_ADD_TO_QUEUE:
         queue_notice(player_add_to_up_next(&services.player, sheet.item.index),
-                     "Añadida a la cola");
+                     tr("Añadida a la cola"));
         break;
     case ACTION_OPEN_ALBUM:
     case ACTION_OPEN_ARTIST:
@@ -259,21 +261,22 @@ static void run(const PageState *state, Action action)
     case ACTION_FAVORITE:
         switch (favorites_store_toggle_album(&services.favorites, sheet.album).change) {
         case FAVORITE_ADDED:
-            notice_show("Álbum añadido a favoritas");
+            notice_show(tr("Álbum añadido a favoritas"));
             break;
         case FAVORITE_REMOVED:
-            notice_show("Álbum quitado de favoritas");
+            notice_show(tr("Álbum quitado de favoritas"));
             break;
         case FAVORITE_FULL:
-            notice_show("Favoritas está llena");
+            notice_show(tr("Favoritas está llena"));
             break;
         }
         break;
     case ACTION_PIN:
         if (!store_toggle_pin(sheet.child)) {
-            notice_show("Inicio ya tiene tres anclados");
+            notice_show(tr("Inicio ya tiene tres anclados"));
         } else {
-            notice_show(store_pinned(sheet.child) ? "Anclado a Inicio" : "Quitado de Inicio");
+            notice_show(store_pinned(sheet.child) ? tr("Anclado a Inicio")
+                                                  : tr("Quitado de Inicio"));
         }
         break;
     case ACTION_TRACK_INFO:

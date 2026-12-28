@@ -1,5 +1,6 @@
 #include "corintia/services.h"
 
+#include "corintia/lang.h"
 #include "corintia/theme.h"
 
 #include <stddef.h>
@@ -39,6 +40,11 @@ ECHO_STARTUP_CODE void services_start(void)
     cover_cache_open(&services.covers, library());
     favorites_store_load(&services.favorites, library());
     theme_use_light(services.settings.settings.options[OPTION_THEME] == THEME_LIGHT);
+    /* Sin ajustes guardados (primer arranque) se empieza en espanol; la bienvenida pregunta. */
+    if (!services.settings.has_saved) {
+        services.settings.settings.language = LANGUAGE_SPANISH;
+    }
+    lang_use_english(services.settings.settings.language != LANGUAGE_SPANISH);
     services_refresh_status();
 }
 
@@ -55,6 +61,7 @@ void services_apply_settings(void)
 {
     Settings *settings = &services.settings.settings;
     theme_use_light(settings->options[OPTION_THEME] == THEME_LIGHT);
+    lang_use_english(settings->language != LANGUAGE_SPANISH);
     settings_store_apply_hardware(settings);
     (void)settings_store_save(&services.settings);
 }

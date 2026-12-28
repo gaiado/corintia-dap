@@ -5,6 +5,7 @@ add_library(corintia_app STATIC
     fonts.c
     icons.c
     input.c
+    lang.c
     list.c
     media.c
     nav.c
@@ -12,6 +13,7 @@ add_library(corintia_app STATIC
     page_browse.c
     page_album_set.c
     page_clock.c
+    page_equalizer.c
     page_welcome.c
     page_home.c
     page_now_playing.c
@@ -21,6 +23,7 @@ add_library(corintia_app STATIC
     services.c
     sheet.c
     store.c
+    strings_en.c
     sheet_actions.c
     sheet_letters.c
     sheet_seek.c
