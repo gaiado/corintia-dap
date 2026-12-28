@@ -21,6 +21,16 @@ enum {
     CONTROL_TIME_COUNT = 3
 };
 
+/* Lo que hace la rueda en Reproduciendo. OK pausa en todos menos en el primero, donde
+ * hace lo que este resaltado en la barra (que en reposo es pausar). */
+typedef enum ControlWheel {
+    CONTROL_WHEEL_ACTIONS, /* de fabrica: recorre la barra de acciones */
+    CONTROL_WHEEL_SEEK,    /* avanza o retrocede dentro de la pista */
+    CONTROL_WHEEL_SKIP,    /* pista siguiente o anterior */
+    CONTROL_WHEEL_QUEUE,   /* abre la lista de lo que suena */
+    CONTROL_WHEEL_COUNT
+} ControlWheel;
+
 ControlGesture controls_back(void);
 ControlGesture controls_actions(void);
 /* true si los dos van en OK: atras al soltar y acciones al seguir manteniendo. */
@@ -31,6 +41,9 @@ bool controls_switch_back(void);
 bool controls_switch_actions(void);
 void controls_next_hold_time(void);
 void controls_next_actions_wait(void);
+ControlWheel controls_playing_wheel(void);
+void controls_next_playing_wheel(void);
+const char *controls_playing_wheel_name(void);
 const char *controls_gesture_name(ControlGesture gesture);
 const char *controls_hold_time_name(void);
 const char *controls_actions_wait_name(void);

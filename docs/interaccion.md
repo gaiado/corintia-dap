@@ -159,3 +159,25 @@ de «Ver los gestos…» siguen lo elegido.
   no, una alternativa es «mantener OK y girar» para el volumen; no está hecha.
 - **Pausar desde cualquier pantalla** sigue pidiendo ir a Reproduciendo (o usar «OK pausa
   a oscuras»). No hay gesto global de pausa.
+
+## La barra de Reproduciendo
+
+En Reproduciendo la rueda no sale a ninguna lista: recorre una barra fija de cinco botones
+(`Cola · Aleatorio · Pausar · Repetir · Más`) y OK hace lo resaltado.
+
+- **No hay modos ocultos.** OK siempre ejecuta lo resaltado, y lo resaltado en reposo es
+  Pausar, en el centro. A los cuatro segundos sin girar el resaltado vuelve ahí, así que
+  pausar a ciegas sigue funcionando.
+- **Las posiciones no cambian nunca.** Se aprenden de memoria: un paso a la izquierda,
+  aleatorio; uno a la derecha, repetir.
+- **Los botones no llevan texto.** Con cinco botones en 240 px «Reproducir» y «Aleatorio» no
+  caben a un tamaño legible. El nombre de lo resaltado y su estado («Aleatorio · desactivado»)
+  se leen en el renglón de encima, que en reposo enseña el formato de la pista.
+- **El estado no depende solo del color.** Un conmutador encendido cambia de color y además
+  lleva una raya debajo.
+
+Quien prefiera otra cosa lo cambia en Configurar > Controles > «Rueda al reproducir»:
+Acciones (de fábrica), Avanzar dentro de la pista, Otra pista o Abrir cola. En esos tres la
+barra no se dibuja, OK pausa y el pie dice qué hace la rueda.
+
+![La barra de Reproduciendo](capturas/reproduciendo-barra.png)

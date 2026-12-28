@@ -3,6 +3,7 @@
 #include "core/format.h"
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
+#include "corintia/controls.h"
 #include "corintia/draw.h"
 #include "corintia/lang.h"
 #include "corintia/media.h"
@@ -13,26 +14,49 @@
 #include "corintia/theme.h"
 #include "gfx/text.h"
 
-/* Reproduciendo: caratula grande, que suena y cuanto falta.
- * OK pausa o sigue; girar la rueda abre la lista de lo que suena; Power vuelve. */
+/* Reproduciendo: caratula grande, que suena, cuanto falta y, abajo, una barra con lo que
+ * mas se hace desde aqui. La rueda mueve el resaltado por la barra y OK hace lo resaltado;
+ * en reposo es pausar, asi que OK pausa a ciegas como siempre. Las posiciones no cambian
+ * nunca: se aprenden de memoria (un paso a la izquierda, aleatorio). El nombre de lo
+ * resaltado y como esta se leen en un renglon propio, que en reposo dice el formato.
+ * Lo que hace la rueda se elige en Configurar > Controles. */
 enum {
-    /* La caratula se pinta al tamano con que el motor la guarda, sin ampliarla: asi se ve
-     * nitida. Deja sitio al renglon de etiquetas bajo el album. */
-    COVER_SIDE = COVER_FULL_SIZE,
+    COVER_SIDE = COVER_FULL_SIZE, /* se pinta al tamano con que el motor la guarda */
     COVER_LEFT = (SCREEN_WIDTH - COVER_SIDE) / 2,
-    COVER_TOP = HEADER_HEIGHT + 8,
-    TITLE_TOP = COVER_TOP + COVER_SIDE + 8,
-    ARTIST_TOP = TITLE_TOP + 24,
-    ALBUM_TOP = ARTIST_TOP + 19,
-    CHIPS_TOP = ALBUM_TOP + 20,
+    COVER_TOP = HEADER_HEIGHT + 4,
+    TITLE_TOP = COVER_TOP + COVER_SIDE + 6,
+    ARTIST_TOP = TITLE_TOP + 23,
+    ALBUM_TOP = ARTIST_TOP + 18,
+    CHIPS_TOP = ALBUM_TOP + 18,
     CHIP_HEIGHT = 17,
     CHIP_PAD = 5,
     CHIP_GAP = 4,
-    PROGRESS_TOP = 288,
-    TIMES_TOP = 297,
+    TIMES_TOP = CHIPS_TOP + CHIP_HEIGHT + 5,
+    TIMES_HEIGHT = 14,
+    TIMES_GAP = 7,
+    BAR_HEIGHT = 36,
+    BAR_TOP = SCREEN_HEIGHT - BAR_HEIGHT,
+    BAR_MARK_WIDTH = 10,
+    BAR_MARK_HEIGHT = 2,
+    FOCUS_REST_MS = 4000, /* sin tocar la rueda, el resaltado vuelve a pausar */
+    SEEK_STEP_MS = 5000,
+    SEEK_FAST_STEP_MS = 15000,
+    LABEL_BYTES = 48,
     TIME_BYTES = 12,
     PAUSE_BADGE = 44
 };
+
+typedef enum BarAction {
+    BAR_QUEUE,
+    BAR_SHUFFLE,
+    BAR_PAUSE, /* el reposo, en el centro */
+    BAR_REPEAT,
+    BAR_MORE,
+    BAR_COUNT
+} BarAction;
+
+static BarAction focus;
+static uint32_t focus_ms;
 
 static struct {
     TrackText track;
@@ -58,7 +82,16 @@ void now_playing_open(void)
         nav_close_sheet();
         return;
     }
+    focus = BAR_PAUSE;
     nav_push(&PAGE_NOW_PLAYING, (PageState){0});
+}
+
+uint32_t now_playing_focus(void)
+{
+    if (focus != BAR_PAUSE && services.now_ms - focus_ms >= FOCUS_REST_MS) {
+        focus = BAR_PAUSE;
+    }
+    return (uint32_t)focus;
 }
 
 static const char *codec_name(HalAudioCodec codec)
@@ -123,17 +156,65 @@ static void open_queue(void)
     browse_open(source, position < 0 ? 0 : position);
 }
 
+static void activate(BarAction action)
+{
+    focus_ms = services.now_ms;
+    switch (action) {
+    case BAR_QUEUE:
+        open_queue();
+        break;
+    case BAR_SHUFFLE:
+        player_set_shuffle(&services.player,
+                           status.playback.shuffle == SHUFFLE_OFF ? SHUFFLE_SONGS : SHUFFLE_OFF,
+                           services.now_ms);
+        break;
+    case BAR_REPEAT:
+        player_set_repeat(&services.player,
+                          (RepeatMode)((status.playback.repeat + 1) % REPEAT_MODE_COUNT));
+        break;
+    case BAR_MORE:
+        nav_open_sheet(&SHEET_PLAYING, (PageState){0});
+        break;
+    default:
+        player_toggle_pause(&services.player);
+        break;
+    }
+}
+
+static void turn(InputAction action)
+{
+    switch (controls_playing_wheel()) {
+    case CONTROL_WHEEL_SEEK:
+        player_jump(&services.player,
+                    action.direction * (action.fast ? SEEK_FAST_STEP_MS : SEEK_STEP_MS));
+        break;
+    case CONTROL_WHEEL_SKIP:
+        player_skip(&services.player, action.direction);
+        break;
+    case CONTROL_WHEEL_QUEUE:
+        open_queue();
+        break;
+    default: {
+        int next = (int)now_playing_focus() + action.direction;
+        focus = (BarAction)(next < 0 ? 0 : next >= BAR_COUNT ? BAR_COUNT - 1 : next);
+        focus_ms = services.now_ms;
+        break;
+    }
+    }
+}
+
 static void now_playing_input(PageState *state, InputAction action)
 {
     (void)state;
+    bool bar = controls_playing_wheel() == CONTROL_WHEEL_ACTIONS;
     switch (action.kind) {
     case INPUT_TURN:
         if (playing.has_track) {
-            open_queue();
+            turn(action);
         }
         break;
     case INPUT_OK:
-        player_toggle_pause(&services.player);
+        activate(bar && playing.has_track ? (BarAction)now_playing_focus() : BAR_PAUSE);
         break;
     case INPUT_ACTIONS:
         if (playing.has_track) {
@@ -165,6 +246,85 @@ static void draw_cover(Canvas *canvas)
     }
 }
 
+/* El nombre de lo resaltado y, si lo tiene, como esta ahora. */
+static void focus_label(char *text, size_t capacity)
+{
+    const char *name = "";
+    const char *value = "";
+    RepeatMode repeat = status.playback.repeat;
+    switch (focus) {
+    case BAR_QUEUE:
+        name = tr("Cola");
+        value = playing.place;
+        break;
+    case BAR_SHUFFLE:
+        name = tr("Aleatorio");
+        value = status.playback.shuffle != SHUFFLE_OFF ? tr("activado") : tr("desactivado");
+        break;
+    case BAR_REPEAT:
+        name = tr("Repetir");
+        value = repeat == REPEAT_ALL   ? tr("Todo")
+                : repeat == REPEAT_ONE ? tr("Una pista")
+                                       : tr("No");
+        break;
+    default:
+        name = tr("Más acciones");
+        break;
+    }
+    StringBuilder builder = string_builder_make(text, capacity);
+    string_builder_append(&builder, name);
+    if (value[0] != '\0') {
+        string_builder_append(&builder, " · ");
+        string_builder_append(&builder, value);
+    }
+}
+
+static void draw_bar(Canvas *canvas)
+{
+    const struct {
+        IconId icon;
+        bool active; /* un conmutador encendido: se marca con color y con una raya */
+    } buttons[BAR_COUNT] = {
+        [BAR_QUEUE] = {ICON_LINES, false},
+        [BAR_SHUFFLE] = {ICON_SHUFFLE, status.playback.shuffle != SHUFFLE_OFF},
+        [BAR_PAUSE] = {playing.paused ? ICON_PLAY : ICON_PAUSE, false},
+        [BAR_REPEAT] = {ICON_REPEAT, status.playback.repeat != REPEAT_OFF},
+        [BAR_MORE] = {ICON_MORE, false},
+    };
+    int cell = SCREEN_WIDTH / BAR_COUNT;
+    canvas_fill_rect(canvas, (Rect){0, BAR_TOP, SCREEN_WIDTH, BAR_HEIGHT}, COLOR_HEADER);
+    draw_divider(canvas, 0, BAR_TOP, SCREEN_WIDTH);
+    for (int index = 0; index < BAR_COUNT; index++) {
+        int left = index * cell;
+        bool focused = index == (int)focus;
+        if (focused) {
+            draw_selection(canvas, (Rect){left + 3, BAR_TOP + 4, cell - 6, BAR_HEIGHT - 7});
+        }
+        Color tint = buttons[index].active ? COLOR_ACCENT : focused ? COLOR_TEXT : COLOR_DIM;
+        draw_icon(canvas, buttons[index].icon, left + (cell - ICON_SIZE) / 2,
+                  BAR_TOP + (BAR_HEIGHT - ICON_SIZE) / 2, tint);
+        if (buttons[index].active) {
+            canvas_fill_rect(canvas,
+                             (Rect){left + (cell - BAR_MARK_WIDTH) / 2, BAR_TOP + BAR_HEIGHT - 8,
+                                    BAR_MARK_WIDTH, BAR_MARK_HEIGHT},
+                             COLOR_ACCENT);
+        }
+    }
+}
+
+/* Sin barra, el pie dice que hace la rueda, que aqui no es lo de siempre. */
+static const char *wheel_hint(void)
+{
+    switch (controls_playing_wheel()) {
+    case CONTROL_WHEEL_SEEK:
+        return tr("Rueda: avanzar");
+    case CONTROL_WHEEL_SKIP:
+        return tr("Rueda: otra pista");
+    default:
+        return tr("Rueda: abrir la cola");
+    }
+}
+
 static void now_playing_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
     (void)state;
@@ -174,20 +334,38 @@ static void now_playing_draw(const PageState *state, const PageView *view, Canva
         draw_empty(canvas, tr("No hay nada sonando"));
         return;
     }
+    bool bar = controls_playing_wheel() == CONTROL_WHEEL_ACTIONS;
     int width = SCREEN_WIDTH - 2 * MARGIN;
     draw_cover(canvas);
     draw_text_fit(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, TITLE_TOP, width, playing.track.title);
     draw_text_fit(canvas, FONT_BODY, COLOR_TEXT, MARGIN, ARTIST_TOP, width, playing.track.artist);
     draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, MARGIN, ALBUM_TOP, width, playing.track.album);
-    int chip = MARGIN + draw_chip(canvas, MARGIN, playing.codec, false);
-    (void)draw_chip(canvas, chip, playing.rate, false);
-    (void)draw_chip(canvas, SCREEN_WIDTH - MARGIN, playing.place, true);
-    draw_progress_knob(canvas, (Rect){MARGIN, PROGRESS_TOP, width, PROGRESS_HEIGHT},
+    if (bar && focus != BAR_PAUSE) {
+        char label[LABEL_BYTES];
+        focus_label(label, sizeof label);
+        draw_text_centred(canvas, FONT_BODY, COLOR_TEXT, SCREEN_WIDTH / 2,
+                          draw_centred_top(FONT_BODY, CHIPS_TOP, CHIP_HEIGHT), label);
+    } else {
+        int chip = MARGIN + draw_chip(canvas, MARGIN, playing.codec, false);
+        (void)draw_chip(canvas, chip, playing.rate, false);
+        (void)draw_chip(canvas, SCREEN_WIDTH - MARGIN, playing.place, true);
+    }
+    /* Los tiempos a los lados de la barra de avance, en un solo renglon. */
+    int times = draw_centred_top(FONT_SMALL, TIMES_TOP, TIMES_HEIGHT);
+    int left = MARGIN + text_width(FONT_SMALL, playing.elapsed) + TIMES_GAP;
+    int right = SCREEN_WIDTH - MARGIN - text_width(FONT_SMALL, playing.remaining) - TIMES_GAP;
+    draw_text(canvas, FONT_SMALL, COLOR_TEXT, MARGIN, times, playing.elapsed);
+    draw_text_right(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH - MARGIN, times, playing.remaining);
+    draw_progress_knob(canvas,
+                       (Rect){left, TIMES_TOP + (TIMES_HEIGHT - PROGRESS_HEIGHT) / 2, right - left,
+                              PROGRESS_HEIGHT},
                        playing.position_ms, playing.duration_ms,
                        playing.paused ? COLOR_DIM : COLOR_ACCENT);
-    draw_text(canvas, FONT_SMALL, COLOR_TEXT, MARGIN, TIMES_TOP, playing.elapsed);
-    draw_text_right(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH - MARGIN, TIMES_TOP,
-                    playing.remaining);
+    if (bar) {
+        draw_bar(canvas);
+    } else {
+        chrome_footer(canvas, wheel_hint(), NULL);
+    }
 }
 
 const PageClass PAGE_NOW_PLAYING = {NULL, now_playing_prepare, now_playing_input, now_playing_draw};

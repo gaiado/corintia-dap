@@ -14,6 +14,7 @@ enum {
     OPTIONS_AT = 12, /* un bit por opcion que no esta como viene de fabrica; sigue en 14 */
     CHOICES_AT = 13, /* dos bits por eleccion */
     MORE_OPTIONS_AT = 14,
+    MORE_CHOICES_AT = 15, /* las elecciones que no caben en el primer byte */
     BITS_PER_BYTE = 8,
     PINS_AT = 16,
     PIN_BYTES = 6,
@@ -44,16 +45,28 @@ static const bool DEFAULTS[STORE_OPTION_COUNT] = {
 
 enum {
     CHOICE_BITS = 2,
-    CHOICE_MASK = (1 << CHOICE_BITS) - 1
+    CHOICE_MASK = (1 << CHOICE_BITS) - 1,
+    CHOICES_PER_BYTE = BITS_PER_BYTE / CHOICE_BITS
 };
 
 /* Cuantos valores admite cada eleccion; lo que no quepa se toma como de fabrica. */
 static const uint8_t CHOICE_VALUES[STORE_CHOICE_COUNT] = {
-    [STORE_BACK_GESTURE] = 2,
-    [STORE_ACTIONS_GESTURE] = 2,
-    [STORE_HOLD_TIME] = 3,
-    [STORE_ACTIONS_WAIT] = 3,
+    [STORE_BACK_GESTURE] = 2, [STORE_ACTIONS_GESTURE] = 2, [STORE_HOLD_TIME] = 3,
+    [STORE_ACTIONS_WAIT] = 3, [STORE_PLAYING_WHEEL] = 4,
 };
+
+_Static_assert(STORE_CHOICE_COUNT <= 2 * CHOICES_PER_BYTE, "las elecciones caben en dos bytes");
+
+/* Las cuatro primeras elecciones van en un byte y las siguientes en otro. */
+static int choice_byte(int choice)
+{
+    return choice < CHOICES_PER_BYTE ? CHOICES_AT : MORE_CHOICES_AT;
+}
+
+static int choice_shift(int choice)
+{
+    return choice % CHOICES_PER_BYTE * CHOICE_BITS;
+}
 
 /* Las ocho primeras opciones van en un byte y las siguientes en otro. */
 static int option_byte(int option)
@@ -94,7 +107,7 @@ static void save(void)
             (uint8_t)((store.options[option] != DEFAULTS[option]) << option % BITS_PER_BYTE);
     }
     for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
-        bytes[CHOICES_AT] |= (uint8_t)(store.choices[choice] << choice * CHOICE_BITS);
+        bytes[choice_byte(choice)] |= (uint8_t)(store.choices[choice] << choice_shift(choice));
     }
     bytes[PIN_COUNT_AT] = store.pin_count;
     bytes[RECENT_COUNT_AT] = store.recent_count;
@@ -137,7 +150,7 @@ void store_load(void)
             DEFAULTS[option] != ((bytes[option_byte(option)] >> option % BITS_PER_BYTE & 1) != 0);
     }
     for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
-        uint8_t value = bytes[CHOICES_AT] >> choice * CHOICE_BITS & CHOICE_MASK;
+        uint8_t value = bytes[choice_byte(choice)] >> choice_shift(choice) & CHOICE_MASK;
         store.choices[choice] = value < CHOICE_VALUES[choice] ? value : 0;
     }
     /* Atras y acciones nunca los dos en Power, aunque el archivo lo diga. */

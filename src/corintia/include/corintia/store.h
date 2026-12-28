@@ -37,6 +37,7 @@ typedef enum StoreChoice {
     STORE_ACTIONS_GESTURE,
     STORE_HOLD_TIME,
     STORE_ACTIONS_WAIT,
+    STORE_PLAYING_WHEEL, /* que hace la rueda en Reproduciendo */
     STORE_CHOICE_COUNT
 } StoreChoice;
 
