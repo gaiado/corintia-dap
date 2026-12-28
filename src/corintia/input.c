@@ -15,7 +15,6 @@ static const KeyConfig KEY_CONFIG = {
         },
     .long_press_ms =
         {
-            [KEY_PLAY] = INPUT_OK_HOLD_MS,
             [KEY_POWER] = INPUT_POWER_HOLD_MS,
         },
 };
@@ -27,9 +26,10 @@ void input_init(Input *input)
     wheel_speed_init(&input->wheel, INPUT_FAST_CLICKS, INPUT_FAST_WINDOW_MS);
 }
 
-void input_set_fast_clicks(Input *input, uint8_t clicks)
+void input_set_easy_fast(Input *input, bool easy)
 {
-    wheel_speed_init(&input->wheel, clicks, INPUT_FAST_WINDOW_MS);
+    wheel_speed_init(&input->wheel, easy ? INPUT_EASY_FAST_CLICKS : INPUT_FAST_CLICKS,
+                     easy ? INPUT_EASY_FAST_WINDOW_MS : INPUT_FAST_WINDOW_MS);
 }
 
 static void queue(Input *input, InputKind kind, uint32_t time_ms)
@@ -59,10 +59,62 @@ static void side_key(Input *input, HalKeyTransition transition)
     }
 }
 
+void input_set_one_hand(Input *input, bool one_hand)
+{
+    input->one_hand = one_hand;
+}
+
+/* OK se sigue aqui y no en el rastreador del motor porque un mismo boton da tres gestos
+ * segun cuanto se mantenga, y dos de ellos se deciden al soltar. */
+enum {
+    OK_FRESH, /* aun es un toque */
+    OK_HELD,  /* soltar ahora es atras */
+    OK_SPENT  /* ya dio acciones: soltar no hace nada */
+};
+
+static void ok_key(Input *input, HalKeyTransition transition)
+{
+    if (transition.pressed) {
+        input->ok_down = true;
+        input->ok_stage = OK_FRESH;
+        input->ok_down_ms = transition.time_ms;
+        return;
+    }
+    if (!input->ok_down) {
+        return;
+    }
+    input->ok_down = false;
+    if (input->ok_stage == OK_FRESH) {
+        queue(input, INPUT_OK, transition.time_ms);
+    } else if (input->ok_stage == OK_HELD) {
+        queue(input, INPUT_BACK, transition.time_ms);
+        input->pending[input->pending_count - 1].soft = true;
+    }
+}
+
+static void ok_hold(Input *input, uint32_t now_ms)
+{
+    uint32_t held_ms = now_ms - input->ok_down_ms;
+    if (!input->ok_down || input->ok_stage == OK_SPENT) {
+        return;
+    }
+    if (input->ok_stage == OK_FRESH && held_ms >= INPUT_OK_HOLD_MS) {
+        input->ok_stage = input->one_hand ? OK_HELD : OK_SPENT;
+        queue(input, input->one_hand ? INPUT_HOLDING : INPUT_ACTIONS, now_ms);
+    } else if (input->ok_stage == OK_HELD && held_ms >= INPUT_OK_LONG_MS) {
+        input->ok_stage = OK_SPENT;
+        queue(input, INPUT_ACTIONS, now_ms);
+    }
+}
+
 void input_key(Input *input, HalKeyTransition transition)
 {
     if (transition.key == KEY_VOLUME_UP || transition.key == KEY_VOLUME_DOWN) {
         side_key(input, transition);
+        return;
+    }
+    if (transition.key == KEY_PLAY) {
+        ok_key(input, transition);
         return;
     }
     if (transition.pressed) {
@@ -75,6 +127,7 @@ void input_key(Input *input, HalKeyTransition transition)
 void input_update(Input *input, uint32_t now_ms)
 {
     key_tracker_update(&input->keys, now_ms);
+    ok_hold(input, now_ms);
     if (input->side_down && !input->side_held &&
         now_ms - input->side_down_ms >= INPUT_VOLUME_HOLD_MS) {
         input->side_held = true;
@@ -93,12 +146,10 @@ static bool action_of(Input *input, KeyEvent event, uint32_t time_ms, InputActio
                                 .fast = wheel_speed_click(&input->wheel, time_ms),
                                 .time_ms = time_ms};
         return true;
-    case KEY_PLAY:
-        *action = (InputAction){.kind = held ? INPUT_ACTIONS : INPUT_OK, .time_ms = time_ms};
-        return true;
     case KEY_POWER:
         *action = (InputAction){.kind = held ? INPUT_POWER_MENU : INPUT_BACK, .time_ms = time_ms};
         return true;
+    case KEY_PLAY:
     case KEY_VOLUME_UP:
     case KEY_VOLUME_DOWN:
     case KEY_MENU:

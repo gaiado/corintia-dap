@@ -38,6 +38,11 @@ void notice_show(const char *text)
     notice.until_ms = services.now_ms + NOTICE_MS;
 }
 
+void notice_clear(void)
+{
+    notice.until_ms = services.now_ms;
+}
+
 void notice_volume(void)
 {
     notice.kind = NOTICE_VOLUME;

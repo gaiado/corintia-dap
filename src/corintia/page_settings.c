@@ -35,6 +35,7 @@ typedef enum Setting {
     SETTING_LISTS,
     SETTING_WRAP,
     SETTING_COVERS,
+    SETTING_ONE_HAND,
     SETTING_FAST_INDEX,
     SETTING_OK_ASLEEP,
     SETTING_EASY_FAST,
@@ -78,6 +79,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_LISTS] = {ROW_SECTION, "Listas y controles"},
     [SETTING_WRAP] = {ROW_TOGGLE, "Listas circulares"},
     [SETTING_COVERS] = {ROW_TOGGLE, "Carátulas en las listas"},
+    [SETTING_ONE_HAND] = {ROW_TOGGLE, "Atrás manteniendo OK"},
     [SETTING_FAST_INDEX] = {ROW_TOGGLE, "Índice al girar rápido"},
     [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
     [SETTING_EASY_FAST] = {ROW_TOGGLE, "Giro rápido más fácil"},
@@ -213,6 +215,8 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_LIST_COVERS];
     case SETTING_REST:
         return store.options[STORE_REST_SCREEN];
+    case SETTING_ONE_HAND:
+        return store.options[STORE_ONE_HAND];
     case SETTING_FAST_INDEX:
         return store.options[STORE_FAST_INDEX];
     case SETTING_OK_ASLEEP:
@@ -295,6 +299,10 @@ static void change(Setting setting)
         return;
     case SETTING_REST:
         store_toggle_option(STORE_REST_SCREEN);
+        return;
+    case SETTING_ONE_HAND:
+        store_toggle_option(STORE_ONE_HAND);
+        shell_apply_options();
         return;
     case SETTING_FAST_INDEX:
         store_toggle_option(STORE_FAST_INDEX);

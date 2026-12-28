@@ -25,6 +25,9 @@ void draw_divider(Canvas *canvas, int x, int y, int width);
 void draw_progress(Canvas *canvas, Rect area, uint32_t part, uint32_t whole, Color color);
 void draw_battery(Canvas *canvas, int x, int y, int percent, bool charging);
 void draw_image(Canvas *canvas, Image image, Rect area);
+/* Como draw_image, pero mezclando los pixeles vecinos: para ampliar una caratula sin que
+ * se vean los cuadros. */
+void draw_image_smooth(Canvas *canvas, Image image, Rect area);
 void draw_cover_placeholder(Canvas *canvas, Rect area);
 /* Mensaje centrado en la zona de contenido, para listas vacias. */
 void draw_empty(Canvas *canvas, const char *message);

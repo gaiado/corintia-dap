@@ -15,6 +15,10 @@
 /* Una lista de la biblioteca: artistas, albumes, pistas, generos, listas o carpetas, y lo
  * que hay dentro de cada uno. La consulta (BrowseQuery) dice cual. */
 
+enum {
+    LETTER_JUMP_MS = 140 /* lo minimo entre dos saltos de letra al girar rapido */
+};
+
 static int browse_rows(const void *context)
 {
     const PageState *state = context;
@@ -244,14 +248,33 @@ bool browse_has_letters(BrowseKind kind)
            kind == BROWSE_ALBUMS || kind == BROWSE_ALL_SONGS;
 }
 
+/* Giro rapido sin indice: cada paso salta a la letra siguiente o anterior y la dice en el
+ * pie. Con un minimo entre saltos, para que las letras se puedan leer al pasar. */
+static void jump_letter(PageState *state, InputAction action)
+{
+    static uint32_t jumped_ms;
+    char text[2] = {0};
+    if (action.time_ms - jumped_ms < LETTER_JUMP_MS) {
+        return;
+    }
+    jumped_ms = action.time_ms;
+    state->list.cursor =
+        letters_neighbour(state->query, state->list.cursor, action.direction, text);
+    state->list.top = state->list.cursor;
+    notice_show(text);
+}
+
 static void browse_input(PageState *state, InputAction action)
 {
     switch (action.kind) {
     case INPUT_TURN:
-        if (action.fast && store.options[STORE_FAST_INDEX] &&
-            browse_has_letters(state->query.kind)) {
-            nav_open_sheet(&SHEET_LETTERS,
-                           (PageState){.query = state->query, .subject = state->list.cursor});
+        if (action.fast && browse_has_letters(state->query.kind)) {
+            if (store.options[STORE_FAST_INDEX]) {
+                nav_open_sheet(&SHEET_LETTERS,
+                               (PageState){.query = state->query, .subject = state->list.cursor});
+            } else {
+                jump_letter(state, action);
+            }
             break;
         }
         list_move(&state->list, model_of(state), action.direction);

@@ -10,20 +10,25 @@
 /* Convierte las teclas del aparato en los gestos de Corintia.
  * Adaptado de src/neodial/input.c de NeoDial (GPL-3.0-or-later). */
 enum {
-    INPUT_OK_HOLD_MS = 450,
+    INPUT_OK_HOLD_MS = 450,  /* mantener OK: atras (una mano) o acciones (clasico) */
+    INPUT_OK_LONG_MS = 1000, /* seguir manteniendo OK: acciones (una mano) */
     INPUT_POWER_HOLD_MS = 1000,
     INPUT_VOLUME_HOLD_MS = 700,
-    INPUT_FAST_CLICKS = 5,      /* pasos seguidos que cuentan como giro rapido */
-    INPUT_EASY_FAST_CLICKS = 3, /* lo mismo con la opcion de giro rapido facil */
-    INPUT_FAST_WINDOW_MS = 350,
+    /* Giro rapido: tantos pasos seguidos dentro de la ventana. De fabrica hace falta
+     * sostener la velocidad un tercio de vuelta; un aceleron corto no cuenta. */
+    INPUT_FAST_CLICKS = 8,
+    INPUT_FAST_WINDOW_MS = 450,
+    INPUT_EASY_FAST_CLICKS = 5, /* con la opcion de giro rapido facil */
+    INPUT_EASY_FAST_WINDOW_MS = 350,
     INPUT_PENDING = 4
 };
 
 typedef enum InputKind {
     INPUT_TURN,       /* rueda: direction -1 o 1; fast si se gira rapido */
     INPUT_OK,         /* abrir o reproducir */
-    INPUT_ACTIONS,    /* mantener OK */
-    INPUT_BACK,       /* toque de Power */
+    INPUT_ACTIONS,    /* mantener OK (clasico) o seguir manteniendolo (una mano) */
+    INPUT_HOLDING,    /* una mano: OK lleva mantenido lo justo; soltar ahora es atras */
+    INPUT_BACK,       /* toque de Power, o soltar OK tras mantenerlo (soft) */
     INPUT_POWER_MENU, /* mantener Power */
     INPUT_VOLUME,     /* toque de Vol+ o Vol-: direction 1 o -1 */
     INPUT_VOLUME_HOLD /* mantener Vol+ o Vol- */
@@ -33,6 +38,7 @@ typedef struct InputAction {
     InputKind kind;
     int direction;
     bool fast;
+    bool soft; /* atras pedido con OK: no apaga la pantalla en Inicio */
     uint32_t time_ms;
 } InputAction;
 
@@ -43,13 +49,20 @@ typedef struct Input {
     bool side_held;
     int side_direction;
     uint32_t side_down_ms;
+    bool one_hand;
+    bool ok_down;
+    uint8_t ok_stage; /* escalones ya anunciados mientras OK sigue pulsado */
+    uint32_t ok_down_ms;
     InputAction pending[INPUT_PENDING];
     int pending_count;
 } Input;
 
 void input_init(Input *input);
-/* Cuantos pasos de rueda seguidos hacen falta para que el giro cuente como rapido. */
-void input_set_fast_clicks(Input *input, uint8_t clicks);
+/* Si el giro rapido salta con menos pasos seguidos. */
+void input_set_easy_fast(Input *input, bool easy);
+/* Una mano: mantener OK es atras y seguir manteniendolo, acciones. Si no, mantener OK es
+ * acciones y atras solo esta en Power. */
+void input_set_one_hand(Input *input, bool one_hand);
 void input_key(Input *input, HalKeyTransition transition);
 void input_update(Input *input, uint32_t now_ms);
 bool input_next(Input *input, InputAction *action);

@@ -79,6 +79,32 @@ static int first_reaching(BrowseQuery query, int low, int end, int cell, int pla
     return low;
 }
 
+static char cell_letter(int cell)
+{
+    return cell == 0 ? '#' : cell >= LETTER_COUNT ? '~' : (char)('A' + cell - 1);
+}
+
+int letters_neighbour(BrowseQuery query, int row, int direction, char *letter)
+{
+    int count = (int)browse_count(library(), query);
+    int target = row;
+    if (count == 0) {
+        *letter = '\0';
+        return row;
+    }
+    if (direction > 0) {
+        target = first_reaching(query, row, count, cell_at(query, row, 0) + 1, 0);
+        target = target < count ? target : count - 1;
+    } else {
+        target = first_reaching(query, 0, row + 1, cell_at(query, row, 0), 0);
+        if (target == row && row > 0) {
+            target = first_reaching(query, 0, row, cell_at(query, row - 1, 0), 0);
+        }
+    }
+    *letter = cell_letter(cell_at(query, target, 0));
+    return target;
+}
+
 static bool present(int cell)
 {
     return letters.starts[cell] < letters.starts[cell + 1];
@@ -183,11 +209,6 @@ static void letters_input(PageState *state, InputAction action)
     default:
         break;
     }
-}
-
-static char cell_letter(int cell)
-{
-    return cell == 0 ? '#' : (char)('A' + cell - 1);
 }
 
 static void letters_draw(const PageState *state, const PageView *view, Canvas *canvas)

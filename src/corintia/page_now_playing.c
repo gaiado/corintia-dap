@@ -129,7 +129,7 @@ static void draw_cover(Canvas *canvas)
 {
     Rect area = {COVER_LEFT, COVER_TOP, COVER_LARGE, COVER_LARGE};
     if (playing.has_cover) {
-        draw_image(canvas, playing.cover, area);
+        draw_image_smooth(canvas, playing.cover, area);
     } else {
         draw_cover_placeholder(canvas, area);
     }

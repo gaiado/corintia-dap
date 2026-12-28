@@ -240,7 +240,10 @@ static void home_input(PageState *state, InputAction action)
         open_entry((HomeEntry)state->subject);
         break;
     case INPUT_BACK:
-        shell_screen_off();
+        /* Inicio no tiene adonde volver: Power apaga la pantalla; atras con OK, nada. */
+        if (!action.soft) {
+            shell_screen_off();
+        }
         break;
     default:
         break;

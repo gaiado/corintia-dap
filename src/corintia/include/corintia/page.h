@@ -91,6 +91,9 @@ void browse_open(BrowseQuery query, int position);
 void browse_fill_row(BrowseQuery query, BrowseItem item, Row *row);
 /* true si la lista esta ordenada por nombre y admite el indice de letras. */
 bool browse_has_letters(BrowseKind kind);
+/* Fila donde empieza la letra siguiente (direction 1) o la actual o anterior (-1) a la de
+ * `row`; `letter` recibe esa letra para enseñarla. */
+int letters_neighbour(BrowseQuery query, int row, int direction, char *letter);
 /* Estado del Bluetooth en pocas palabras: No, Sin conectar o el nombre de lo conectado. */
 const char *bluetooth_summary(void);
 /* PAGE_WELCOME con este `subject` solo repasa los gestos y vuelve. */

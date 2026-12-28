@@ -167,14 +167,13 @@ static void draw_scan(void *context, Canvas *canvas)
     draw_text_centred(canvas, FONT_TITLE, COLOR_TEXT, SCREEN_WIDTH / 2, middle - 18,
                       tr("Leyendo la tarjeta"));
     draw_text_centred(canvas, FONT_BODY, COLOR_DIM, SCREEN_WIDTH / 2, middle + 10, app.scan_text);
+    draw_text_centred(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH / 2, middle + 52, app.scan_left);
     if (app.scan_total > 0) {
         Rect bar = {SCAN_BAR_INSET, middle + 40, SCREEN_WIDTH - 2 * SCAN_BAR_INSET,
                     SCAN_BAR_HEIGHT};
         canvas_fill_rect(canvas, bar, COLOR_LINE);
         bar.width = (int)((uint32_t)bar.width * app.scan_done / app.scan_total);
         canvas_fill_rect(canvas, bar, COLOR_ACCENT);
-        draw_text_centred(canvas, FONT_SMALL, COLOR_DIM, SCREEN_WIDTH / 2, middle + 52,
-                          app.scan_left);
     }
     chrome_footer(canvas, tr("No apagues el reproductor"), NULL);
 }
@@ -232,7 +231,12 @@ static void show_scan_tracks(uint32_t files, uint32_t tracks)
     if (!scan_step_shows(files <= 1)) {
         return;
     }
+    /* El motor avisa con files a cero cuando ya tiene todas las pistas; entre ese aviso y
+     * la primera caratula pasan varios segundos sin mas noticias. */
     text_count(app.scan_text, sizeof app.scan_text, tracks, tr("pista"), tr("pistas"));
+    text_copy(app.scan_left, sizeof app.scan_left,
+              files == 0 && tracks > 0 ? tr("Preparando las carátulas…")
+                                       : tr("Buscando y ordenando la música"));
     render_with(draw_scan);
 }
 
@@ -306,8 +310,8 @@ void shell_power_off(void)
 void shell_apply_options(void)
 {
     list_configure(store.options[STORE_WRAP_LISTS], store.options[STORE_LIST_COVERS]);
-    input_set_fast_clicks(&app.input, store.options[STORE_EASY_FAST_SPIN] ? INPUT_EASY_FAST_CLICKS
-                                                                          : INPUT_FAST_CLICKS);
+    input_set_one_hand(&app.input, store.options[STORE_ONE_HAND]);
+    input_set_easy_fast(&app.input, store.options[STORE_EASY_FAST_SPIN]);
     app.dirty = true;
 }
 
@@ -377,6 +381,17 @@ static void act(InputAction action)
         return;
     case INPUT_VOLUME_HOLD:
         player_skip(&services.player, action.direction);
+        return;
+    case INPUT_BACK:
+        if (action.soft) {
+            notice_clear(); /* la pista de «suelta: atras» ya cumplio */
+        }
+        break;
+    case INPUT_HOLDING:
+        /* Dice que hace soltar ahora y que hace seguir; no pisa el aviso de deshacer. */
+        if (!notice_offers_undo()) {
+            notice_show(tr("Suelta: atrás · Sigue: acciones"));
+        }
         return;
     case INPUT_ACTIONS:
         if (notice_offers_undo()) {

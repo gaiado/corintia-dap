@@ -7,6 +7,8 @@
 /* Avisos breves. Ocupan la zona del pie y nunca tapan el contenido. */
 void notice_show(const char *text);
 void notice_volume(void);
+/* Quita el aviso que haya. */
+void notice_clear(void);
 /* Aviso de cola reemplazada; mientras se ve, mantener OK deshace. */
 void notice_undo(void);
 bool notice_offers_undo(void);

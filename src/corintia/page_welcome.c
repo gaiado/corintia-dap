@@ -16,10 +16,24 @@ typedef struct Gesture {
 
 static const Gesture GESTURES[] = {
     {"Rueda", "mueve el cursor"}, {"Giro rápido", "salta por letras"},
-    {"OK", "abre o reproduce"},   {"Mantener OK", "más acciones"},
-    {"Power", "vuelve atrás"},    {"Mantener Power", "apagar"},
+    {"OK", "abre o reproduce"},   {"Mantener OK", "vuelve atrás"},
+    {"Mantener más", "acciones"}, {"Mantener Power", "apagar"},
     {"Vol + y −", "volumen"},     {"Mantener Vol", "cambia de pista"},
 };
+
+/* Las dos filas que cambian cuando atras no va en OK (Configurar > Atras manteniendo OK). */
+enum {
+    FIRST_CLASSIC = 3
+};
+static const Gesture CLASSIC[] = {{"Mantener OK", "más acciones"}, {"Power", "vuelve atrás"}};
+
+static Gesture gesture_at(int index)
+{
+    int classic = index - FIRST_CLASSIC;
+    bool swapped = !store.options[STORE_ONE_HAND] && classic >= 0 &&
+                   classic < (int)(sizeof CLASSIC / sizeof CLASSIC[0]);
+    return swapped ? CLASSIC[classic] : GESTURES[index];
+}
 
 enum {
     GESTURE_COUNT = sizeof GESTURES / sizeof GESTURES[0],
@@ -110,9 +124,9 @@ static void welcome_draw(const PageState *state, const PageView *view, Canvas *c
     for (int index = 0; index < GESTURE_COUNT; index++) {
         int top = GESTURES_TOP + index * ROW_HEIGHT;
         draw_text(canvas, FONT_STRONG, COLOR_TEXT, MARGIN,
-                  draw_centred_top(FONT_STRONG, top, ROW_HEIGHT), tr(GESTURES[index].control));
+                  draw_centred_top(FONT_STRONG, top, ROW_HEIGHT), tr(gesture_at(index).control));
         draw_text(canvas, FONT_SMALL, COLOR_DIM, EFFECT_LEFT,
-                  draw_centred_top(FONT_SMALL, top, ROW_HEIGHT), tr(GESTURES[index].effect));
+                  draw_centred_top(FONT_SMALL, top, ROW_HEIGHT), tr(gesture_at(index).effect));
     }
     bool review = state->subject == STEP_REVIEW;
     chrome_footer(canvas, review ? tr("OK para volver") : tr("OK para empezar"),
