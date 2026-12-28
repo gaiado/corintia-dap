@@ -285,7 +285,7 @@ static void open_related(Action action)
         return;
     }
     if (action == ACTION_OPEN_ALBUM) {
-        browse_open((BrowseQuery){.kind = BROWSE_ALBUM_TRACKS, .subject = track.album_index}, 0);
+        browse_open(media_album_tracks(track.album_index), 0);
         return;
     }
     BrowseQuery albums;

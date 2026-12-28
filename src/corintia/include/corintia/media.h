@@ -27,6 +27,8 @@ bool media_play(BrowseQuery tracks, int position, bool shuffled);
 /* Reproduce la pista de la fila `position` de `list` y lo que sigue en esa lista. */
 bool media_play_row(BrowseQuery list, int position);
 /* Reproduce `track` dentro de su album: la cola es el album, empezando por ella. */
+/* La lista de pistas del album, entero: sin limitarla a un artista. */
+BrowseQuery media_album_tracks(uint16_t album);
 bool media_play_in_album(uint16_t track);
 /* Reproduce un conjunto suelto de pistas desde `start`: suena la primera dentro de su
  * album y las demas van, en orden, a la cola del motor. Al acabarlas sigue ese album. */
