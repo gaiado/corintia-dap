@@ -1,7 +1,5 @@
 #include "corintia/store.h"
 
-#include <string.h>
-
 #include "corintia/services.h"
 #include "hal/storage.h"
 
@@ -47,7 +45,7 @@ static uint32_t get32(const uint8_t *bytes)
 static void save(void)
 {
     uint8_t bytes[FILE_BYTES] = {0};
-    memcpy(bytes + MAGIC_AT, MAGIC, sizeof MAGIC);
+    __builtin_memcpy(bytes + MAGIC_AT, MAGIC, sizeof MAGIC);
     put32(bytes + FINGERPRINT_AT, library_fingerprint(library()));
     bytes[WELCOMED_AT] = store.welcomed;
     bytes[PIN_COUNT_AT] = store.pin_count;
@@ -75,7 +73,7 @@ void store_load(void)
     }
     bool read = file.size == FILE_BYTES && hal_file_read(file, 0, bytes, FILE_BYTES);
     hal_file_close(&file);
-    if (!read || memcmp(bytes + MAGIC_AT, MAGIC, sizeof MAGIC) != 0) {
+    if (!read || __builtin_memcmp(bytes + MAGIC_AT, MAGIC, sizeof MAGIC) != 0) {
         return;
     }
     store.welcomed = bytes[WELCOMED_AT] != 0;

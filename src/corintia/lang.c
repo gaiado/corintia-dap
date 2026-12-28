@@ -1,6 +1,6 @@
 #include "corintia/lang.h"
 
-#include <string.h>
+#include "corintia/text.h"
 
 static bool english;
 
@@ -23,7 +23,7 @@ const char *tr(const char *spanish)
     int high = TRANSLATION_COUNT - 1;
     while (low <= high) {
         int middle = low + (high - low) / 2;
-        int order = strcmp(spanish, TRANSLATIONS[middle].spanish);
+        int order = text_compare(spanish, TRANSLATIONS[middle].spanish);
         if (order == 0) {
             return TRANSLATIONS[middle].english;
         }

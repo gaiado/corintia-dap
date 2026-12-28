@@ -1,5 +1,4 @@
 #include <stddef.h>
-#include <string.h>
 
 #include "corintia/chrome.h"
 #include "corintia/draw.h"
@@ -88,7 +87,7 @@ static int against(int source, int position, const char *prefix, size_t length)
     if (!key_at(source, position, key)) {
         return 1;
     }
-    return strncmp(key, prefix, length);
+    return text_compare_prefix(key, prefix, length);
 }
 
 /* Primera fila de [low, high) que no va antes del prefijo (o, con `past`, que va despues). */
@@ -130,7 +129,7 @@ static void collect_next_letters(int source)
     char prefix[QUERY_BYTES + 1];
     char key[SORT_BYTES];
     Range range = search.ranges[source];
-    memcpy(prefix, search.query, search.length);
+    __builtin_memcpy(prefix, search.query, search.length);
     prefix[search.length + 1] = '\0';
     for (int position = range.first; position < range.end;) {
         if (!key_at(source, position, key) || key[search.length] == '\0') {

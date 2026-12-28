@@ -72,7 +72,7 @@ for page in "${PAGES[@]}"; do
   cp "$TMP/sin-bienvenida.bin" "$SYSTEM/corintia.bin"
   if [ "$keys" = "VACIA" ]; then
     mkdir -p "$TMP/vacia"; card=("$TMP/vacia")
-    args=(--headless --frames 200 --screenshot "$TMP/$name.bmp" --keys play,play)
+    args=(--headless --no-clock --frames 220 --screenshot "$TMP/$name.bmp" --keys play,play,power)
   elif [ "$keys" = "BIENVENIDA" ] || [ "$keys" = "GESTOS" ]; then
     rm -f "$SYSTEM/corintia.bin"
     args=(--headless --no-clock --frames 140 --screenshot "$TMP/$name.bmp")

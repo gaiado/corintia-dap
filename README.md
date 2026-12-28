@@ -30,6 +30,19 @@ directo, pensado para moverse rápido por bibliotecas grandes con una rueda y un
 Hace falta `cmake`, un compilador de C y SDL2. En el simulador: flechas o rueda del ratón
 para girar, Intro para OK, P para Power, + y − para el volumen.
 
+## Compilar el firmware
+
+```
+tools/toolchain.sh   # una vez: deja el compilador ARM en .toolchain/ (Ubuntu/Debian, sin sudo)
+./firmware.sh        # compila y deja la imagen en build/corintia/
+```
+
+Al terminar imprime cuánto ocupa cada zona de memoria del reproductor. Con GCC 14.2 el
+código ocupa 132,5 KB de 157,3 KB. El firmware **no se ha probado todavía en el aparato**.
+
+La línea «scenes after np_faces … OVER» de ese informe se refiere a las escenas de los
+temas del motor, que Corintia no usa.
+
 ## Cómo está hecho
 
 Corintia es una interfaz sobre el motor de [NeoDial](https://github.com/BasilSkyWalk/NeoDial)

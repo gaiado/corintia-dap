@@ -231,6 +231,24 @@ def icon_glyph(codepoint, paint):
                                  ICON_SIZE - ink[1], ICON_SIZE, list(cropped.tobytes()))
 
 
+def place_tables(source):
+    """Deja en la memoria residente del aparato solo las tablas que assets/fonts.json nombra.
+
+    El generador del motor las marca todas; la memoria residente son 18 KB y el resto va
+    con el código, que también es escaso. El reparto se ajusta mirando el informe de tamaño
+    que imprime la compilación del firmware."""
+    resident = {name.upper() for name in
+                json.loads(CONFIG.read_text(encoding="utf-8"))["resident"]}
+    lines = []
+    for line in source.split("\n"):
+        if line.startswith("ECHO_RESIDENT static const"):
+            table = line.split()[-3].split("[")[0]
+            if table.rsplit("_", 1)[0] not in resident:
+                line = line[len("ECHO_RESIDENT "):]
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def build_fonts():
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     return [font_build.build_font(spec, config[spec["ranges"]], FACES)
@@ -240,7 +258,7 @@ def build_fonts():
 def fonts_outputs():
     fonts = build_fonts()
     header = font_build.header_source([font.name for font in fonts])
-    source = font_build.fonts_source(fonts)
+    source = place_tables(font_build.fonts_source(fonts))
     source = source.replace('#include "fonts/fonts.h"', '#include "corintia/fonts.h"')
     return fonts, {SOURCE / "fonts.c": source, INCLUDE / "fonts.h": header}
 
@@ -248,7 +266,7 @@ def fonts_outputs():
 def icons_outputs():
     glyphs = [icon_glyph(ICON_FIRST + number, paint) for number, (_, paint) in enumerate(ICONS)]
     font = font_build.FontData("corintia_icons_16", ICON_SIZE, 0, glyphs)
-    source = font_build.fonts_source([font])
+    source = place_tables(font_build.fonts_source([font]))
     source = source.replace('#include "fonts/fonts.h"', '#include "corintia/icons.h"')
     names = ",\n".join(f"    ICON_{name.upper()}" for name, _ in ICONS)
     header = "\n".join([

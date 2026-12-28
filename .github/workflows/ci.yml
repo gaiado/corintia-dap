@@ -1,4 +1,4 @@
-name: Simulador
+name: Compilación
 
 on:
   push:
@@ -20,3 +20,14 @@ jobs:
         run: ./sim.sh --headless --frames 120
       - name: Biblioteca de 1200 pistas, reproducir una
         run: ./sim.sh grande --headless --frames 300 --keys play,play,cw,cw,cw,play,play
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Dependencias
+        run: sudo apt-get update && sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Compilar el firmware y comprobar que cabe
+        run: ./firmware.sh

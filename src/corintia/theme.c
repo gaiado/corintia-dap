@@ -26,9 +26,15 @@ static const Palette LIGHT = {
     .error = COLOR_RGB(0xc0, 0x2b, 0x3b),
 };
 
-const Palette *palette = &DARK;
+/* Sin valor inicial a proposito: en el aparato las variables con valor inicial no caben. */
+static bool use_light;
+
+const Palette *theme_palette(void)
+{
+    return use_light ? &LIGHT : &DARK;
+}
 
 void theme_use_light(bool light)
 {
-    palette = light ? &LIGHT : &DARK;
+    use_light = light;
 }

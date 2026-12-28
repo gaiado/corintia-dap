@@ -52,19 +52,19 @@ typedef struct Palette {
     Color error;
 } Palette;
 
-extern const Palette *palette;
+const Palette *theme_palette(void);
 void theme_use_light(bool light);
 
-#define COLOR_VIEW (palette->view)
-#define COLOR_HEADER (palette->header)
-#define COLOR_PANEL (palette->panel)
-#define COLOR_LINE (palette->line)
-#define COLOR_TEXT (palette->text)
-#define COLOR_DIM (palette->dim)
-#define COLOR_OFF (palette->off)
-#define COLOR_ACCENT (palette->accent)
-#define COLOR_WARNING (palette->warning)
-#define COLOR_ERROR (palette->error)
+#define COLOR_VIEW (theme_palette()->view)
+#define COLOR_HEADER (theme_palette()->header)
+#define COLOR_PANEL (theme_palette()->panel)
+#define COLOR_LINE (theme_palette()->line)
+#define COLOR_TEXT (theme_palette()->text)
+#define COLOR_DIM (theme_palette()->dim)
+#define COLOR_OFF (theme_palette()->off)
+#define COLOR_ACCENT (theme_palette()->accent)
+#define COLOR_WARNING (theme_palette()->warning)
+#define COLOR_ERROR (theme_palette()->error)
 /* Fijos en los dos esquemas: el velo y lo que se pinta sobre el. */
 #define COLOR_BLACK COLOR_RGB(0x00, 0x00, 0x00)
 #define COLOR_WHITE COLOR_RGB(0xfc, 0xfc, 0xfc)
