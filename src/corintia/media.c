@@ -223,3 +223,14 @@ bool media_play_set(const uint16_t *tracks, int count, int start)
     }
     return true;
 }
+
+#ifdef ECHO_SORT_FOLD_LOADER
+#include "corintia/faces.h"
+
+/* Solo en el aparato: en el simulador la tabla va dentro del programa. */
+const FoldTable *corintia_fold_table(void)
+{
+    const CorintiaFaces *faces = hal_system_load_faces();
+    return faces != NULL && faces->magic == CORINTIA_FACES_MAGIC ? &faces->fold : NULL;
+}
+#endif
