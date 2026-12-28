@@ -1,0 +1,252 @@
+#include "corintia/list.h"
+
+#include <stddef.h>
+
+#include "corintia/draw.h"
+#include "corintia/services.h"
+#include "corintia/theme.h"
+#include "gfx/text.h"
+
+enum {
+    COVER_INSET = (ROW_DOUBLE_HEIGHT - COVER_ROW) / 2,
+    TOGGLE_WIDTH = 28,
+    TOGGLE_HEIGHT = 14,
+    TOGGLE_KNOB = 10,
+    SCROLLBAR_MIN = 12
+};
+
+Row row_blank(RowKind kind)
+{
+    Row row = {.kind = kind, .cover_album = NO_ALBUM};
+    return row;
+}
+
+static int height_of(RowKind kind)
+{
+    return kind == ROW_DOUBLE ? ROW_DOUBLE_HEIGHT : ROW_HEIGHT;
+}
+
+static RowKind kind_at(ListModel model, int index)
+{
+    Row row = row_blank(ROW_SIMPLE);
+    model.row(model.context, index, &row);
+    return row.kind;
+}
+
+static int first_selectable(ListModel model, int from, int direction)
+{
+    int count = model.count(model.context);
+    for (int tries = 0; tries < count; tries++) {
+        int index = ((from + tries * direction) % count + count) % count;
+        if (kind_at(model, index) != ROW_SECTION) {
+            return index;
+        }
+    }
+    return 0;
+}
+
+void list_reset(ListView *view, ListModel model)
+{
+    *view = (ListView){0};
+    if (model.count(model.context) > 0) {
+        view->cursor = first_selectable(model, 0, 1);
+    }
+}
+
+void list_move(ListView *view, ListModel model, int steps)
+{
+    int count = model.count(model.context);
+    if (count == 0 || steps == 0) {
+        return;
+    }
+    int direction = steps > 0 ? 1 : -1;
+    int target = view->cursor;
+    for (int step = 0; step != steps; step += direction) {
+        target = first_selectable(model, target + direction, direction);
+    }
+    view->cursor = target;
+}
+
+void list_jump(ListView *view, ListModel model, int index)
+{
+    int count = model.count(model.context);
+    if (count == 0) {
+        return;
+    }
+    index = index < 0 ? 0 : index >= count ? count - 1 : index;
+    view->cursor = first_selectable(model, index, 1);
+    view->top = index;
+}
+
+/* Ajusta `top` para que el cursor quede dentro de `height` y no sobre hueco al final. */
+static void keep_cursor_visible(ListView *view, ListModel model, int count, int height)
+{
+    if (view->cursor >= count) {
+        view->cursor = count > 0 ? count - 1 : 0;
+    }
+    if (view->top > view->cursor) {
+        view->top = view->cursor;
+    }
+    if (view->top > 0 && kind_at(model, view->top - 1) == ROW_SECTION &&
+        view->top == view->cursor) {
+        view->top--;
+    }
+    for (;;) {
+        int used = 0;
+        for (int index = view->top; index <= view->cursor; index++) {
+            used += height_of(kind_at(model, index));
+        }
+        if (used <= height || view->top >= view->cursor) {
+            break;
+        }
+        view->top++;
+    }
+    while (view->top > 0) {
+        int used = 0;
+        for (int index = view->top - 1; index < count && used <= height; index++) {
+            used += height_of(kind_at(model, index));
+        }
+        if (used > height) {
+            break;
+        }
+        view->top--;
+    }
+}
+
+void list_prepare(ListFrame *frame, ListView *view, ListModel model, Rect area)
+{
+    int count = model.count(model.context);
+    keep_cursor_visible(view, model, count, area.height);
+    frame->area = area;
+    frame->count = count;
+    frame->cursor = view->cursor;
+    frame->first = view->top;
+    frame->shown = 0;
+    int y = area.y;
+    for (int index = view->top; index < count && frame->shown < LIST_VISIBLE_ROWS; index++) {
+        Row *row = &frame->rows[frame->shown];
+        *row = row_blank(ROW_SIMPLE);
+        model.row(model.context, index, row);
+        if (y + height_of(row->kind) > area.y + area.height) {
+            break;
+        }
+        if (row->cover_album != NO_ALBUM) {
+            (void)cover_cache_load_half(&services.covers, index % COVER_CACHE_SLOTS,
+                                        row->cover_album);
+        }
+        frame->tops[frame->shown++] = y;
+        y += height_of(row->kind);
+    }
+}
+
+static void draw_toggle(Canvas *canvas, int right, int top, bool on)
+{
+    Rect track = {right - TOGGLE_WIDTH, top + (ROW_HEIGHT - TOGGLE_HEIGHT) / 2, TOGGLE_WIDTH,
+                  TOGGLE_HEIGHT};
+    canvas_fill_rect(canvas, track, on ? COLOR_ACCENT : COLOR_OFF);
+    int knob = on ? track.x + TOGGLE_WIDTH - TOGGLE_KNOB - 2 : track.x + 2;
+    canvas_fill_rect(canvas, (Rect){knob, track.y + 2, TOGGLE_KNOB, TOGGLE_KNOB}, COLOR_TEXT);
+}
+
+static void draw_cover(Canvas *canvas, const Row *row, int slot, int x, int top)
+{
+    Rect area = {x, top + COVER_INSET, COVER_ROW, COVER_ROW};
+    Image image;
+    if (cover_cache_half(&services.covers, slot, row->cover_album, &image) == COVER_LOADED) {
+        draw_image(canvas, image, area);
+    } else {
+        draw_cover_placeholder(canvas, area);
+    }
+}
+
+static void draw_row(Canvas *canvas, const ListFrame *frame, int shown)
+{
+    const Row *row = &frame->rows[shown];
+    int index = frame->first + shown;
+    int top = frame->tops[shown];
+    int left = frame->area.x;
+    bool scrolls = frame->count > frame->shown;
+    int right = frame->area.x + frame->area.width - (scrolls ? SCROLLBAR_SPACE : SELECTION_INSET);
+    int height = height_of(row->kind);
+    if (row->divider) {
+        draw_divider(canvas, left + MARGIN, top, right - left - MARGIN - SELECTION_INSET);
+    }
+    if (row->kind == ROW_SECTION) {
+        draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, left + MARGIN,
+                      draw_centred_top(FONT_SMALL, top, height), right - left - 2 * MARGIN,
+                      row->label);
+        draw_text_right(canvas, FONT_SMALL, COLOR_DIM, right - SELECTION_INSET,
+                        draw_centred_top(FONT_SMALL, top, height), row->value);
+        draw_divider(canvas, left + MARGIN, top + height - 1,
+                     right - left - MARGIN - SELECTION_INSET);
+        return;
+    }
+    bool selected = index == frame->cursor;
+    if (selected) {
+        draw_selection(canvas, (Rect){left + SELECTION_INSET, top + 1,
+                                      right - left - SELECTION_INSET, height - 2});
+    }
+    Color ink = row->dimmed ? COLOR_DIM : COLOR_TEXT;
+    const Font *font = row->playing ? FONT_STRONG : FONT_BODY;
+    int text_left = left + TEXT_INSET;
+    int value_right = right - ICON_GAP;
+    int value_width = row->value[0] != '\0' ? text_width(FONT_SMALL, row->value) + ICON_GAP : 0;
+    if (row->kind == ROW_TOGGLE) {
+        draw_toggle(canvas, value_right, top, row->on);
+        value_width = TOGGLE_WIDTH + ICON_GAP;
+    }
+    if (row->kind == ROW_DOUBLE) {
+        if (row->cover_album != NO_ALBUM) {
+            draw_cover(canvas, row, index % COVER_CACHE_SLOTS, left + MARGIN, top);
+            text_left = left + MARGIN + COVER_ROW + MARGIN;
+        }
+        int width = value_right - value_width - text_left;
+        draw_text_fit(canvas, font, ink, text_left, top + 8, width, row->label);
+        draw_text_fit(canvas, FONT_SMALL, COLOR_DIM, text_left, top + 28, value_right - text_left,
+                      row->detail);
+        draw_text_right(canvas, FONT_SMALL, COLOR_DIM, value_right, top + 10, row->value);
+        return;
+    }
+    if (row->playing || row->has_icon) {
+        Color tint = row->playing ? COLOR_ACCENT : selected ? COLOR_TEXT : COLOR_DIM;
+        draw_icon(canvas, row->playing ? ICON_PLAY : row->icon, left + MARGIN,
+                  top + (height - ICON_SIZE) / 2, tint);
+        text_left = left + MARGIN + ICON_SIZE + ICON_GAP;
+    }
+    draw_text_fit(canvas, font, ink, text_left, draw_centred_top(font, top, height),
+                  value_right - value_width - text_left, row->label);
+    if (row->kind == ROW_SIMPLE) {
+        draw_text_right(canvas, FONT_SMALL, COLOR_DIM, value_right,
+                        draw_centred_top(FONT_SMALL, top, height), row->value);
+    }
+}
+
+static void draw_scrollbar(Canvas *canvas, const ListFrame *frame)
+{
+    if (frame->count <= frame->shown || frame->count == 0) {
+        return;
+    }
+    int track = frame->area.height - 8;
+    int x = frame->area.x + frame->area.width - SCROLLBAR_WIDTH - 3;
+    int y = frame->area.y + 4;
+    int thumb = track * frame->shown / frame->count;
+    thumb = thumb < SCROLLBAR_MIN ? SCROLLBAR_MIN : thumb;
+    int travel = track - thumb;
+    int steps = frame->count - frame->shown;
+    int offset = steps > 0 ? travel * frame->first / steps : 0;
+    offset = offset > travel ? travel : offset;
+    canvas_fill_rect(canvas, (Rect){x, y, SCROLLBAR_WIDTH, track}, COLOR_LINE);
+    canvas_fill_rect(canvas, (Rect){x, y + offset, SCROLLBAR_WIDTH, thumb}, COLOR_DIM);
+}
+
+void list_draw(const ListFrame *frame, Canvas *canvas)
+{
+    Canvas clipped = canvas_clipped(canvas, frame->area);
+    if (rect_is_empty(clipped.clip)) {
+        return;
+    }
+    for (int shown = 0; shown < frame->shown; shown++) {
+        draw_row(&clipped, frame, shown);
+    }
+    draw_scrollbar(&clipped, frame);
+}

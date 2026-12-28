@@ -2,6 +2,7 @@
 # Compila y abre el simulador en Linux.
 #   ./sim.sh                  Corintia con la biblioteca de demostración
 #   ./sim.sh ~/Música         Corintia con tu propia carpeta de música
+#   ./sim.sh grande           Corintia con 1200 pistas de prueba que sí suenan
 #   ./sim.sh --headless ...   pasa opciones extra al simulador
 #   ./sim.sh neodial ...      abre NeoDial sin cambios, como referencia
 set -euo pipefail
@@ -26,13 +27,21 @@ if [ ! -f "$BUILD/CMakeCache.txt" ]; then
 fi
 (cd "$SRC" && cmake --build --preset "$PRESET" -- -j"$(nproc)" | grep -vE '^\[ *[0-9]+%\] Built target' || true)
 
-if [ $# -gt 0 ] && [ -d "$1" ]; then
-  CARD="$1"; SYSTEM="$ROOT/sim/system"; shift
-  mkdir -p "$SYSTEM"
+# Todo lo que se genera vive en sim/data (fuera de git).
+DATA="$ROOT/sim/data"
+if [ "${1:-}" = "grande" ]; then
+  # 1200 pistas MP3 inventadas, con etiquetas y carátulas: sirve para probar listas largas
+  # y la reproducción.
+  shift; CARD="$DATA/grande"; SYSTEM="$DATA/system-grande"
+  [ -d "$CARD" ] || python3 "$ROOT/NeoDial/engine/tools/make_test_library.py" \
+    --output "$CARD" --tracks 1200 --covers
+elif [ $# -gt 0 ] && [ -d "$1" ]; then
+  CARD="$(cd "$1" && pwd)"; SYSTEM="$DATA/system-$(printf '%s' "$CARD" | cksum | cut -d' ' -f1)"; shift
 else
-  CARD="$ROOT/sim/card"; SYSTEM="$ROOT/sim/demo"
+  CARD="$DATA/vacia"; SYSTEM="$DATA/demo"
   mkdir -p "$CARD"
   [ -f "$SYSTEM/library.db" ] || python3 "$ROOT/NeoDial/engine/tools/demo_library.py" --output "$SYSTEM"
 fi
+mkdir -p "$SYSTEM"
 
 exec "$(find "$BUILD" -name echo_sim -type f | head -1)" --card "$CARD" --system-dir "$SYSTEM" "$@"

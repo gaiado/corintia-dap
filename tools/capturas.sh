@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Capturas automáticas: abre el simulador sin ventana, pulsa una secuencia de teclas y guarda
+# la pantalla. Sirve para revisar de un vistazo que ninguna página se ha roto.
+#   tools/capturas.sh            escribe docs/capturas/*.png y docs/capturas/todas.png
+# Usa la biblioteca de prueba de 1200 pistas (./sim.sh grande) y necesita .venv con Pillow.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="$ROOT/docs/capturas"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$OUT"
+
+# nombre=teclas. Teclas del simulador: cw, ccw, play, power, volup, voldown; :long las mantiene.
+PAGES=(
+  "01-inicio="
+  "02-artistas=play"
+  "03-albumes=cw,play"
+  "04-pistas=cw,cw,play"
+  "05-acciones=cw,cw,play,cw,cw,cw,play:long"
+  "06-letras=cw,cw,play,play:long,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
+  "07-salto-a-letra=cw,cw,play,play:long,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
+  "08-reproduciendo=cw,play,play,play"
+  "09-en-pausa=cw,play,play,play,play"
+  "10-lista-de-lo-que-suena=cw,play,play,play,cw"
+  "11-acciones-reproduciendo=cw,play,play,play,play:long"
+  "12-volumen=volup,volup"
+  "13-energia=power:long"
+  "14-configurar=ccw,play,cw"
+)
+
+names=()
+for page in "${PAGES[@]}"; do
+  name="${page%%=*}"; keys="${page#*=}"; names+=("$name")
+  taps=$(printf '%s' "$keys" | tr ',' '\n' | grep -c . || true)
+  holds=$(printf '%s' "$keys" | { grep -o ':long' || true; } | wc -l)
+  frames=$((120 + taps * 14 + holds * 80))
+  args=(--headless --no-clock --frames "$frames" --screenshot "$TMP/$name.bmp")
+  [ -n "$keys" ] && args+=(--keys "$keys")
+  # Cada captura empieza sin nada sonando, para que las teclas lleven siempre al mismo sitio.
+  rm -f "$ROOT/sim/data/system-grande/resume.bin" "$ROOT/sim/data/system-grande/upnext.bin"
+  if ! "$ROOT/sim.sh" grande "${args[@]}" >/dev/null 2>"$TMP/$name.log"; then
+    echo "falló $name:"; tail -20 "$TMP/$name.log"; exit 1
+  fi
+done
+
+"$ROOT/.venv/bin/python" - "$TMP" "$OUT" "${names[@]}" <<'PY'
+import sys
+from pathlib import Path
+from PIL import Image
+
+source, target, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
+images = [Image.open(source / f"{name}.bmp").convert("RGB") for name in names]
+for name, image in zip(names, images):
+    image.save(target / f"{name}.png")
+columns, gap = 7, 8
+width, height = images[0].size
+rows = (len(images) + columns - 1) // columns
+sheet = Image.new("RGB", (columns * (width + gap) + gap, rows * (height + gap) + gap), (70, 70, 70))
+for number, image in enumerate(images):
+    sheet.paste(image, (gap + number % columns * (width + gap), gap + number // columns * (height + gap)))
+sheet.save(target / "todas.png")
+print(f"{len(images)} capturas en {target}")
+PY

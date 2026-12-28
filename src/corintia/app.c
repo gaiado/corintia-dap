@@ -1,71 +1,52 @@
-/* Corintia: esqueleto de la interfaz.
- * Arranca el motor (ajustes, reloj, ecualizador, biblioteca y reproductor), lee la rueda y
- * los botones, y muestra una pagina de prueba con los totales de la biblioteca.
- * Implementa lo que el motor pide a una interfaz: app/app.h, app/startup.h y
- * engine/card_files.h. El arranque sigue el de src/neodial/app.c de NeoDial (GPL-3.0-or-later). */
+/* Corintia: la aplicacion.
+ * Une las piezas: arranca los servicios del motor, reparte los gestos entre la navegacion y
+ * los atajos que valen en todas partes (volumen, energia), y decide cuando hay que volver a
+ * pintar. Implementa lo que el motor pide a una interfaz: app/app.h, app/startup.h y
+ * engine/card_files.h. */
 #include "app/app.h"
 
 #include <stddef.h>
 #include <stdint.h>
 
 #include "app/startup.h"
-#include "core/i18n.h"
 #include "core/resident.h"
 #include "core/string_builder.h"
+#include "corintia/chrome.h"
+#include "corintia/draw.h"
 #include "corintia/input.h"
+#include "corintia/notice.h"
+#include "corintia/page.h"
+#include "corintia/services.h"
+#include "corintia/shell.h"
+#include "corintia/text.h"
 #include "corintia/theme.h"
 #include "engine/card_files.h"
-#include "engine/clock_store.h"
-#include "engine/equalizer_store.h"
-#include "engine/library_rescan.h"
-#include "engine/library_store.h"
-#include "engine/player.h"
-#include "engine/settings_store.h"
-#include "fonts/fonts.h"
-#include "gfx/canvas.h"
 #include "gfx/strip_renderer.h"
-#include "gfx/text.h"
 #include "hal/audio.h"
 #include "hal/bluetooth.h"
 #include "hal/clock.h"
 #include "hal/display.h"
 #include "hal/input.h"
-#include "hal/language.h"
 #include "hal/power.h"
 #include "hal/system.h"
 
-typedef struct TotalRow {
-    const char *name;
-    LibrarySection section;
-} TotalRow;
-
-static const TotalRow TOTALS[] = {
-    {"Artistas", LIBRARY_ARTISTS},  {"Álbumes", LIBRARY_ALBUMS},
-    {"Pistas", LIBRARY_TRACKS},     {"Géneros", LIBRARY_GENRES},
-    {"Listas", LIBRARY_PLAYLISTS},  {"Carpetas", LIBRARY_FOLDERS},
-};
-
 enum {
-    TOTAL_COUNT = sizeof TOTALS / sizeof TOTALS[0]
+    SCAN_TEXT_BYTES = 48,
+    MS_PER_SECOND = 1000
 };
 
-typedef struct CorintiaApp {
-    uint32_t now_ms;
+static struct {
     bool dirty;
     bool lit;
+    bool asleep;
     bool rescan_wanted;
-    int cursor;
-    const char *last_input;
+    uint32_t last_input_ms;
+    uint32_t shown;
     Input input;
-    SettingsStore settings;
-    ClockStore clock;
-    EqualizerStore equalizer;
-    LibraryStore library;
-    Player player;
     FrameStats frame_stats;
-} CorintiaApp;
+    char scan_text[SCAN_TEXT_BYTES];
+} app;
 
-static CorintiaApp app;
 static Color strip_pixels[SCREEN_WIDTH * STRIP_HEIGHT];
 
 const CardFile INTERFACE_CARD_FILES[] = {{NULL, 0}};
@@ -102,89 +83,19 @@ static bool run_start_up(void)
     return true;
 }
 
-ECHO_STARTUP_CODE static void start_engine(void)
-{
-    const uint8_t *pack;
-    uint32_t size;
-    if (!hal_language_pack(LANGUAGE_ENGLISH, &pack, &size) || !i18n_attach(pack, size)) {
-        i18n_detach();
-    }
-    (void)card_files_prepare(NULL);
-    settings_store_load(&app.settings);
-    clock_store_start(&app.clock, &app.settings.settings, hal_clock_milliseconds());
-    equalizer_store_load(&app.equalizer);
-    library_store_open(&app.library);
-    player_init(&app.player, &app.library.library);
-    settings_store_restore_playback(&app.settings, &app.player, hal_clock_microseconds());
-    player_restore(&app.player);
-    settings_store_apply_hardware(&app.settings.settings);
-    equalizer_store_apply(&app.equalizer);
-}
-
 ECHO_STARTUP_CODE static void start_up(void)
 {
-    app = (CorintiaApp){.now_ms = hal_clock_milliseconds(), .dirty = true, .last_input = ""};
     hal_power_confirm_start(false);
     hal_display_set_rotation(HAL_DISPLAY_PORTRAIT);
     input_init(&app.input);
-    start_engine();
+    services_start();
+    nav_start(&PAGE_HOME);
+    app.last_input_ms = services.now_ms;
+    app.asleep = false;
+    app.dirty = true;
 }
 
-/* y es el borde superior de la linea; text_draw espera la linea base. */
-static void draw_text(Canvas *canvas, const Font *font, Color color, int x, int y, const char *text)
-{
-    text_draw(canvas, (TextStyle){font, color}, (Point){x, y + font->ascent}, text);
-}
-
-static void draw_text_right(Canvas *canvas, const Font *font, Color color, int right, int y,
-                            const char *text)
-{
-    draw_text(canvas, font, color, right - text_width(font, text), y, text);
-}
-
-static int centred(const Font *font, int top, int height)
-{
-    return top + (height - font_line_height(font)) / 2;
-}
-
-static void draw_frame(void *context, Canvas *canvas)
-{
-    (void)context;
-    const Font *body = &FONT_INTER_REGULAR_16;
-    const Font *title = &FONT_INTER_SEMIBOLD_16;
-    const Font *small = &FONT_INTER_REGULAR_12;
-
-    canvas_clear(canvas, COLOR_VIEW);
-    canvas_fill_rect(canvas, (Rect){0, 0, SCREEN_WIDTH, HEADER_HEIGHT}, COLOR_HEADER);
-    canvas_fill_rect(canvas, (Rect){0, HEADER_HEIGHT, SCREEN_WIDTH, 1}, COLOR_LINE);
-    draw_text(canvas, title, COLOR_TEXT, MARGIN, centred(title, 0, HEADER_HEIGHT), "Corintia");
-    draw_text_right(canvas, small, COLOR_DIM, SCREEN_WIDTH - MARGIN,
-                    centred(small, 0, HEADER_HEIGHT), CORINTIA_VERSION);
-
-    const Library *library = &app.library.library;
-    for (int row = 0; row < TOTAL_COUNT; row++) {
-        int top = HEADER_HEIGHT + 1 + row * ROW_HEIGHT;
-        if (row == app.cursor) {
-            Rect bar = {SELECTION_INSET, top + 1, SCREEN_WIDTH - 2 * SELECTION_INSET,
-                        ROW_HEIGHT - 2};
-            canvas_blend_rect(canvas, bar, COLOR_ACCENT, SELECTION_ALPHA);
-        }
-        char count[12];
-        StringBuilder builder = string_builder_make(count, sizeof count);
-        string_builder_append_unsigned(
-            &builder, app.library.available ? library_count(library, TOTALS[row].section) : 0);
-        draw_text(canvas, body, COLOR_TEXT, TEXT_INSET, centred(body, top, ROW_HEIGHT),
-                  TOTALS[row].name);
-        draw_text_right(canvas, small, COLOR_DIM, SCREEN_WIDTH - TEXT_INSET,
-                        centred(small, top, ROW_HEIGHT), count);
-    }
-
-    int footer = SCREEN_HEIGHT - FOOTER_HEIGHT;
-    canvas_fill_rect(canvas, (Rect){0, footer, SCREEN_WIDTH, FOOTER_HEIGHT}, COLOR_PANEL);
-    canvas_fill_rect(canvas, (Rect){0, footer, SCREEN_WIDTH, 1}, COLOR_LINE);
-    draw_text(canvas, small, COLOR_DIM, MARGIN, centred(small, footer, FOOTER_HEIGHT),
-              app.library.available ? app.last_input : "Sin biblioteca");
-}
+/* ---- Pintar ---- */
 
 static void write_strip(void *context, Rect area, const Color *pixels)
 {
@@ -194,7 +105,7 @@ static void write_strip(void *context, Rect area, const Color *pixels)
     hal_display_write(area.x, area.y, area.width, area.height, pixels);
 }
 
-static void render(void)
+static void render_with(void (*draw)(void *context, Canvas *canvas))
 {
     StripRenderer renderer = {
         .strip_pixels = strip_pixels,
@@ -204,7 +115,7 @@ static void render(void)
         .background = COLOR_VIEW,
         .drawer_paints_everything = true,
     };
-    strip_renderer_render(&renderer, (FrameDrawer){.draw = draw_frame, .context = NULL},
+    strip_renderer_render(&renderer, (FrameDrawer){.draw = draw, .context = NULL},
                           (FrameSink){.write = write_strip, .context = NULL});
     if (!app.lit) {
         app.lit = true;
@@ -212,83 +123,201 @@ static void render(void)
     }
 }
 
-static void rescan_library(void)
+static void draw_pages(void *context, Canvas *canvas)
 {
-    player_release_output(&app.player);
-    library_store_close(&app.library);
-    (void)library_rescan_run((RescanProgress){NULL, NULL});
+    (void)context;
+    canvas_clear(canvas, COLOR_VIEW);
+    nav_draw(canvas);
+    notice_draw(canvas);
+}
+
+static void draw_scan(void *context, Canvas *canvas)
+{
+    (void)context;
+    canvas_clear(canvas, COLOR_VIEW);
+    chrome_header(canvas, "Corintia", false);
+    int middle = CONTENT_TOP + CONTENT_HEIGHT / 2;
+    draw_icon(canvas, ICON_FOLDER, (SCREEN_WIDTH - ICON_SIZE) / 2, middle - 44, COLOR_ACCENT);
+    draw_text_centred(canvas, FONT_TITLE, COLOR_TEXT, SCREEN_WIDTH / 2, middle - 18,
+                      "Leyendo la tarjeta");
+    draw_text_centred(canvas, FONT_BODY, COLOR_DIM, SCREEN_WIDTH / 2, middle + 10, app.scan_text);
+    chrome_footer(canvas, "No apagues el reproductor", NULL);
+}
+
+static void render(void)
+{
+    services_refresh_status();
+    nav_prepare();
+    render_with(draw_pages);
+}
+
+/* Resumen de lo que se ve y cambia solo: si varia, hay que volver a pintar. */
+static uint32_t shown_now(void)
+{
+    services_refresh_status();
+    PlayerStatus now = status.playback;
+    uint32_t seconds = nav_shows(&PAGE_NOW_PLAYING) ? now.position_ms / MS_PER_SECOND : 0;
+    uint32_t mix = now.track;
+    const uint32_t parts[] = {(uint32_t)now.state,
+                              now.has_track,
+                              now.shuffle,
+                              now.repeat,
+                              now.volume,
+                              seconds,
+                              status.battery_percent,
+                              status.charging,
+                              status.bluetooth,
+                              (uint8_t)status.clock[3],
+                              (uint8_t)status.clock[4],
+                              notice_active()};
+    for (size_t index = 0; index < sizeof parts / sizeof parts[0]; index++) {
+        mix = mix * 31u + parts[index];
+    }
+    return mix;
+}
+
+/* ---- Tarjeta ---- */
+
+static void show_scan_tracks(uint32_t files, uint32_t tracks)
+{
+    (void)files;
+    text_count(app.scan_text, sizeof app.scan_text, tracks, "pista", "pistas");
+    render_with(draw_scan);
+}
+
+static void show_scan_covers(uint32_t done, uint32_t total)
+{
+    StringBuilder builder = string_builder_make(app.scan_text, sizeof app.scan_text);
+    string_builder_append(&builder, "Carátulas: ");
+    string_builder_append_unsigned(&builder, done);
+    string_builder_append(&builder, " de ");
+    string_builder_append_unsigned(&builder, total);
+    render_with(draw_scan);
+}
+
+static void rescan(void)
+{
     app.rescan_wanted = false;
+    app.scan_text[0] = '\0';
+    services_refresh_status();
+    render_with(draw_scan);
+    services_rescan(show_scan_tracks, show_scan_covers);
     (void)run_start_up();
 }
+
+/* ---- Lo que piden las paginas ---- */
+
+void shell_screen_off(void)
+{
+    app.asleep = true;
+    app.lit = false;
+    hal_display_set_power(false);
+}
+
+void shell_power_off(void)
+{
+    services_stop();
+    hal_power_off();
+}
+
+void shell_rescan(void)
+{
+    app.rescan_wanted = true;
+}
+
+/* ---- Gestos ---- */
 
 static void act(InputAction action)
 {
     switch (action.kind) {
-    case INPUT_TURN:
-        app.cursor = (app.cursor + action.direction + TOTAL_COUNT) % TOTAL_COUNT;
-        app.last_input = action.fast ? "Giro rápido" : "Giro";
-        break;
-    case INPUT_OK:
-        app.last_input = "OK";
-        break;
-    case INPUT_ACTIONS:
-        app.last_input = "Mantener OK: acciones";
-        break;
-    case INPUT_BACK:
-        app.last_input = "Power: atrás";
-        break;
-    case INPUT_POWER_MENU:
-        app.last_input = "Mantener Power: energía";
-        break;
     case INPUT_VOLUME:
-        player_change_volume(&app.player, action.direction);
-        app.last_input = action.direction > 0 ? "Volumen +" : "Volumen -";
-        break;
+        player_change_volume(&services.player, action.direction);
+        notice_volume();
+        return;
     case INPUT_VOLUME_HOLD:
-        app.last_input = action.direction > 0 ? "Mantener Vol+" : "Mantener Vol-";
+        player_skip(&services.player, action.direction);
+        return;
+    case INPUT_POWER_MENU:
+        if (!nav_sheet_open()) {
+            nav_open_sheet(&SHEET_POWER, (PageState){0});
+            return;
+        }
+        break;
+    default:
         break;
     }
+    nav_input(action);
+}
+
+static bool works_asleep(InputKind kind)
+{
+    return kind == INPUT_VOLUME || kind == INPUT_VOLUME_HOLD;
 }
 
 static void read_input(void)
 {
     HalKeyTransition transition;
+    bool touched = false;
     while (hal_input_next_transition(&transition)) {
         input_key(&app.input, transition);
+        touched = true;
     }
-    input_update(&app.input, app.now_ms);
+    input_update(&app.input, services.now_ms);
     InputAction action;
+    bool was_asleep = app.asleep;
     while (input_next(&app.input, &action)) {
-        act(action);
+        touched = true;
+        /* Con la pantalla apagada el primer gesto solo la enciende; el volumen si actua. */
+        if (!was_asleep || works_asleep(action.kind)) {
+            act(action);
+        }
+    }
+    if (touched) {
+        app.last_input_ms = services.now_ms;
         app.dirty = true;
+        if (was_asleep && app.asleep) {
+            app.asleep = false;
+        }
     }
 }
+
+static void sleep_when_idle(void)
+{
+    uint32_t timeout = settings_screen_timeout_ms(&services.settings.settings);
+    if (!app.asleep && timeout != 0 && services.now_ms - app.last_input_ms >= timeout) {
+        shell_screen_off();
+    }
+}
+
+/* ---- Lo que pide el motor ---- */
 
 void app_start(void)
 {
     if (!run_start_up()) {
-        app = (CorintiaApp){.dirty = true, .last_input = ""};
         hal_display_set_rotation(HAL_DISPLAY_PORTRAIT);
+        nav_start(&PAGE_HOME);
+        app.dirty = true;
         return;
     }
-    if (library_count(&app.library.library, LIBRARY_TRACKS) == 0) {
-        rescan_library();
+    if (library_total(LIBRARY_TRACKS) == 0) {
+        rescan();
     }
 }
 
 void app_step(void)
 {
-    hal_audio_service();
-    hal_bluetooth_service();
-    app.now_ms = hal_clock_milliseconds();
-    player_update(&app.player, app.now_ms);
-    clock_store_step(&app.clock, app.now_ms);
+    services_step();
     read_input();
     if (app.rescan_wanted) {
-        rescan_library();
+        rescan();
+    }
+    sleep_when_idle();
+    uint32_t shown = shown_now();
+    if (shown != app.shown) {
+        app.shown = shown;
         app.dirty = true;
     }
-    if (app.dirty) {
+    if (app.dirty && !app.asleep) {
         app.dirty = false;
         render();
     }
@@ -296,9 +325,7 @@ void app_step(void)
 
 void app_stop(void)
 {
-    settings_store_capture(&app.settings, player_status(&app.player));
-    (void)settings_store_save(&app.settings);
-    (void)player_save(&app.player);
+    services_stop();
 }
 
 const FrameStats *app_frame_stats(void)
@@ -308,29 +335,30 @@ const FrameStats *app_frame_stats(void)
 
 const char *app_screen_title(void)
 {
-    return "Inicio";
+    return "Corintia";
 }
 
 int app_screen_depth(void)
 {
-    return 1;
+    return nav_depth();
 }
 
 void app_show_notice(const char *title, const char *message)
 {
-    (void)title;
-    (void)message;
+    notice_show(message != NULL && message[0] != '\0' ? message : title);
     app.dirty = true;
 }
 
 void app_wake(void)
 {
+    app.asleep = false;
+    app.last_input_ms = services.now_ms;
     app.dirty = true;
 }
 
 void app_release_audio(void)
 {
-    player_release_output(&app.player);
+    player_release_output(&services.player);
 }
 
 struct ListenHistory *app_history_to_export(void)
@@ -385,12 +413,14 @@ void app_request_rescan_if_music_changed(void)
 
 void app_show_splash(void)
 {
-    render();
+    if (nav_depth() > 0) {
+        render();
+    }
 }
 
 bool app_charging(void)
 {
-    return false;
+    return status.charging;
 }
 
 bool app_idle(void)

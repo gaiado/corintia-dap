@@ -1,5 +1,4 @@
 build/
-sim/demo/
-sim/card/
-sim/system/
+sim/data/
 __pycache__/
+.venv/

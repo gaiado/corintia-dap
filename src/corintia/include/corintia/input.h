@@ -19,13 +19,13 @@ enum {
 };
 
 typedef enum InputKind {
-    INPUT_TURN,        /* rueda: direction -1 o 1; fast si se gira rapido */
-    INPUT_OK,          /* abrir o reproducir */
-    INPUT_ACTIONS,     /* mantener OK */
-    INPUT_BACK,        /* toque de Power */
-    INPUT_POWER_MENU,  /* mantener Power */
-    INPUT_VOLUME,      /* toque de Vol+ o Vol-: direction 1 o -1 */
-    INPUT_VOLUME_HOLD  /* mantener Vol+ o Vol- */
+    INPUT_TURN,       /* rueda: direction -1 o 1; fast si se gira rapido */
+    INPUT_OK,         /* abrir o reproducir */
+    INPUT_ACTIONS,    /* mantener OK */
+    INPUT_BACK,       /* toque de Power */
+    INPUT_POWER_MENU, /* mantener Power */
+    INPUT_VOLUME,     /* toque de Vol+ o Vol-: direction 1 o -1 */
+    INPUT_VOLUME_HOLD /* mantener Vol+ o Vol- */
 } InputKind;
 
 typedef struct InputAction {

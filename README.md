@@ -1,0 +1,69 @@
+# Corintia
+
+Firmware alternativo para el reproductor **Fosi Audio DAP Neo**: un reproductor de música
+directo, pensado para moverse rápido por bibliotecas grandes con una rueda y un botón.
+
+![Capturas del simulador](docs/capturas/todas.png)
+
+> Estado: en desarrollo. Funciona en el simulador; **todavía no se ha probado en el aparato**.
+
+## Cómo se usa
+
+| Gesto | Qué hace |
+|---|---|
+| Girar la rueda | Mueve el cursor |
+| Girar rápido | Abre el índice de letras (en listas ordenadas por nombre) |
+| OK | Abre o reproduce; en Reproduciendo, pausa |
+| Mantener OK | Acciones para la fila elegida |
+| Power | Atrás; en Inicio apaga la pantalla |
+| Mantener Power | Menú de energía |
+| Vol+ / Vol− | Volumen; mantenidos, pista siguiente o anterior |
+
+## Probarlo en Linux
+
+```bash
+./sim.sh            # biblioteca de demostración (no suena)
+./sim.sh grande     # 1200 pistas de prueba que sí suenan
+./sim.sh ~/Música   # tu propia música
+```
+
+Hace falta `cmake`, un compilador de C y SDL2. En el simulador: flechas o rueda del ratón
+para girar, Intro para OK.
+
+## Cómo está hecho
+
+Corintia es una interfaz sobre el motor de [NeoDial](https://github.com/BasilSkyWalk/NeoDial)
+(EchoPod), que va como submódulo de git y no se modifica. El motor pone el sonido, la
+biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
+
+| Pieza | Archivos | Para qué |
+|---|---|---|
+| Aplicación | `app.c` | Arranque, reparto de gestos, cuándo se repinta |
+| Servicios | `services.c`, `media.c` | Única puerta al motor: ajustes, biblioteca, reproductor, carátulas |
+| Navegación | `nav.c`, `page.h` | Pila de páginas y hoja superpuesta; cada nivel recuerda su cursor |
+| Páginas | `page_*.c` | Inicio, listas de la biblioteca, Reproduciendo, Configurar |
+| Hojas | `sheet*.c` | Acciones, índice de letras, energía |
+| Componentes | `list.c`, `chrome.c`, `notice.c` | Lista, cabecera y pie, avisos y volumen |
+| Dibujo | `draw.c`, `theme.h` | Primitivas y el sistema de medidas y colores |
+| Generado | `fonts.c`, `icons.c` | Tipografía Inter e iconos; salen de `tools/build_assets.py` |
+
+Dos reglas sostienen el diseño:
+
+- **Preparar y luego pintar.** La pantalla se pinta por tiras de 16 filas, así que cada
+  página lee del motor una vez por fotograma (`prepare`) y pinta solo desde esa copia (`draw`).
+- **Sin memoria dinámica.** Todo el estado es estático y de tamaño fijo.
+
+El diseño de las pantallas está en [diseno/pantallas.html](diseno/pantallas.html).
+
+## Herramientas
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install fonttools pillow
+.venv/bin/python tools/build_assets.py   # regenera fuentes e iconos
+tools/capturas.sh                        # regenera docs/capturas
+```
+
+## Licencia
+
+GPL-3.0-or-later, como el motor en el que se apoya. Ver [LICENSE](LICENSE).
+Proyecto independiente, sin relación con Fosi Audio.

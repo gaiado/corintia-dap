@@ -1,0 +1,10 @@
+#pragma once
+
+#include "gfx/canvas.h"
+
+/* Avisos breves. Ocupan la zona del pie y nunca tapan el contenido. */
+void notice_show(const char *text);
+void notice_volume(void);
+/* true mientras haya un aviso a la vista. */
+bool notice_active(void);
+void notice_draw(Canvas *canvas);

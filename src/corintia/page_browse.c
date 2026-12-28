@@ -1,0 +1,221 @@
+#include <stddef.h>
+
+#include "corintia/chrome.h"
+#include "corintia/draw.h"
+#include "corintia/media.h"
+#include "corintia/notice.h"
+#include "corintia/page.h"
+#include "corintia/services.h"
+#include "corintia/text.h"
+#include "corintia/theme.h"
+
+/* Una lista de la biblioteca: artistas, albumes, pistas, generos, listas o carpetas, y lo
+ * que hay dentro de cada uno. La consulta (BrowseQuery) dice cual. */
+
+static int browse_rows(const void *context)
+{
+    const PageState *state = context;
+    return (int)browse_count(library(), state->query);
+}
+
+static IconId icon_of(BrowseItem item)
+{
+    switch (item.kind) {
+    case BROWSE_ITEM_FOLDER:
+        return ICON_FOLDER;
+    case BROWSE_ITEM_TRACK:
+        return ICON_NOTE;
+    case BROWSE_ITEM_ALBUM:
+        return ICON_DISC;
+    case BROWSE_ITEM_GROUP:
+        break;
+    }
+    return item.group == LIBRARY_GENRES      ? ICON_TAG
+           : item.group == LIBRARY_PLAYLISTS ? ICON_LINES
+                                             : ICON_PERSON;
+}
+
+/* Las pistas sueltas muestran el artista debajo; dentro de un album ya se sabe. */
+static bool tracks_show_artist(BrowseKind kind)
+{
+    return kind == BROWSE_ALL_SONGS || kind == BROWSE_GROUP_TRACKS ||
+           kind == BROWSE_PLAYLIST_TRACKS;
+}
+
+static void album_row(BrowseItem item, Row *row)
+{
+    LibraryAlbum album;
+    LibraryGroup artist;
+    row->kind = ROW_DOUBLE;
+    row->cover_album = item.index;
+    text_copy(row->value, sizeof row->value, row->detail);
+    row->detail[0] = '\0';
+    if (library_read_album(library(), item.index, &album) &&
+        library_read_group(library(), LIBRARY_ALBUM_ARTISTS, album.album_artist, &artist)) {
+        (void)library_read_string(library(), artist.name, row->detail, sizeof row->detail);
+    }
+}
+
+static void track_row(const PageState *state, BrowseItem item, Row *row)
+{
+    row->playing = status.playback.has_track && status.playback.track == item.index;
+    text_copy(row->value, sizeof row->value, row->detail);
+    row->detail[0] = '\0';
+    if (tracks_show_artist(state->query.kind)) {
+        TrackText track;
+        row->kind = ROW_DOUBLE;
+        if (media_track(item.index, &track)) {
+            text_copy(row->detail, sizeof row->detail, track.artist);
+        }
+    }
+}
+
+static void browse_row(const void *context, int index, Row *row)
+{
+    const PageState *state = context;
+    BrowseItem item;
+    *row = row_blank(ROW_SIMPLE);
+    if (!browse_item(library(), state->query, (uint32_t)index, &item) ||
+        !browse_item_text(
+            library(), state->query, item,
+            (BrowseText){row->label, sizeof row->label, row->detail, sizeof row->detail})) {
+        return;
+    }
+    row->has_icon = item.kind != BROWSE_ITEM_TRACK;
+    row->icon = icon_of(item);
+    if (item.kind == BROWSE_ITEM_ALBUM) {
+        album_row(item, row);
+    } else if (item.kind == BROWSE_ITEM_TRACK) {
+        track_row(state, item, row);
+    }
+}
+
+static ListModel model_of(const PageState *state)
+{
+    return (ListModel){browse_rows, browse_row, state};
+}
+
+void browse_open(BrowseQuery query, int position)
+{
+    PageState state = {.query = query};
+    state.list.cursor = position;
+    state.list.top = position > 2 ? position - 2 : 0;
+    nav_push(&PAGE_BROWSE, state);
+}
+
+static const char *noun_of(BrowseKind kind, bool many)
+{
+    switch (kind) {
+    case BROWSE_ARTISTS:
+    case BROWSE_ALBUM_ARTISTS:
+        return many ? "artistas" : "artista";
+    case BROWSE_GENRES:
+        return many ? "géneros" : "género";
+    case BROWSE_ALBUMS:
+    case BROWSE_GROUP_ALBUMS:
+        return many ? "álbumes" : "álbum";
+    case BROWSE_PLAYLISTS:
+        return many ? "listas" : "lista";
+    case BROWSE_FOLDER:
+        return many ? "elementos" : "elemento";
+    default:
+        return many ? "pistas" : "pista";
+    }
+}
+
+static void browse_prepare(PageState *state, PageView *view)
+{
+    Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
+    int count = browse_rows(state);
+    list_prepare(&view->list, &state->list, model_of(state), area);
+    if (!browse_title(library(), state->query, view->title, sizeof view->title)) {
+        view->title[0] = '\0';
+    }
+    static const struct {
+        BrowseKind kind;
+        const char *title;
+    } TITLES[] = {{BROWSE_ARTISTS, "Artistas"}, {BROWSE_ALBUM_ARTISTS, "Artistas"},
+                  {BROWSE_GENRES, "Géneros"},   {BROWSE_ALBUMS, "Álbumes"},
+                  {BROWSE_ALL_SONGS, "Pistas"}, {BROWSE_PLAYLISTS, "Listas"}};
+    for (size_t index = 0; index < sizeof TITLES / sizeof TITLES[0]; index++) {
+        if (TITLES[index].kind == state->query.kind) {
+            text_copy(view->title, sizeof view->title, TITLES[index].title);
+        }
+    }
+    if (state->query.kind == BROWSE_FOLDER && nav_depth() == 2) {
+        text_copy(view->title, sizeof view->title, "Archivos");
+    }
+    text_count(view->footer, sizeof view->footer, (uint32_t)count,
+               noun_of(state->query.kind, false), noun_of(state->query.kind, true));
+    chrome_position(view->position, sizeof view->position, state->list.cursor + 1, count);
+}
+
+static void play_row(const PageState *state, int position)
+{
+    if (!media_play_row(state->query, position)) {
+        notice_show("No se puede reproducir");
+        return;
+    }
+    now_playing_open();
+}
+
+static void open_row(PageState *state)
+{
+    BrowseItem item;
+    BrowseQuery child;
+    if (!browse_item(library(), state->query, (uint32_t)state->list.cursor, &item)) {
+        return;
+    }
+    if (item.kind == BROWSE_ITEM_TRACK) {
+        play_row(state, state->list.cursor);
+    } else if (browse_child(state->query, item, &child)) {
+        browse_open(child, 0);
+    }
+}
+
+bool browse_has_letters(BrowseKind kind)
+{
+    return kind == BROWSE_ARTISTS || kind == BROWSE_ALBUM_ARTISTS || kind == BROWSE_GENRES ||
+           kind == BROWSE_ALBUMS || kind == BROWSE_ALL_SONGS;
+}
+
+static void browse_input(PageState *state, InputAction action)
+{
+    switch (action.kind) {
+    case INPUT_TURN:
+        if (action.fast && browse_has_letters(state->query.kind)) {
+            nav_open_sheet(&SHEET_LETTERS,
+                           (PageState){.query = state->query, .subject = state->list.cursor});
+            break;
+        }
+        list_move(&state->list, model_of(state), action.direction);
+        break;
+    case INPUT_OK:
+        open_row(state);
+        break;
+    case INPUT_ACTIONS:
+        if (browse_rows(state) > 0) {
+            nav_open_sheet(&SHEET_ACTIONS,
+                           (PageState){.query = state->query, .subject = state->list.cursor});
+        }
+        break;
+    case INPUT_BACK:
+        (void)nav_back();
+        break;
+    default:
+        break;
+    }
+}
+
+static void browse_draw(const PageState *state, const PageView *view, Canvas *canvas)
+{
+    (void)state;
+    chrome_header(canvas, view->title, true);
+    if (view->list.count == 0) {
+        draw_empty(canvas, "Aquí no hay nada");
+    }
+    list_draw(&view->list, canvas);
+    chrome_footer(canvas, view->footer, view->position);
+}
+
+const PageClass PAGE_BROWSE = {NULL, browse_prepare, browse_input, browse_draw};

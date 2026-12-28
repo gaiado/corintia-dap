@@ -1,0 +1,88 @@
+#include "corintia/services.h"
+
+#include <stddef.h>
+
+#include "core/i18n.h"
+#include "core/resident.h"
+#include "engine/card_files.h"
+#include "engine/library_rescan.h"
+#include "hal/audio.h"
+#include "hal/bluetooth.h"
+#include "hal/clock.h"
+#include "hal/language.h"
+#include "hal/power.h"
+
+Services services;
+Status status;
+
+/* El orden sigue el de start_engine en src/neodial/app.c de NeoDial (GPL-3.0-or-later). */
+ECHO_STARTUP_CODE void services_start(void)
+{
+    const uint8_t *pack;
+    uint32_t size;
+    if (!hal_language_pack(LANGUAGE_ENGLISH, &pack, &size) || !i18n_attach(pack, size)) {
+        i18n_detach();
+    }
+    services.now_ms = hal_clock_milliseconds();
+    (void)card_files_prepare(NULL);
+    settings_store_load(&services.settings);
+    clock_store_start(&services.clock, &services.settings.settings, services.now_ms);
+    equalizer_store_load(&services.equalizer);
+    library_store_open(&services.library);
+    player_init(&services.player, library());
+    settings_store_restore_playback(&services.settings, &services.player, hal_clock_microseconds());
+    player_restore(&services.player);
+    settings_store_apply_hardware(&services.settings.settings);
+    equalizer_store_apply(&services.equalizer);
+    cover_cache_open(&services.covers, library());
+    services_refresh_status();
+}
+
+void services_step(void)
+{
+    hal_audio_service();
+    hal_bluetooth_service();
+    services.now_ms = hal_clock_milliseconds();
+    player_update(&services.player, services.now_ms);
+    clock_store_step(&services.clock, services.now_ms);
+}
+
+void services_stop(void)
+{
+    settings_store_capture(&services.settings, player_status(&services.player));
+    (void)settings_store_save(&services.settings);
+    (void)player_save(&services.player);
+}
+
+static void two_digits(char *text, unsigned value)
+{
+    text[0] = (char)('0' + value / 10 % 10);
+    text[1] = (char)('0' + value % 10);
+}
+
+void services_refresh_status(void)
+{
+    status.playback = player_status(&services.player);
+    status.bluetooth = hal_bluetooth_status()->state == HAL_BLUETOOTH_CONNECTED;
+    HalBattery battery = hal_power_battery();
+    status.battery_known = battery.known;
+    status.battery_percent = battery.percent;
+    status.charging = battery.charging;
+    WallCivil civil;
+    status.clock[0] = '\0';
+    if (clock_store_now(&services.clock, services.now_ms, &civil)) {
+        two_digits(status.clock, civil.hour);
+        status.clock[2] = ':';
+        two_digits(status.clock + 3, civil.minute);
+        status.clock[5] = '\0';
+    }
+}
+
+void services_rescan(void (*tracks)(uint32_t files, uint32_t tracks),
+                     void (*covers)(uint32_t done, uint32_t total))
+{
+    player_release_output(&services.player);
+    cover_cache_close(&services.covers);
+    library_store_close(&services.library);
+    (void)library_rescan_run((RescanProgress){tracks, covers});
+}

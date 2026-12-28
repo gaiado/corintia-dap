@@ -1,0 +1,78 @@
+#pragma once
+
+#include "corintia/input.h"
+#include "corintia/list.h"
+#include "gfx/canvas.h"
+#include "library/library_browse.h"
+
+/* Paginas y navegacion.
+ *
+ * Una pagina es una PageClass (su comportamiento) mas un PageState (lo poco que recuerda:
+ * que lista muestra y donde esta el cursor). La navegacion guarda una pila de estados, de
+ * modo que volver atras devuelve cada lista a su sitio. Una hoja es una pagina que se
+ * dibuja encima de la de arriba y se cierra con Power.
+ *
+ * Cada fotograma: prepare lee del motor lo que haga falta y lo deja en un PageView; draw
+ * pinta solo desde el PageView, porque se llama una vez por cada tira de la pantalla. */
+enum {
+    PAGE_TITLE_BYTES = 64,
+    PAGE_FOOTER_BYTES = 64,
+    PAGE_POSITION_BYTES = 16,
+    NAV_DEPTH = 10
+};
+
+typedef struct PageState {
+    BrowseQuery query;
+    ListView list;
+    int subject; /* dato propio de cada pagina */
+} PageState;
+
+typedef struct PageView {
+    ListFrame list;
+    char title[PAGE_TITLE_BYTES];
+    char footer[PAGE_FOOTER_BYTES];
+    char position[PAGE_POSITION_BYTES];
+} PageView;
+
+typedef struct PageClass {
+    void (*enter)(PageState *state);
+    void (*prepare)(PageState *state, PageView *view);
+    void (*input)(PageState *state, InputAction event);
+    void (*draw)(const PageState *state, const PageView *view, Canvas *canvas);
+} PageClass;
+
+void nav_start(const PageClass *home);
+void nav_push(const PageClass *page, PageState state);
+/* Vuelve una pagina atras. Devuelve false si ya estaba en Inicio. */
+bool nav_back(void);
+void nav_home(void);
+void nav_open_sheet(const PageClass *sheet, PageState state);
+void nav_close_sheet(void);
+bool nav_sheet_open(void);
+/* Estado de la pagina que hay debajo de la hoja abierta. */
+PageState *nav_page_state(void);
+int nav_depth(void);
+/* true si `page` es la pagina que se ve (debajo de la hoja, si hay una). */
+bool nav_shows(const PageClass *page);
+
+void nav_input(InputAction event);
+void nav_prepare(void);
+void nav_draw(Canvas *canvas);
+
+/* Paginas. */
+extern const PageClass PAGE_HOME;
+extern const PageClass PAGE_BROWSE;
+extern const PageClass PAGE_NOW_PLAYING;
+extern const PageClass PAGE_SETTINGS;
+/* Hojas. */
+extern const PageClass SHEET_LETTERS;
+extern const PageClass SHEET_ACTIONS;
+extern const PageClass SHEET_PLAYING;
+extern const PageClass SHEET_POWER;
+
+/* Abre la lista `query` con el cursor en `position`. */
+void browse_open(BrowseQuery query, int position);
+/* true si la lista esta ordenada por nombre y admite el indice de letras. */
+bool browse_has_letters(BrowseKind kind);
+/* Abre Reproduciendo, sin apilarla dos veces. */
+void now_playing_open(void);

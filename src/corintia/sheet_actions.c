@@ -1,0 +1,293 @@
+#include <stddef.h>
+
+#include "corintia/media.h"
+#include "corintia/notice.h"
+#include "corintia/services.h"
+#include "corintia/sheet.h"
+#include "corintia/shell.h"
+#include "corintia/text.h"
+
+/* Hojas de acciones: lo que se puede hacer con la fila elegida (mantener OK), con lo que
+ * suena (mantener OK en Reproduciendo) y con el aparato (mantener Power). */
+typedef enum Action {
+    ACTION_PLAY,
+    ACTION_PLAY_SHUFFLED,
+    ACTION_PLAY_NEXT,
+    ACTION_ADD_TO_QUEUE,
+    ACTION_SHUFFLE,
+    ACTION_REPEAT,
+    ACTION_OPEN_ALBUM,
+    ACTION_OPEN_ARTIST,
+    ACTION_LETTERS,
+    ACTION_NOW_PLAYING,
+    ACTION_HOME,
+    ACTION_SCREEN_OFF,
+    ACTION_POWER_OFF,
+    ACTION_CANCEL
+} Action;
+
+static struct {
+    Action actions[SHEET_MAX_ROWS];
+    int count;
+    BrowseItem item;
+    char title[PAGE_TITLE_BYTES];
+} sheet;
+
+static void add(Action action)
+{
+    if (sheet.count < SHEET_MAX_ROWS) {
+        sheet.actions[sheet.count++] = action;
+    }
+}
+
+static const char *repeat_name(RepeatMode repeat)
+{
+    return repeat == REPEAT_ALL ? "Todo" : repeat == REPEAT_ONE ? "Una pista" : "No";
+}
+
+static int action_count(const void *context)
+{
+    (void)context;
+    return sheet.count;
+}
+
+static void action_row(const void *context, int index, Row *row)
+{
+    static const char *const LABELS[] = {
+        [ACTION_PLAY] = "Reproducir",
+        [ACTION_PLAY_SHUFFLED] = "Reproducir en aleatorio",
+        [ACTION_PLAY_NEXT] = "Reproducir a continuación",
+        [ACTION_ADD_TO_QUEUE] = "Añadir a la cola",
+        [ACTION_SHUFFLE] = "Aleatorio",
+        [ACTION_REPEAT] = "Repetir",
+        [ACTION_OPEN_ALBUM] = "Ver el álbum",
+        [ACTION_OPEN_ARTIST] = "Ver el artista",
+        [ACTION_LETTERS] = "Ir a la letra…",
+        [ACTION_NOW_PLAYING] = "Ir a Reproduciendo",
+        [ACTION_HOME] = "Ir a Inicio",
+        [ACTION_SCREEN_OFF] = "Apagar la pantalla",
+        [ACTION_POWER_OFF] = "Apagar",
+        [ACTION_CANCEL] = "Cancelar",
+    };
+    (void)context;
+    Action action = sheet.actions[index];
+    *row = row_blank(ROW_SIMPLE);
+    text_copy(row->label, sizeof row->label, LABELS[action]);
+    row->divider =
+        index > 0 &&
+        (action == ACTION_LETTERS || action == ACTION_NOW_PLAYING || action == ACTION_CANCEL ||
+         (action == ACTION_HOME && sheet.actions[index - 1] != ACTION_NOW_PLAYING &&
+          sheet.actions[index - 1] != ACTION_LETTERS));
+    if (action == ACTION_SHUFFLE) {
+        row->kind = ROW_TOGGLE;
+        row->on = status.playback.shuffle != SHUFFLE_OFF;
+    } else if (action == ACTION_REPEAT) {
+        text_copy(row->value, sizeof row->value, repeat_name(status.playback.repeat));
+    }
+}
+
+static const ListModel MODEL = {action_count, action_row, NULL};
+
+static void add_endings(bool from_now_playing)
+{
+    if (status.playback.has_track && !from_now_playing) {
+        add(ACTION_NOW_PLAYING);
+    }
+    add(ACTION_HOME);
+}
+
+/* Acciones para la fila `subject` de la lista `query`. */
+static void row_actions_enter(PageState *state)
+{
+    char detail[MEDIA_TEXT_BYTES];
+    sheet.count = 0;
+    sheet.title[0] = '\0';
+    if (browse_item(library(), state->query, (uint32_t)state->subject, &sheet.item)) {
+        (void)browse_item_text(
+            library(), state->query, sheet.item,
+            (BrowseText){sheet.title, sizeof sheet.title, detail, sizeof detail});
+    }
+    add(ACTION_PLAY);
+    if (sheet.item.kind == BROWSE_ITEM_TRACK) {
+        add(ACTION_PLAY_NEXT);
+        add(ACTION_ADD_TO_QUEUE);
+        add(ACTION_OPEN_ALBUM);
+        add(ACTION_OPEN_ARTIST);
+    } else {
+        add(ACTION_PLAY_SHUFFLED);
+    }
+    if (browse_has_letters(state->query.kind)) {
+        add(ACTION_LETTERS);
+    }
+    add_endings(false);
+    list_reset(&state->list, MODEL);
+}
+
+static void playing_actions_enter(PageState *state)
+{
+    TrackText track;
+    sheet.count = 0;
+    sheet.item = (BrowseItem){BROWSE_ITEM_TRACK, LIBRARY_TRACKS, status.playback.track};
+    text_copy(sheet.title, sizeof sheet.title,
+              media_track(status.playback.track, &track) ? track.title : "Reproduciendo");
+    add(ACTION_SHUFFLE);
+    add(ACTION_REPEAT);
+    add(ACTION_OPEN_ALBUM);
+    add(ACTION_OPEN_ARTIST);
+    add_endings(true);
+    list_reset(&state->list, MODEL);
+}
+
+static void power_enter(PageState *state)
+{
+    sheet.count = 0;
+    text_copy(sheet.title, sizeof sheet.title, "Energía");
+    add(ACTION_SCREEN_OFF);
+    add(ACTION_POWER_OFF);
+    add(ACTION_CANCEL);
+    list_reset(&state->list, MODEL);
+}
+
+static void actions_prepare(PageState *state, PageView *view)
+{
+    sheet_prepare(view, &state->list, MODEL, sheet.title);
+}
+
+static void play_item(const PageState *state, bool shuffled)
+{
+    bool started;
+    BrowseQuery tracks;
+    if (sheet.item.kind == BROWSE_ITEM_TRACK) {
+        started = media_play_row(state->query, state->subject);
+    } else {
+        uint32_t count = media_tracks_of(state->query, sheet.item, &tracks)
+                             ? browse_count(library(), tracks)
+                             : 0;
+        int first = shuffled && count > 0 ? (int)(services.now_ms % count) : 0;
+        started = count > 0 && media_play(tracks, first, shuffled);
+    }
+    if (!started) {
+        notice_show("No se puede reproducir");
+        return;
+    }
+    now_playing_open();
+}
+
+static void queue_notice(PlayerUpNextResult result, const char *added)
+{
+    switch (result) {
+    case PLAYER_UP_NEXT_ADDED:
+    case PLAYER_UP_NEXT_STARTED:
+        notice_show(added);
+        break;
+    case PLAYER_UP_NEXT_FULL:
+        notice_show("La cola está llena");
+        break;
+    case PLAYER_UP_NEXT_FAILED:
+        notice_show("No se puede añadir");
+        break;
+    }
+}
+
+static void open_related(Action action)
+{
+    TrackText track;
+    if (!media_track(sheet.item.index, &track)) {
+        return;
+    }
+    if (action == ACTION_OPEN_ALBUM) {
+        browse_open((BrowseQuery){.kind = BROWSE_ALBUM_TRACKS, .subject = track.album_index}, 0);
+        return;
+    }
+    BrowseQuery albums;
+    BrowseItem artist = {BROWSE_ITEM_GROUP, LIBRARY_ARTISTS, track.artist_index};
+    if (browse_child(browse_root_query(BROWSE_ARTISTS), artist, &albums)) {
+        browse_open(albums, 0);
+    }
+}
+
+static void run(const PageState *state, Action action)
+{
+    uint32_t seed = services.now_ms;
+    switch (action) {
+    case ACTION_PLAY:
+        play_item(state, false);
+        break;
+    case ACTION_PLAY_SHUFFLED:
+        play_item(state, true);
+        break;
+    case ACTION_PLAY_NEXT:
+        queue_notice(player_play_next(&services.player, sheet.item.index), "Sonará a continuación");
+        break;
+    case ACTION_ADD_TO_QUEUE:
+        queue_notice(player_add_to_up_next(&services.player, sheet.item.index),
+                     "Añadida a la cola");
+        break;
+    case ACTION_OPEN_ALBUM:
+    case ACTION_OPEN_ARTIST:
+        open_related(action);
+        break;
+    case ACTION_LETTERS:
+        nav_open_sheet(&SHEET_LETTERS, *state);
+        break;
+    case ACTION_NOW_PLAYING:
+        now_playing_open();
+        break;
+    case ACTION_HOME:
+        nav_home();
+        break;
+    case ACTION_SCREEN_OFF:
+        shell_screen_off();
+        break;
+    case ACTION_POWER_OFF:
+        shell_power_off();
+        break;
+    case ACTION_SHUFFLE:
+        player_set_shuffle(&services.player,
+                           status.playback.shuffle == SHUFFLE_OFF ? SHUFFLE_SONGS : SHUFFLE_OFF,
+                           seed);
+        break;
+    case ACTION_REPEAT:
+        player_set_repeat(&services.player,
+                          (RepeatMode)((status.playback.repeat + 1) % REPEAT_MODE_COUNT));
+        break;
+    case ACTION_CANCEL:
+        break;
+    }
+}
+
+static void actions_input(PageState *state, InputAction action)
+{
+    switch (action.kind) {
+    case INPUT_TURN:
+        list_move(&state->list, MODEL, action.direction);
+        break;
+    case INPUT_OK: {
+        Action chosen = sheet.actions[state->list.cursor];
+        PageState copy = *state;
+        /* Aleatorio y Repetir cambian en el sitio; lo demas cierra la hoja. */
+        if (chosen != ACTION_SHUFFLE && chosen != ACTION_REPEAT) {
+            nav_close_sheet();
+        }
+        run(&copy, chosen);
+        break;
+    }
+    case INPUT_BACK:
+    case INPUT_POWER_MENU:
+        nav_close_sheet();
+        break;
+    default:
+        break;
+    }
+}
+
+static void actions_draw(const PageState *state, const PageView *view, Canvas *canvas)
+{
+    (void)state;
+    sheet_draw(view, canvas);
+}
+
+const PageClass SHEET_ACTIONS = {row_actions_enter, actions_prepare, actions_input, actions_draw};
+const PageClass SHEET_PLAYING = {playing_actions_enter, actions_prepare, actions_input,
+                                 actions_draw};
+const PageClass SHEET_POWER = {power_enter, actions_prepare, actions_input, actions_draw};
