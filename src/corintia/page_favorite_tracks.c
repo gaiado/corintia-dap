@@ -10,9 +10,8 @@
 #include "corintia/text.h"
 #include "corintia/theme.h"
 
-/* Pistas favoritas: las que se marcan desde la hoja de acciones. OK reproduce la pista
- * dentro de su album (el motor solo sabe reproducir listas de su biblioteca, no un conjunto
- * suelto); mantener OK la quita. */
+/* Pistas favoritas: las que se marcan desde la hoja de acciones. OK reproduce la pista y,
+ * tras ella, las favoritas que le siguen; mantener OK la quita. */
 static int tracks_count(const void *context)
 {
     (void)context;
@@ -56,7 +55,7 @@ static void tracks_input(PageState *state, InputAction action)
         list_move(&state->list, MODEL, action.direction);
         break;
     case INPUT_OK:
-        if (any && media_play_in_album(store.tracks[state->list.cursor])) {
+        if (any && media_play_set(store.tracks, store.track_count, state->list.cursor)) {
             now_playing_open();
         } else if (any) {
             notice_show(tr("No se puede reproducir"));

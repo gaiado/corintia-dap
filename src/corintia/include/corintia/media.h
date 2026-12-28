@@ -28,6 +28,9 @@ bool media_play(BrowseQuery tracks, int position, bool shuffled);
 bool media_play_row(BrowseQuery list, int position);
 /* Reproduce `track` dentro de su album: la cola es el album, empezando por ella. */
 bool media_play_in_album(uint16_t track);
+/* Reproduce un conjunto suelto de pistas desde `start`: suena la primera dentro de su
+ * album y las demas van, en orden, a la cola del motor. Al acabarlas sigue ese album. */
+bool media_play_set(const uint16_t *tracks, int count, int start);
 /* Reproducir reemplaza la cola. media_undo_offered dice, una sola vez, si acaba de pasar;
  * media_undo devuelve la cola anterior con su pista y su punto. */
 bool media_undo_offered(void);

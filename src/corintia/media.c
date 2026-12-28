@@ -188,3 +188,21 @@ bool media_play_in_album(uint16_t track)
     }
     return false;
 }
+
+/* El motor solo reproduce listas de su biblioteca; un conjunto suelto se arma con su cola
+ * "a continuacion". Las pistas se apuntan en ella directamente y solo la ultima pasa por el
+ * reproductor, que es quien la guarda: asi la tarjeta se escribe una vez y no una por pista. */
+bool media_play_set(const uint16_t *tracks, int count, int start)
+{
+    if (start < 0 || start >= count || !media_play_in_album(tracks[start])) {
+        return false;
+    }
+    int last = count - 1;
+    for (int index = start + 1; index < last; index++) {
+        (void)up_next_add(&services.player.up_next, tracks[index]);
+    }
+    if (last > start) {
+        (void)player_add_to_up_next(&services.player, tracks[last]);
+    }
+    return true;
+}

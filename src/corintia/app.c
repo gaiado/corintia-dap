@@ -42,6 +42,7 @@ enum {
     SCAN_BAR_HEIGHT = 4,
     BLUETOOTH_REDRAW_MS = 500,
     MS_PER_MINUTE = 60000,
+    USER_CHANGE_MS = 1500, /* un cambio de pista tan cerca de un gesto es del usuario */
     MS_PER_SECOND = 1000
 };
 
@@ -328,6 +329,13 @@ static void power_off_when_due(void)
     bool timed_out = app.off_at_ms != 0 && (int32_t)(services.now_ms - app.off_at_ms) >= 0;
     bool track_over = app.off_after_track &&
                       (!status.playback.has_track || status.playback.track != app.off_track);
+    /* Si la pista cambia justo tras un gesto, la ha cambiado el usuario: se espera a que
+     * acabe la nueva. */
+    if (track_over && status.playback.has_track &&
+        services.now_ms - app.last_input_ms < USER_CHANGE_MS) {
+        app.off_track = status.playback.track;
+        track_over = false;
+    }
     if (timed_out || track_over) {
         app.off_at_ms = 0;
         app.off_after_track = false;
