@@ -26,7 +26,6 @@ ofrecer sin escribir código nuevo en el motor.
 | `options[OPTION_USB_PROMPT]` | Sistema → Preguntar al conectar USB |
 | `options[OPTION_POWER_ON]` | Sistema → Encender manteniendo |
 | `start_screen` (solo Inicio y Reproduciendo) | Sistema → Al encender |
-| `options[OPTION_LYRICS]` | Acciones de Reproduciendo → Letra de la canción |
 | `usb_mode`, `dac_volume` | Los guarda el motor al elegir en «Ordenador conectado» |
 
 ## Las que el motor tiene y Corintia no ofrece todavía
@@ -36,6 +35,7 @@ ofrecer sin escribir código nuevo en el motor.
 | `options[OPTION_BLUETOOTH_LEVEL]` | Nivel de salida por Bluetooth | Sin aparato no se puede valorar |
 | `options[OPTION_LISTEN_HISTORY]` | Historial de escucha del motor | Leerlo obliga a parar la música; Corintia cuenta las escuchas por su cuenta (`plays.c`) |
 | `output` (automática, 3,5 mm, 4,4 mm) | Elegir la salida | El Neo solo tiene 3,5 mm: se deja en automática |
+| `options[OPTION_LYRICS]` | Letras sí o no | Corintia lo guarda por su cuenta, activado de fábrica: el valor del motor podía venir apagado de un firmware anterior |
 | `orientation` | Girar la pantalla | La interfaz es solo vertical |
 | Más idiomas (`LANGUAGE_*`) | Otros idiomas | Los textos de Corintia solo están en dos |
 
@@ -48,6 +48,6 @@ describen la interfaz de NeoDial, no el motor.
 ## Lo que Corintia guarda por su cuenta
 
 En `/.echo/corintia.bin` (`store.c`): bienvenida vista, listas circulares, carátulas en las
-listas, anclados a Inicio, álbumes recientes y pistas favoritas.
+listas, letra en Reproduciendo, anclados a Inicio, álbumes recientes y pistas favoritas.
 
 En `/.echo/corintia-plays.bin` (`plays.c`): cuántas veces se ha escuchado cada pista.

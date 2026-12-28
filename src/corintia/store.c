@@ -49,11 +49,17 @@ Store store;
 _Static_assert(STORE_OPTION_COUNT <= 16, "las opciones caben en dos bytes");
 
 static const bool DEFAULTS[STORE_OPTION_COUNT] = {
-    [STORE_WRAP_LISTS] = true,           [STORE_LIST_COVERS] = true,
-    [STORE_REST_SCREEN] = false,         [STORE_FAST_INDEX] = false,
-    [STORE_OK_PAUSES_ASLEEP] = false,    [STORE_EASY_FAST_SPIN] = false,
-    [STORE_WHEEL_LOCKED_ASLEEP] = false, [STORE_BAR_PERCENT] = false,
-    [STORE_BAR_CLOCK] = false,           [STORE_BAR_PLAYBACK] = true,
+    [STORE_WRAP_LISTS] = true,
+    [STORE_LIST_COVERS] = true,
+    [STORE_REST_SCREEN] = false,
+    [STORE_FAST_INDEX] = false,
+    [STORE_OK_PAUSES_ASLEEP] = false,
+    [STORE_EASY_FAST_SPIN] = false,
+    [STORE_WHEEL_LOCKED_ASLEEP] = false,
+    [STORE_BAR_PERCENT] = false,
+    [STORE_BAR_CLOCK] = false,
+    [STORE_BAR_PLAYBACK] = true,
+    [STORE_LYRICS] = true,
 };
 
 enum {

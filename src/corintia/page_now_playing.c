@@ -12,6 +12,7 @@
 #include "corintia/notice.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
+#include "corintia/store.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
 #include "gfx/text.h"
@@ -101,7 +102,7 @@ void now_playing_open(void)
 
 bool now_playing_lyrics_wanted(void)
 {
-    return services.settings.settings.options[OPTION_LYRICS] == LYRICS_ON;
+    return store.options[STORE_LYRICS];
 }
 
 uint32_t now_playing_focus(void)
