@@ -14,7 +14,7 @@ directo, pensado para moverse rápido por bibliotecas grandes con una rueda y un
 | Girar la rueda | Mueve el cursor |
 | Girar rápido | Abre el índice de letras (en listas ordenadas por nombre) |
 | OK | Abre o reproduce; en Reproduciendo, pausa |
-| Mantener OK | Acciones para la fila elegida |
+| Mantener OK | Acciones para la fila elegida; con el aviso «Cola nueva» a la vista, deshace |
 | Power | Atrás; en Inicio apaga la pantalla |
 | Mantener Power | Menú de energía |
 | Vol+ / Vol− | Volumen; mantenidos, pista siguiente o anterior |
@@ -41,7 +41,7 @@ biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
 | Aplicación | `app.c` | Arranque, reparto de gestos, cuándo se repinta |
 | Servicios | `services.c`, `media.c` | Única puerta al motor: ajustes, biblioteca, reproductor, carátulas |
 | Navegación | `nav.c`, `page.h` | Pila de páginas y hoja superpuesta; cada nivel recuerda su cursor |
-| Páginas | `page_*.c` | Inicio, listas de la biblioteca, Reproduciendo, información de pista, Configurar |
+| Páginas | `page_*.c` | Inicio, buscar, listas de la biblioteca, Reproduciendo, información de pista, Configurar |
 | Hojas | `sheet*.c` | Acciones, índice de letras, ir a una posición, energía |
 | Componentes | `list.c`, `chrome.c`, `notice.c` | Lista, cabecera y pie, avisos y volumen |
 | Dibujo | `draw.c`, `theme.h` | Primitivas y el sistema de medidas y colores |

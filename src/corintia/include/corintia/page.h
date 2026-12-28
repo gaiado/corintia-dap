@@ -63,6 +63,7 @@ void nav_draw(Canvas *canvas);
 extern const PageClass PAGE_HOME;
 extern const PageClass PAGE_BROWSE;
 extern const PageClass PAGE_NOW_PLAYING;
+extern const PageClass PAGE_SEARCH;
 extern const PageClass PAGE_SETTINGS;
 extern const PageClass PAGE_TRACK_INFO; /* subject: numero de pista */
 /* Hojas. */

@@ -12,6 +12,7 @@
 /* Inicio: la entrada a todo. Si hay musica en curso, la primera fila es lo que suena. */
 typedef enum HomeEntry {
     HOME_NOW_PLAYING,
+    HOME_SEARCH,
     HOME_ARTISTS,
     HOME_ALBUMS,
     HOME_TRACKS,
@@ -32,6 +33,7 @@ typedef struct HomeRow {
 
 static const HomeRow ROWS[HOME_ENTRY_COUNT] = {
     [HOME_NOW_PLAYING] = {"Reproduciendo", ICON_PLAY, 0, 0},
+    [HOME_SEARCH] = {"Buscar…", ICON_SEARCH, 0, 0},
     [HOME_ARTISTS] = {"Artistas", ICON_PERSON, BROWSE_ARTISTS, LIBRARY_ARTISTS},
     [HOME_ALBUMS] = {"Álbumes", ICON_DISC, BROWSE_ALBUMS, LIBRARY_ALBUMS},
     [HOME_TRACKS] = {"Pistas", ICON_NOTE, BROWSE_ALL_SONGS, LIBRARY_TRACKS},
@@ -44,7 +46,7 @@ static const HomeRow ROWS[HOME_ENTRY_COUNT] = {
 
 static int first_entry(void)
 {
-    return status.playback.has_track ? HOME_NOW_PLAYING : HOME_ARTISTS;
+    return status.playback.has_track ? HOME_NOW_PLAYING : HOME_SEARCH;
 }
 
 static int home_count(const void *context)
@@ -121,6 +123,9 @@ static void open_entry(HomeEntry entry)
             break;
         }
         now_playing_open();
+        break;
+    case HOME_SEARCH:
+        nav_push(&PAGE_SEARCH, (PageState){0});
         break;
     case HOME_SETTINGS:
         nav_push(&PAGE_SETTINGS, (PageState){0});
