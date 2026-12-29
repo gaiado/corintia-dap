@@ -279,7 +279,7 @@ static void press(PageState *state)
         pick(state);
     } else if (state->list.cursor == ROW_PRESET) {
         open_list(state);
-    } else if (custom()) {
+    } else if (custom() && state->list.cursor >= ROW_FIRST_BAND) {
         if (state->subject == MODE_EDIT) {
             apply();
         }

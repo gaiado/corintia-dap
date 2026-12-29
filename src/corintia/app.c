@@ -734,7 +734,10 @@ int app_screen_depth(void)
 
 void app_show_notice(const char *title, const char *message)
 {
-    /* Quien llama no deja correr el bucle de la aplicacion: se pinta ahora o no se ve. */
+    /* Quien llama no deja correr el bucle de la aplicacion: se pinta ahora o no se ve. Puede
+     * ser antes de arrancar (una actualizacion desde la tarjeta, la bateria agotada), cuando
+     * la pantalla aun no esta de pie. */
+    hal_display_set_rotation(HAL_DISPLAY_PORTRAIT);
     usb_status_show(title, message);
     render_with(draw_status);
     app.dirty = true;
