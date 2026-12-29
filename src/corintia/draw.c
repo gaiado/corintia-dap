@@ -76,6 +76,18 @@ void draw_icon(Canvas *canvas, IconId icon, int x, int y, Color color)
     draw_text(canvas, &FONT_CORINTIA_ICONS_16, color, x, y, utf8);
 }
 
+void draw_repeat_icon(Canvas *canvas, int x, int y, Color color, bool one)
+{
+    enum {
+        ONE_LEFT = ICON_SIZE - 1,
+        ONE_RISE = 4
+    };
+    draw_icon(canvas, ICON_REPEAT, x, y, color);
+    if (one) {
+        draw_text(canvas, FONT_SMALL, color, x + ONE_LEFT, y - ONE_RISE, "1");
+    }
+}
+
 /* Cuanto se mete cada fila de una esquina redondeada, de fuera hacia dentro. */
 static int corner_inset(int row, int height)
 {
