@@ -89,6 +89,15 @@ def cover(path, colors, seed):
     image.save(path, "JPEG", quality=90)
 
 
+EQ_CURVE = """Preamp: -6.1 dB
+Filter 1: ON LSC Fc 105 Hz Gain 5.5 dB Q 0.70
+Filter 2: ON PK Fc 147 Hz Gain -2.9 dB Q 0.46
+Filter 3: ON PK Fc 1361 Hz Gain -1.5 dB Q 1.63
+Filter 4: ON PK Fc 3151 Hz Gain -2.6 dB Q 2.05
+Filter 5: ON HSC Fc 10000 Hz Gain -2.1 dB Q 0.70
+"""
+
+
 def main():
     out = Path(sys.argv[1])
     for number, (artist, album, year, genre, kind, colors, tracks) in enumerate(ALBUMS):
@@ -111,6 +120,9 @@ def main():
                 lines = "".join(f"[00:{2 * line:02d}.00]{text}\n"
                                 for line, text in enumerate(LYRICS[1]))
                 target.with_suffix(".lrc").write_text(lines, encoding="utf-8")
+    # Una curva parametrica como las de AutoEQ, para la captura del ecualizador.
+    (out / "EQ").mkdir(exist_ok=True)
+    (out / "EQ" / "Mis auriculares.txt").write_text(EQ_CURVE, encoding="utf-8")
     print(f"muestra: {len(ALBUMS)} álbumes en {out}")
 
 

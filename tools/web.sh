@@ -32,13 +32,14 @@ SHOTS=(
   "buscar=400=play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play"
   "acciones=420=cw,cw,play,cw,cw,play:held"
   "filtro=340=ccw,play,play,cw,cw,cw,play,cw,cw"
-  "ecualizador=320=ccw,play,play,cw,cw,cw,cw,play"
+  "ecualizador=520=ccw,play,play,cw,cw,cw,cw,play,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
+  "senal=900=cw,cw,play,cw,play,play,play:held,cw,cw,cw,cw,cw,play,play"
 )
 count=0
 
 # Una pasada del simulador; con destino, guarda la pantalla ampliada cuatro veces.
 run() { # cuadros teclas [destino]
-  find "$SYSTEM" -maxdepth 1 \( -name resume.bin -o -name upnext.bin \) -delete
+  find "$SYSTEM" -maxdepth 1 \( -name resume.bin -o -name upnext.bin -o -name equalizer.bin \) -delete
   "$ROOT/sim.sh" "$CARD" ${2:+--keys "$2"} --headless --no-clock --frames "$1" \
     --screenshot "$TMP/shot.bmp" >/dev/null 2>&1
   [ -n "${3:-}" ] || return 0
