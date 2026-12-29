@@ -28,9 +28,9 @@ SHOTS=(
   "albumes=260=cw,cw,play"
   "reproduciendo=420=cw,cw,play,cw,cw,cw,cw,play,play"
   "letra=660=cw,cw,play,cw,cw,cw,cw,cw,cw,play,play"
-  "indice=460=cw,cw,cw,play,power,cw,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
+  "indice=700=cw,cw,cw,play,play:held,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
   "buscar=400=play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play"
-  "acciones=300=cw,cw,play,cw,cw,power"
+  "acciones=420=cw,cw,play,cw,cw,play:held"
   "filtro=340=ccw,play,play,cw,cw,cw,play,cw,cw"
   "ecualizador=320=ccw,play,play,cw,cw,cw,cw,play"
 )
