@@ -10,6 +10,7 @@ enum {
     FIT_CAPACITY = 96,
     BATTERY_WIDTH = 18,
     BATTERY_HEIGHT = 10,
+    BOLT_WIDTH = 6,
     LOW_BATTERY_PERCENT = 15
 };
 
@@ -175,6 +176,16 @@ void draw_battery(Canvas *canvas, int x, int y, int percent, bool charging)
     int room = BATTERY_WIDTH - 4;
     int filled = percent >= 100 ? room : percent <= 0 ? 0 : (percent * room + 99) / 100;
     canvas_fill_rect(canvas, (Rect){x + 2, y + 2, filled, BATTERY_HEIGHT - 4}, level);
+    if (charging) {
+        /* Un rayo en medio, fila a fila: el color del nivel solo no se nota con poca carga. */
+        static const uint8_t BOLT[][2] = {{4, 2}, {3, 2}, {2, 2}, {1, 5},
+                                          {0, 5}, {2, 2}, {1, 2}, {0, 2}};
+        int left = x + (BATTERY_WIDTH - BOLT_WIDTH) / 2;
+        for (int row = 0; row < (int)(sizeof BOLT / sizeof BOLT[0]); row++) {
+            canvas_fill_rect(canvas, (Rect){left + BOLT[row][0], y + 1 + row, BOLT[row][1], 1},
+                             COLOR_TEXT);
+        }
+    }
 }
 
 void draw_image(Canvas *canvas, Image image, Rect area)

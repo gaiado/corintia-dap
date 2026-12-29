@@ -133,6 +133,7 @@ screen filtro 340 "ccw,play,play,cw,cw,cw,play,cw,cw"
 screen ecualizador 520 "ccw,play,play,cw,cw,cw,cw,play,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
 screen senal 1100 "power,power,cw,cw,play,cw,play,play,play:held,cw,cw,cw,cw,cw,play,play"
 screen agotada 200 "" --battery 0 # el aviso, antes de apagarse
+screen cargando 160 "" --battery 17 --charging # el rayo en la bateria
 
 echo "Ajustes guardados"
 factory

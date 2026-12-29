@@ -322,6 +322,7 @@ static uint32_t shown_now(void)
                               seconds,
                               status.battery_percent,
                               status.charging,
+                              status.usb_power,
                               status.bluetooth,
                               (uint8_t)status.clock[3],
                               (uint8_t)status.clock[4],

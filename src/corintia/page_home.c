@@ -259,7 +259,7 @@ static void home_input(PageState *state, InputAction action)
 static void home_draw(const PageState *state, const PageView *view, Canvas *canvas)
 {
     (void)state;
-    chrome_header(canvas, NULL, false);
+    chrome_header(canvas, tr("Inicio"), false);
     if (empty()) {
         draw_text(canvas, FONT_TITLE, COLOR_TEXT, MARGIN, CONTENT_TOP + 12, tr("No hay música"));
         draw_text(canvas, FONT_SMALL, COLOR_DIM, MARGIN, CONTENT_TOP + 42,

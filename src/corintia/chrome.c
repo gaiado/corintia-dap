@@ -26,7 +26,8 @@ static int status_area(Canvas *canvas, bool with_clock)
     int text_top = draw_centred_top(FONT_SMALL, 0, HEADER_HEIGHT);
     int x = BATTERY_LEFT - STATUS_GAP;
     if (status.battery_known) {
-        draw_battery(canvas, BATTERY_LEFT, BATTERY_TOP, status.battery_percent, status.charging);
+        draw_battery(canvas, BATTERY_LEFT, BATTERY_TOP, status.battery_percent,
+                     status.charging || status.usb_power);
         if (store.options[STORE_BAR_PERCENT]) {
             char percent[PERCENT_BYTES];
             StringBuilder builder = string_builder_make(percent, sizeof percent);
@@ -79,16 +80,15 @@ void chrome_header(Canvas *canvas, const char *title, bool back)
 {
     canvas_fill_rect(canvas, (Rect){0, 0, SCREEN_WIDTH, HEADER_HEIGHT}, COLOR_HEADER);
     draw_divider(canvas, 0, HEADER_HEIGHT - 1, SCREEN_WIDTH);
-    /* Sin titulo (Inicio) la hora ya ocupa su sitio: no se repite a la derecha. */
-    int right = status_area(canvas, title != NULL) - ICON_GAP;
+    /* La hora tiene un solo sitio, a la derecha, y solo si se ha pedido: igual en todas. */
+    int right = status_area(canvas, true) - ICON_GAP;
     int left = MARGIN;
     if (back) {
         draw_icon(canvas, ICON_BACK, MARGIN - 4, STATUS_ICON_TOP, COLOR_TEXT);
         left += BACK_WIDTH;
     }
     draw_text_fit(canvas, FONT_STRONG, COLOR_TEXT, left,
-                  draw_centred_top(FONT_STRONG, 0, HEADER_HEIGHT), right - left,
-                  title != NULL ? title : status.clock);
+                  draw_centred_top(FONT_STRONG, 0, HEADER_HEIGHT), right - left, title);
 }
 
 void chrome_footer(Canvas *canvas, const char *left, const char *right)
