@@ -8,12 +8,22 @@
 #include "corintia/list.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
+#include "hal/clock.h"
+
+/* El motor espera cinco segundos a que se elija y, si no, sigue con el modo de la ultima
+ * vez, se este moviendo la rueda o no. Para que no sea una sorpresa, el pie cuenta lo que
+ * queda y, un poco antes de que el motor se canse, se elige lo que este resaltado. */
+enum {
+    CHOICE_MS = 4700,
+    MS_PER_SECOND = 1000
+};
 
 static struct {
     const StringId *options;
     int count;
     int current;
     int result;
+    uint32_t opened_ms;
     ListView view;
     ListFrame frame;
 } choice;
@@ -59,6 +69,7 @@ void usb_choice_open(const char *title, const StringId *options, int count, int 
     choice.count = count;
     choice.current = current;
     choice.result = -1;
+    choice.opened_ms = hal_clock_milliseconds();
     list_reset(&choice.view, MODEL);
     list_jump(&choice.view, MODEL, current);
 }
@@ -85,6 +96,9 @@ int usb_choice_result(void)
 
 void usb_choice_prepare(void)
 {
+    if (choice.result < 0 && hal_clock_milliseconds() - choice.opened_ms >= CHOICE_MS) {
+        choice.result = choice.view.cursor;
+    }
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     list_prepare(&choice.frame, &choice.view, MODEL, area);
 }
@@ -93,7 +107,10 @@ void usb_choice_draw(Canvas *canvas)
 {
     chrome_header(canvas, tr("Ordenador conectado"), false);
     list_draw(&choice.frame, canvas);
-    chrome_footer(canvas, tr("OK elige"), NULL);
+    char left[] = "0 s";
+    uint32_t spent = hal_clock_milliseconds() - choice.opened_ms;
+    left[0] = (char)('0' + (spent < CHOICE_MS ? (CHOICE_MS - spent) / MS_PER_SECOND + 1 : 0));
+    chrome_footer(canvas, tr("OK elige"), left);
 }
 
 AppDacKey usb_dac_key(InputAction action)
@@ -109,6 +126,7 @@ AppDacKey usb_dac_key(InputAction action)
     case INPUT_BACK:
         return APP_DAC_KEY_LEAVE;
     case INPUT_POWER_MENU:
+    case INPUT_SCREEN_OFF:
         return APP_DAC_KEY_SCREEN;
     default:
         return APP_DAC_KEY_NONE;
