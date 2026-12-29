@@ -122,6 +122,7 @@ void usb_choice_draw(Canvas *canvas)
 enum {
     STATUS_LINES = 7,
     STATUS_LINE = 22,
+    SOUND_CARD_PARTS = 2, /* formato y volumen; lo demas es diagnostico del motor */
     SEPARATOR_BYTES = 4 /* " · " */
 };
 
@@ -148,7 +149,10 @@ void usb_status_show(const char *title, const char *message)
                                                        : title;
     shown.count = 0;
     shown.headline = 0;
-    while (message != NULL && message[0] != '\0' && shown.count < STATUS_LINES) {
+    /* De la tarjeta de sonido se dice el formato y el volumen. Los contadores de la conexion
+     * son para diagnosticar el motor, y la bateria ya esta en la cabecera. */
+    int parts = shown.sound_card ? SOUND_CARD_PARTS : STATUS_LINES;
+    while (message != NULL && message[0] != '\0' && shown.count < STATUS_LINES && parts-- > 0) {
         size_t length = 0;
         while (message[length] != '\0' && !separator_at(message + length) &&
                length < sizeof part - 1) {
