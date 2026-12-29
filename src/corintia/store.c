@@ -37,11 +37,18 @@ static const char PATH[] = "/.echo/corintia.bin";
 const CardFile INTERFACE_CARD_FILES[] = {{PATH, CARD_FILE_SMALL_BYTES},
                                          {PLAYS_PATH, PLAYS_FILE_SIZE}};
 const uint32_t INTERFACE_CARD_FILE_COUNT = 2;
-/* 'CRN4' vale para los dos: el archivo con claves solo anade bytes al final, que en uno
- * anterior estan a cero (clave desconocida). */
-static const uint8_t MAGIC[4] = {'C', 'R', 'N', '4'};
-/* El archivo anterior: igual en todo menos en como venian de fabrica los controles. */
-static const uint8_t OLDER_MAGIC[4] = {'C', 'R', 'N', '3'};
+/* La ultima cifra es la version del archivo. Lo guardado es cuanto se aparta cada opcion de
+ * su valor de fabrica, asi que cada vez que cambia un valor de fabrica sube la version, y
+ * un archivo anterior se lee con los valores de entonces:
+ *   3: otros controles de fabrica, y el indice al girar rapido encendido.
+ *   4: la letra de la cancion encendida.
+ *   5: la letra apagada. */
+static const uint8_t MAGIC[4] = {'C', 'R', 'N', '5'};
+enum {
+    FIRST_VERSION = '3',
+    CONTROLS_VERSION = '4', /* desde esta, los controles de ahora */
+    VERSION_AT = 3
+};
 
 Store store;
 
@@ -72,15 +79,14 @@ enum {
 /* Cuantos valores admite cada eleccion; lo que no quepa se toma como de fabrica. */
 static const uint8_t CHOICE_VALUES[STORE_CHOICE_COUNT] = {
     [STORE_BACK_GESTURE] = 2, [STORE_ACTIONS_GESTURE] = 3, [STORE_HOLD_TIME] = 3,
-    [STORE_ACTIONS_WAIT] = 3, [STORE_PLAYING_WHEEL] = 4,
-    [STORE_VOLUME_LIMIT] = 4,
+    [STORE_ACTIONS_WAIT] = 3, [STORE_PLAYING_WHEEL] = 4,   [STORE_VOLUME_LIMIT] = 4,
 };
 
 /* Como viene cada eleccion de fabrica: atras y acciones manteniendo OK (soltar es atras y
  * seguir, las acciones), y el toque de Power apaga la pantalla. Se guarda cuanto se aparta
  * de esto, de modo que un archivo a cero es el aparato de fabrica. */
 static const uint8_t CHOICE_DEFAULTS[STORE_CHOICE_COUNT] = {
-    [STORE_HOLD_TIME] = 2,       /* Corto */
+    [STORE_HOLD_TIME] = 2, /* Corto */
 };
 
 _Static_assert(STORE_CHOICE_COUNT <= 2 * CHOICES_PER_BYTE, "las elecciones caben en dos bytes");
@@ -371,15 +377,22 @@ void store_load(void)
     bool read = read_file();
     /* Quien ya tenia el aparato configurado lo conserva tal cual: su archivo se lee con
      * los valores de fabrica de entonces y se vuelve a guardar con los de ahora. */
-    bool older = read && __builtin_memcmp(bytes + MAGIC_AT, OLDER_MAGIC, sizeof OLDER_MAGIC) == 0;
-    if (!read || (!older && __builtin_memcmp(bytes + MAGIC_AT, MAGIC, sizeof MAGIC) != 0)) {
+    uint8_t version = bytes[MAGIC_AT + VERSION_AT];
+    if (!read || __builtin_memcmp(bytes + MAGIC_AT, MAGIC, VERSION_AT) != 0 ||
+        version < FIRST_VERSION || version > MAGIC[VERSION_AT]) {
         return;
     }
+    bool older = version < CONTROLS_VERSION;
     store.welcomed = bytes[WELCOMED_AT] != 0;
     for (int option = 0; option < STORE_OPTION_COUNT; option++) {
         bool factory = older && option == STORE_FAST_INDEX ? true : DEFAULTS[option];
         store.options[option] =
             factory != ((bytes[option_byte(option)] >> option % BITS_PER_BYTE & 1) != 0);
+    }
+    /* La letra pasa a venir apagada tambien para quien ya tenia el aparato: en su archivo
+     * no se distingue haberla dejado como venia de haberla elegido. */
+    if (version < MAGIC[VERSION_AT]) {
+        store.options[STORE_LYRICS] = false;
     }
     for (int choice = 0; choice < STORE_CHOICE_COUNT; choice++) {
         uint8_t value = bytes[choice_byte(choice)] >> choice_shift(choice) & CHOICE_MASK;
