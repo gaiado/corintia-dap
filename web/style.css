@@ -68,8 +68,8 @@ img { max-width: 100%; }
   backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
 }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.brand { font-weight: 700; font-size: 19px; letter-spacing: .01em; color: var(--text); text-decoration: none; }
-.brand span { color: var(--accent); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: .01em; color: var(--text); text-decoration: none; }
+.mark { height: 24px; width: auto; fill: var(--accent); }
 nav { display: flex; align-items: center; gap: 4px; }
 nav a { padding: 6px 12px; border-radius: 8px; text-decoration: none; color: var(--dim); font-size: 15px; }
 nav a:hover { color: var(--text); background: var(--panel); }
