@@ -111,7 +111,8 @@ void controls_apply(Input *input)
                        (InputGestures){.back_on_hold = controls_back() == CONTROL_HOLD_OK,
                                        .actions_on_hold = controls_actions() == CONTROL_HOLD_OK,
                                        .hold_ms = HOLD_MS[store.choices[STORE_HOLD_TIME]],
-                                       .wait_ms = WAIT_MS[store.choices[STORE_ACTIONS_WAIT]]});
+                                       .wait_ms = WAIT_MS[store.choices[STORE_ACTIONS_WAIT]],
+                                       .volume_skips = store.options[STORE_VOLUME_SKIPS]});
 }
 
 /* El volumen maximo: sin limite, o cuatro quintos, tres o dos de la escala. */

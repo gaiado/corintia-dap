@@ -25,14 +25,21 @@ static const Gesture GESTURES[] = {
 /* Las dos filas que dependen de lo elegido en Configurar > Controles. */
 enum {
     HOLD_ROW = 3,
-    OTHER_ROW = 4
+    OTHER_ROW = 4,
+    VOLUME_HOLD_ROW = 7
 };
+
+/* La ultima fila, cuando mantener Vol no cambia de pista. */
+static const Gesture VOLUME_REPEATS = {"Mantener Vol", "volumen seguido"};
 
 static Gesture gesture_at(int index)
 {
     bool back_on_hold = controls_back() == CONTROL_HOLD_OK;
     if (index == HOLD_ROW) {
         return (Gesture){"Mantener OK", back_on_hold ? "vuelve atrás" : "acciones"};
+    }
+    if (index == VOLUME_HOLD_ROW && !store.options[STORE_VOLUME_SKIPS]) {
+        return VOLUME_REPEATS;
     }
     if (index == OTHER_ROW && !controls_ladder()) {
         return (Gesture){"Power", back_on_hold ? "acciones" : "vuelve atrás"};

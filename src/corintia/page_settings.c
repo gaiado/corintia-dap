@@ -44,6 +44,7 @@ typedef enum Setting {
     SETTING_PLAYING_WHEEL,
     SETTING_OK_ASLEEP,
     SETTING_WHEEL_LOCK,
+    SETTING_VOLUME_SKIPS,
     SETTING_GESTURES,
     SETTING_RESCAN,
     SETTING_TRACKS,
@@ -90,6 +91,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_PLAYING_WHEEL] = {ROW_SIMPLE, "Rueda al reproducir"},
     [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
     [SETTING_WHEEL_LOCK] = {ROW_TOGGLE, "Rueda quieta a oscuras"},
+    [SETTING_VOLUME_SKIPS] = {ROW_TOGGLE, "Mantener Vol cambia pista"},
     [SETTING_GESTURES] = {ROW_SIMPLE, "Ver los gestos…"},
     [SETTING_RESCAN] = {ROW_SIMPLE, "Volver a leer la tarjeta"},
     [SETTING_TRACKS] = {ROW_SIMPLE, "Pistas"},
@@ -144,8 +146,8 @@ static const GroupInfo GROUPS[GROUP_COUNT] = {
     [GROUP_CONTROLS] = {"Controles",
                         ICON_WHEEL,
                         {SETTING_BACK, SETTING_ACTIONS, SETTING_HOLD_TIME, SETTING_ACTIONS_WAIT,
-                         SETTING_PLAYING_WHEEL, SETTING_OK_ASLEEP, SETTING_WHEEL_LOCK,
-                         SETTING_GESTURES}},
+                         SETTING_PLAYING_WHEEL, SETTING_VOLUME_SKIPS, SETTING_OK_ASLEEP,
+                         SETTING_WHEEL_LOCK, SETTING_GESTURES}},
     [GROUP_LIBRARY] = {"Biblioteca", ICON_NOTE, {SETTING_RESCAN, SETTING_TRACKS, SETTING_ALBUMS}},
     [GROUP_SYSTEM] = {"Sistema",
                       ICON_INFO,
@@ -336,6 +338,8 @@ static bool is_on(const PageState *state, Setting setting)
         return store.options[STORE_EASY_FAST_SPIN];
     case SETTING_WHEEL_LOCK:
         return store.options[STORE_WHEEL_LOCKED_ASLEEP];
+    case SETTING_VOLUME_SKIPS:
+        return store.options[STORE_VOLUME_SKIPS];
     case SETTING_BRIGHTNESS:
     case SETTING_BALANCE:
         return sliding(state) == setting; /* el deslizador que se esta cambiando */
@@ -451,6 +455,10 @@ static void change(Setting setting)
         return;
     case SETTING_WHEEL_LOCK:
         store_toggle_option(STORE_WHEEL_LOCKED_ASLEEP);
+        return;
+    case SETTING_VOLUME_SKIPS:
+        store_toggle_option(STORE_VOLUME_SKIPS);
+        shell_apply_options();
         return;
     case SETTING_COVERS:
         store_toggle_option(STORE_LIST_COVERS);

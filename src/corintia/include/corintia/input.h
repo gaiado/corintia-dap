@@ -12,6 +12,9 @@
 enum {
     INPUT_POWER_HOLD_MS = 1000,
     INPUT_VOLUME_HOLD_MS = 700,
+    /* Cuando mantener Vol no cambia de pista: lo que tarda en repetirse y cada cuanto. */
+    INPUT_VOLUME_REPEAT_WAIT_MS = 400,
+    INPUT_VOLUME_REPEAT_MS = 90,
     /* Giro rapido: tantos pasos seguidos dentro de la ventana. De fabrica hace falta
      * sostener la velocidad un tercio de vuelta; un aceleron corto no cuenta. */
     INPUT_FAST_CLICKS = 8,
@@ -49,6 +52,9 @@ typedef struct InputGestures {
     bool actions_on_hold;
     uint16_t hold_ms;
     uint16_t wait_ms;
+    /* Mantener Vol: true cambia de pista; false repite el paso de volumen, que entonces
+     * se da al pulsar y no al soltar. */
+    bool volume_skips;
 } InputGestures;
 
 typedef struct Input {
@@ -57,7 +63,7 @@ typedef struct Input {
     bool side_down;
     bool side_held;
     int side_direction;
-    uint32_t side_down_ms;
+    uint32_t side_down_ms; /* cuando se pulso o, si repite, cuando toca el paso siguiente */
     InputGestures gestures;
     bool ok_down;
     uint8_t ok_stage; /* escalones ya anunciados mientras OK sigue pulsado */

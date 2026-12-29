@@ -74,7 +74,7 @@ La escalera sigue disponible poniendo Acciones en «Mantener OK».
 | Mantener OK y soltar | Atrás |
 | Seguir manteniendo OK | Acciones |
 | Vol + y − | Volumen, también con la pantalla apagada |
-| Mantener Vol | Pista siguiente o anterior |
+| Mantener Vol | Pista siguiente o anterior. Con «Mantener Vol cambia pista» apagado (Configurar → Controles), sigue subiendo o bajando el volumen |
 | Power | Atrás (segunda vía); en Inicio, apaga la pantalla |
 | Mantener Power | Menú de energía |
 

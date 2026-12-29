@@ -28,6 +28,7 @@ typedef enum StoreOption {
     STORE_BAR_CLOCK,           /* barra superior: la hora, en las paginas con titulo */
     STORE_BAR_PLAYBACK,        /* barra superior: iconos de reproduccion, aleatorio y repetir */
     STORE_LYRICS,              /* Reproduciendo: la letra en vez de la caratula, si la hay */
+    STORE_VOLUME_SKIPS,        /* mantener Vol cambia de pista; si no, sigue subiendo o bajando */
     STORE_OPTION_COUNT
 } StoreOption;
 

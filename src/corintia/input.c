@@ -48,6 +48,11 @@ static void side_key(Input *input, HalKeyTransition transition)
         input->side_held = false;
         input->side_direction = direction;
         input->side_down_ms = transition.time_ms;
+        if (!input->gestures.volume_skips) {
+            input->side_held = true;
+            input->side_down_ms += INPUT_VOLUME_REPEAT_WAIT_MS;
+            queue(input, INPUT_VOLUME, transition.time_ms);
+        }
         return;
     }
     if (!input->side_down || input->side_direction != direction) {
@@ -147,8 +152,15 @@ void input_update(Input *input, uint32_t now_ms)
 {
     key_tracker_update(&input->keys, now_ms);
     ok_hold(input, now_ms);
-    if (input->side_down && !input->side_held &&
-        now_ms - input->side_down_ms >= INPUT_VOLUME_HOLD_MS) {
+    if (!input->side_down) {
+        return;
+    }
+    if (!input->gestures.volume_skips) {
+        if ((int32_t)(now_ms - input->side_down_ms) >= 0) {
+            input->side_down_ms = now_ms + INPUT_VOLUME_REPEAT_MS;
+            queue(input, INPUT_VOLUME, now_ms);
+        }
+    } else if (!input->side_held && now_ms - input->side_down_ms >= INPUT_VOLUME_HOLD_MS) {
         input->side_held = true;
         queue(input, INPUT_VOLUME_HOLD, now_ms);
     }
