@@ -33,6 +33,7 @@ typedef struct Status {
     bool battery_known;
     bool charging;
     uint8_t battery_percent;
+    uint16_t battery_millivolts;
     char clock[6];
 } Status;
 

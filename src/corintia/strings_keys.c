@@ -79,6 +79,7 @@ const char *const LANG_KEYS[] = {
     "Controles",
     "Copia música a la tarjeta microSD",
     "Corintia",
+    "Corrección",
     "Corta",
     "Corto",
     "De fábrica, con asistente",

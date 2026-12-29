@@ -107,6 +107,7 @@ void services_refresh_status(void)
     HalBattery battery = hal_power_battery();
     status.battery_known = battery.known;
     status.battery_percent = battery.percent;
+    status.battery_millivolts = battery.millivolts;
     status.charging = battery.charging;
     WallCivil civil;
     status.clock[0] = '\0';

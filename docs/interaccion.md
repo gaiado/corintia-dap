@@ -217,7 +217,7 @@ se entiende se salta con el aviso «Archivo no válido».
 
 **Señal** (Configurar → Sonido → Señal, o OK en la Información de una pista) reúne en una
 tabla lo que suena y lo que se le hace: formato y tasa de bits del archivo, lo que aplica
-Igualar volumen a esa pista en decibelios, ganancia, filtro del DAC, ecualizador, volumen y
+Igualar volumen a esa pista en decibelios (Corrección), ganancia, filtro del DAC, ecualizador, volumen y
 el voltaje de la batería.
 
 «Volumen máximo» pone un tope a lo que suben los botones y la rueda: sin límite, 80 %, 60 % o
