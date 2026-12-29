@@ -29,6 +29,7 @@ static const Offered OFFERED[] = {
     {LANGUAGE_ENGLISH, "English"},      {LANGUAGE_SPANISH, "Español"},
     {LANGUAGE_PORTUGUESE, "Português"}, {LANGUAGE_FRENCH, "Français"},
     {LANGUAGE_GERMAN, "Deutsch"},       {LANGUAGE_ITALIAN, "Italiano"},
+    {LANGUAGE_CHINESE, "简体中文"},
 };
 
 enum {

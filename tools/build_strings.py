@@ -44,7 +44,7 @@ SKIPPED = {"fonts.c", "icons.c", "lang.c", "strings_keys.c"}
 SPANISH = "es"
 # Los idiomas que se ofrecen, además del español. El orden de los paquetes en la imagen es
 # el de assets/lang/languages.json del motor; los que no se ofrecen quedan vacíos.
-OFFERED = ["en", "pt", "fr", "de", "it"]
+OFFERED = ["en", "pt", "fr", "de", "it", "zh"]
 BLOCK_MAGIC = b"CRNT"
 BLOCK_HEADER = struct.Struct("<4sHH")
 
@@ -86,7 +86,17 @@ def keys_source(keys):
 def drawable():
     """Los caracteres que tienen las fuentes de Corintia."""
     ranges = json.loads((ASSETS / "fonts.json").read_text(encoding="utf-8"))["body_ranges"]
-    return {code for first, last in ranges for code in range(first, last + 1)}
+    letters = {code for first, last in ranges for code in range(first, last + 1)}
+    # Lo demás lo dibujan los paquetes de letras del motor: de los hanzi, los de GB 2312,
+    # y la puntuación china.
+    letters |= set(range(0x3000, 0x3031))
+    for lead in range(0xB0, 0xF8):
+        for trail in range(0xA1, 0xFF):
+            try:
+                letters.add(ord(bytes([lead, trail]).decode("gb2312")))
+            except UnicodeDecodeError:
+                pass
+    return letters
 
 
 def check_translations(code, keys, translations, problems):

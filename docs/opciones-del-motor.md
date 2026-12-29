@@ -15,7 +15,7 @@ ofrecer sin escribir código nuevo en el motor.
 | `filter` (5 filtros del DAC) | Sonido → Filtro del DAC |
 | Ecualizador (`equalizer_store`) | Sonido → Ecualizador |
 | Bluetooth (`bluetooth_link`) | Sonido → Bluetooth |
-| `language` | Pantalla y energía → Idioma (español, inglés, portugués, francés, alemán e italiano) |
+| `language` | Pantalla y energía → Idioma (español, inglés, portugués, francés, alemán, italiano y chino simplificado) |
 | `options[OPTION_THEME]` (solo oscuro y claro) | Esquema claro |
 | `brightness` (1 a 10) | Brillo |
 | `screen_timeout` (7 valores) | Apagar la pantalla |

@@ -373,7 +373,7 @@ static void estimate_scan(uint32_t done, uint32_t total)
         StringBuilder builder = string_builder_make(app.scan_left, sizeof app.scan_left);
         string_builder_append(&builder, tr("Faltan unos "));
         string_builder_append_unsigned(&builder, minutes + 1);
-        string_builder_append(&builder, " min");
+        string_builder_append(&builder, tr(" min"));
     }
 }
 
