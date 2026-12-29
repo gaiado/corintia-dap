@@ -70,6 +70,11 @@ static int status_area(Canvas *canvas, bool with_clock)
     return x;
 }
 
+void chrome_status(Canvas *canvas)
+{
+    (void)status_area(canvas, false);
+}
+
 void chrome_header(Canvas *canvas, const char *title, bool back)
 {
     canvas_fill_rect(canvas, (Rect){0, 0, SCREEN_WIDTH, HEADER_HEIGHT}, COLOR_HEADER);

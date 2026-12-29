@@ -61,7 +61,7 @@ PAGES=(
   "46-controles-power=ccw,play,cw,cw,cw,cw,play,cw,play"
   "41-temporizador=cw,cw,play,play,play,power:long,cw,cw,cw,play"
   "42-balance=ccw,play,play,cw,cw,cw,play,ccw,ccw,ccw"
-  "43-reposo=ccw,play,cw,cw,play,cw,cw,cw,play,play:long,play:long,cw,cw,cw,play,play,play,play:long,play:long,play:long,play:long,cw"
+  "43-reposo=ccw,play,cw,cw,play,cw,cw,cw,play,play:long,play:long,cw,cw,cw,cw,play,play,power,power"
   "51-configurar-sonido=ccw,play,play" "50-restablecer=ccw,play,ccw,play,ccw,play" "44-sin-musica=VACIA"
 )
 
@@ -79,7 +79,9 @@ for page in "${PAGES[@]}"; do
   holds=$(printf '%s' "$keys" | { grep -o ':long' || true; } | wc -l)
   helds=$(printf '%s' "$keys" | { grep -o ':held' || true; } | wc -l)
   frames=$((120 + taps * 14 + holds * 80 + helds * 310))
-  args=(--headless --no-clock --frames "$frames" --screenshot "$TMP/$name.bmp")
+  # El reposo es la hora: es la unica captura con reloj, y por eso cambia en cada pasada.
+  clock=(--no-clock); [ "$name" = "43-reposo" ] && { clock=(); frames=$((frames + 500)); }
+  args=(--headless "${clock[@]}" --frames "$frames" --screenshot "$TMP/$name.bmp")
   [ -n "$keys" ] && args+=(--keys "$keys")
   # Cada captura empieza sin nada sonando, para que las teclas lleven siempre al mismo sitio.
   (cd "$ROOT/sim/data/system-grande" 2>/dev/null && rm -f resume.bin upnext.bin settings.bin favorites.bin equalizer.bin bluetooth.bin) || true
