@@ -12,7 +12,8 @@ directo, pensado para moverse rápido por bibliotecas grandes con una rueda y un
 La página de presentación está en [`web/`](web/) (español e inglés, sin dependencias):
 `python3 -m http.server --directory web` la sirve en local. `tools/web.sh` saca sus capturas
 del simulador con una biblioteca de muestra propia (`tools/web_muestra.py`), ampliadas cuatro
-veces, y le pone la versión de `CMakeLists.txt`.
+veces y en los dos esquemas de color (la página tiene modo claro y oscuro), y le pone la
+versión de `CMakeLists.txt`.
 
 ## Cómo se usa
 

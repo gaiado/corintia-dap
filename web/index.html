@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-img="img/">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,14 @@
 <meta name="description" content="Corintia es un firmware libre y no oficial para el reproductor Fosi Audio DAP Neo, pensado para moverse rápido por bibliotecas grandes con una sola mano.">
 <meta name="theme-color" content="#0f1214">
 <link rel="stylesheet" href="style.css">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('corintia-tema'); } catch (error) {}
+  var light = saved ? saved === 'light' : window.matchMedia('(prefers-color-scheme: light)').matches;
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -17,6 +25,7 @@
       <a href="#sonido">Sonido</a>
       <a href="#gestos">Gestos</a>
       <a href="#instalar">Instalar</a>
+      <button class="mode" type="button" hidden data-light="Claro" data-dark="Oscuro"></button>
       <a class="lang" href="en/" lang="en">English</a>
     </nav>
   </div>
@@ -40,7 +49,7 @@
     </ul>
   </div>
   <div class="device">
-    <div class="glass"><img src="img/reproduciendo.png" width="960" height="1280" alt="Pantalla Reproduciendo de Corintia: carátula, título, etiqueta FLAC 24 bit 96 kHz, avance y barra de controles"></div>
+    <div class="glass"><img data-shot="reproduciendo" src="img/reproduciendo.png" width="960" height="1280" alt="Pantalla Reproduciendo de Corintia: carátula, título, etiqueta FLAC 24 bit 96 kHz, avance y barra de controles"></div>
     <div class="wheel" aria-hidden="true"><i></i></div>
   </div>
 </div>
@@ -52,17 +61,17 @@
     <p class="sub">Elige una función y la verás en la pantalla del aparato. Son capturas reales del firmware.</p>
     <div class="tour">
       <div class="tabs" role="tablist" aria-label="Funciones de Corintia" aria-orientation="vertical">
-        <button class="tab" role="tab" aria-selected="true" aria-controls="tour-screen" data-img="img/inicio.png" data-alt="Inicio: buscar, artistas, álbumes, pistas, géneros y más, cada fila con su recuento"><b>Inicio claro</b><span>Todo a la vista y con su recuento. Lo que más usas se puede anclar arriba.</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-img="img/indice.png" data-alt="Índice de letras sobre la lista de pistas, con la M elegida"><b>Salta a la letra</b><span>En cualquier lista por nombre, el índice te lleva de golpe a la inicial que quieras, y a una segunda letra si hace falta afinar.</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-img="img/buscar.png" data-alt="Buscar: una letra escrita y debajo un álbum y una pista que coinciden"><b>Buscar con la rueda</b><span>Escribe unas letras y aparecen artistas, álbumes y pistas a la vez, sin distinguir acentos ni mayúsculas.</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-img="img/albumes.png" data-alt="Lista de álbumes con carátula, artista y año"><b>Álbumes con carátula</b><span>Listas que dan la vuelta en los extremos, con carátula, artista y año, y un pie que dice cuánto dura lo elegido.</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-img="img/letra.png" data-alt="Letra de la canción a pantalla completa, con el renglón que suena resaltado"><b>Letras sincronizadas</b><span>Con un archivo .lrc junto a la pista, la letra ocupa la pantalla y sigue a la música. Los controles no se mueven.</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-img="img/acciones.png" data-alt="Hoja de acciones de un álbum: reproducir, aleatorio, favoritas, anclar a Inicio"><b>Acciones a un botón</b><span>Reproducir a continuación, añadir a la cola, marcar favorita o anclar a Inicio, sin salir de donde estás.</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-img="img/claro-inicio.png" data-alt="Inicio en el esquema claro"><b>Oscuro o claro</b><span>Dos esquemas de color con el mismo cuidado, en español e inglés.</span></button>
+        <button class="tab" role="tab" aria-selected="true" aria-controls="tour-screen" data-shot="inicio" data-alt="Inicio: buscar, artistas, álbumes, pistas, géneros y más, cada fila con su recuento"><b>Inicio ordenado</b><span>Todo a la vista y con su recuento. Lo que más usas se puede anclar arriba.</span></button>
+        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-shot="indice" data-alt="Índice de letras sobre la lista de pistas, con la M elegida"><b>Salta a la letra</b><span>En cualquier lista por nombre, el índice te lleva de golpe a la inicial que quieras, y a una segunda letra si hace falta afinar.</span></button>
+        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-shot="buscar" data-alt="Buscar: una letra escrita y debajo un álbum y una pista que coinciden"><b>Buscar con la rueda</b><span>Escribe unas letras y aparecen artistas, álbumes y pistas a la vez, sin distinguir acentos ni mayúsculas.</span></button>
+        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-shot="albumes" data-alt="Lista de álbumes con carátula, artista y año"><b>Álbumes con carátula</b><span>Listas que dan la vuelta en los extremos, con carátula, artista y año, y un pie que dice cuánto dura lo elegido.</span></button>
+        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-shot="letra" data-alt="Letra de la canción a pantalla completa, con el renglón que suena resaltado"><b>Letras sincronizadas</b><span>Con un archivo .lrc junto a la pista, la letra ocupa la pantalla y sigue a la música. Los controles no se mueven.</span></button>
+        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-shot="acciones" data-alt="Hoja de acciones de un álbum: reproducir, aleatorio, favoritas, anclar a Inicio"><b>Acciones a un botón</b><span>Reproducir a continuación, añadir a la cola, marcar favorita o anclar a Inicio, sin salir de donde estás.</span></button>
+        <button class="tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="tour-screen" data-shot="inicio" data-other data-alt="Inicio en el otro esquema de color"><b>Oscuro o claro</b><span>Dos esquemas de color con el mismo cuidado, en español e inglés. Esta página también cambia: prueba el botón de arriba.</span></button>
       </div>
       <div class="stage">
         <div class="device">
-          <div class="glass"><img id="tour-screen" src="img/inicio.png" width="960" height="1280" alt="Inicio: buscar, artistas, álbumes, pistas, géneros y más, cada fila con su recuento"></div>
+          <div class="glass"><img id="tour-screen" data-shot="inicio" src="img/inicio.png" width="960" height="1280" alt="Inicio: buscar, artistas, álbumes, pistas, géneros y más, cada fila con su recuento"></div>
           <div class="wheel" aria-hidden="true"><i></i></div>
         </div>
       </div>
@@ -77,8 +86,8 @@
     <p class="sub">La etiqueta de formato dice códec, bits y frecuencia, y cambia de color según la calidad del archivo.</p>
     <div class="cards">
       <div class="card"><span class="tag"><b>FLAC</b><span>24 bit</span><span>192 kHz</span></span><h3>Alta resolución</h3><p>Dorado: sin pérdida y por encima de la calidad de CD.</p></div>
-      <div class="card"><span class="tag" style="--gold:#4fbf7c"><b>FLAC</b><span>16 bit</span><span>44.1 kHz</span></span><h3>Sin pérdida</h3><p>Verde: calidad de CD, tal como se grabó.</p></div>
-      <div class="card"><span class="tag" style="--gold:#9aa5ae"><b>MP3</b><span>320 kbps</span><span>44.1 kHz</span></span><h3>Comprimido</h3><p>Gris: formatos con pérdida, con su tasa de bits.</p></div>
+      <div class="card"><span class="tag" style="--tone:var(--lossless)"><b>FLAC</b><span>16 bit</span><span>44.1 kHz</span></span><h3>Sin pérdida</h3><p>Verde: calidad de CD, tal como se grabó.</p></div>
+      <div class="card"><span class="tag" style="--tone:var(--lossy)"><b>MP3</b><span>320 kbps</span><span>44.1 kHz</span></span><h3>Comprimido</h3><p>Gris: formatos con pérdida, con su tasa de bits.</p></div>
       <div class="card"><h3>Y además</h3><p>Reproducción sin cortes, cola, aleatorio, repetir todo o una pista, temporizador y «apagar al acabar la pista».</p></div>
     </div>
   </div>
@@ -90,8 +99,8 @@
     <h2>El DAC, explicado con palabras</h2>
     <p class="sub">El Neo lleva un CS43198. Corintia te deja usar sus ajustes sin tener que descifrar números.</p>
     <div class="pair">
-      <div class="device small"><div class="glass"><img src="img/filtro.png" width="960" height="1280" loading="lazy" alt="Los cinco filtros del DAC, cada uno con una frase que dice cómo suena"></div></div>
-      <div class="device small"><div class="glass"><img src="img/ecualizador.png" width="960" height="1280" loading="lazy" alt="Ecualizador de siete bandas"></div></div>
+      <div class="device small"><div class="glass"><img data-shot="filtro" src="img/filtro.png" width="960" height="1280" loading="lazy" alt="Los cinco filtros del DAC, cada uno con una frase que dice cómo suena"></div></div>
+      <div class="device small"><div class="glass"><img data-shot="ecualizador" src="img/ecualizador.png" width="960" height="1280" loading="lazy" alt="Ecualizador de siete bandas"></div></div>
       <div class="copy">
         <h3>Filtro del DAC</h3><p>Los cinco filtros del chip, cada uno con su efecto descrito: «Lento · fase mínima — agudos más suaves».</p>
         <h3>Ecualizador</h3><p>Ajustes de fábrica y uno propio de siete bandas.</p>
