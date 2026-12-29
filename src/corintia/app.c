@@ -527,6 +527,15 @@ static void act(InputAction action)
         return;
     case INPUT_ACTIONS:
         break;
+    case INPUT_SCREEN_OFF:
+        /* Sin acciones, quitar una favorita u olvidar un dispositivo se quedan en Power. */
+        if (controls_actions() == CONTROL_NONE &&
+            (nav_shows(&PAGE_FAVORITE_TRACKS) || nav_shows(&PAGE_BLUETOOTH))) {
+            action.kind = INPUT_ACTIONS;
+            break;
+        }
+        shell_screen_off();
+        return;
     case INPUT_POWER_MENU:
         if (!nav_sheet_open()) {
             nav_open_sheet(&SHEET_POWER, (PageState){0});

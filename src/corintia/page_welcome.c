@@ -29,6 +29,9 @@ enum {
     VOLUME_HOLD_ROW = 7
 };
 
+/* El toque de Power cuando no hay acciones. */
+static const Gesture POWER_SLEEPS = {"Power", "apaga la pantalla"};
+
 /* La ultima fila, cuando mantener Vol no cambia de pista. */
 static const Gesture VOLUME_REPEATS = {"Mantener Vol", "volumen seguido"};
 
@@ -42,7 +45,8 @@ static Gesture gesture_at(int index)
         return VOLUME_REPEATS;
     }
     if (index == OTHER_ROW && !controls_ladder()) {
-        return (Gesture){"Power", back_on_hold ? "acciones" : "vuelve atrás"};
+        return controls_actions() == CONTROL_NONE ? POWER_SLEEPS
+                                                  : (Gesture){"Power", back_on_hold ? "acciones" : "vuelve atrás"};
     }
     return GESTURES[index];
 }

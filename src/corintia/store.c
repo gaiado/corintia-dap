@@ -71,16 +71,15 @@ enum {
 
 /* Cuantos valores admite cada eleccion; lo que no quepa se toma como de fabrica. */
 static const uint8_t CHOICE_VALUES[STORE_CHOICE_COUNT] = {
-    [STORE_BACK_GESTURE] = 2, [STORE_ACTIONS_GESTURE] = 2, [STORE_HOLD_TIME] = 3,
+    [STORE_BACK_GESTURE] = 2, [STORE_ACTIONS_GESTURE] = 3, [STORE_HOLD_TIME] = 3,
     [STORE_ACTIONS_WAIT] = 3, [STORE_PLAYING_WHEEL] = 4,
     [STORE_VOLUME_LIMIT] = 4,
 };
 
-/* Como viene cada eleccion de fabrica: atras manteniendo OK, que vuelve en cuanto se cumple
- * el tiempo, y las acciones en Power. Se guarda cuanto se aparta de esto, de modo que un
- * archivo a cero es el aparato de fabrica. */
+/* Como viene cada eleccion de fabrica: atras y acciones manteniendo OK (soltar es atras y
+ * seguir, las acciones), y el toque de Power apaga la pantalla. Se guarda cuanto se aparta
+ * de esto, de modo que un archivo a cero es el aparato de fabrica. */
 static const uint8_t CHOICE_DEFAULTS[STORE_CHOICE_COUNT] = {
-    [STORE_ACTIONS_GESTURE] = 1, /* CONTROL_POWER */
     [STORE_HOLD_TIME] = 2,       /* Corto */
 };
 

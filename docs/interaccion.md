@@ -66,6 +66,13 @@ prefirió «atrás al instante» con las acciones en Power, el tiempo de mantene
 el índice al girar rápido apagado, y eso es lo que trae ahora (ver la tabla de más abajo).
 La escalera sigue disponible poniendo Acciones en «Mantener OK».
 
+Desde el 29 de diciembre de 2026 vuelve a ser la de fábrica, a petición del dueño: que Power
+abriera un menú resultaba extraño, y su toque pasa a apagar la pantalla. Las acciones se
+pueden además quitar (Acciones: No): entonces mantener OK vuelve atrás al instante, las
+listas no tienen menú, y quitar una favorita u olvidar un dispositivo Bluetooth se hacen con
+el toque de Power en esas dos listas. En el menú de una pista ya no sale «Reproducir», que
+es lo que hace OK.
+
 | Gesto | Qué hace |
 |---|---|
 | Rueda | Mueve el cursor |
@@ -75,7 +82,7 @@ La escalera sigue disponible poniendo Acciones en «Mantener OK».
 | Seguir manteniendo OK | Acciones |
 | Vol + y − | Volumen, también con la pantalla apagada |
 | Mantener Vol | Pista siguiente o anterior. Con «Mantener Vol cambia pista» apagado (Configurar → Controles), sigue subiendo o bajando el volumen |
-| Power | Atrás (segunda vía); en Inicio, apaga la pantalla |
+| Power | Apaga la pantalla (si no se le ha dado atrás o las acciones) |
 | Mantener Power | Menú de energía |
 
 Detalles que importan:
@@ -95,7 +102,7 @@ En Configurar → Controles hay cuatro filas. Cada una cambia de valor con OK.
 | Fila | Valores | De fábrica |
 |---|---|---|
 | Atrás | Mantener OK · Power | Mantener OK |
-| Acciones | Mantener OK · Power | Power |
+| Acciones | Mantener OK · Power · No | Mantener OK |
 | Tiempo de mantener | Corto (0,3 s) · Normal (0,4 s) · Largo (0,6 s) | Corto |
 | Espera para acciones | Corta (1,1 s) · Normal (1,8 s) · Larga (2,5 s) | Normal |
 

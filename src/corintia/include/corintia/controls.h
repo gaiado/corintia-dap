@@ -10,10 +10,14 @@
  * Lo que nunca cambia es lo que hace falta para llegar hasta aqui y deshacer una mala
  * eleccion: la rueda mueve, un toque de OK abre y mantener Power da el menu de energia.
  * Atras y acciones se reparten entre «mantener OK» y «toque de Power», y nunca se quedan
- * los dos en Power: asi no hay combinacion que deje el aparato sin atras. */
+ * los dos en Power: asi no hay combinacion que deje el aparato sin atras. Las acciones
+ * ademas se pueden quitar, pero solo con atras en OK.
+ *
+ * El toque de Power que no se lleva ni atras ni las acciones apaga la pantalla. */
 typedef enum ControlGesture {
-    CONTROL_HOLD_OK, /* de fabrica para atras */
-    CONTROL_POWER,   /* de fabrica para las acciones */
+    CONTROL_HOLD_OK, /* de fabrica para los dos: soltar es atras y seguir, las acciones */
+    CONTROL_POWER,
+    CONTROL_NONE, /* solo las acciones: no hay menu de acciones en las listas */
     CONTROL_GESTURE_COUNT
 } ControlGesture;
 
@@ -47,7 +51,8 @@ const char *controls_playing_wheel_name(void);
 const char *controls_gesture_name(ControlGesture gesture);
 const char *controls_hold_time_name(void);
 const char *controls_actions_wait_name(void);
-/* «Manten OK: <que>» o «Power: <que>», segun donde esten las acciones. */
+/* «Manten OK: <que>» o «Power: <que>», segun donde esten las acciones. Sin acciones es
+ * Power: quitar una favorita u olvidar un dispositivo no tienen otro sitio. */
 void controls_actions_hint(char *text, size_t capacity, const char *what);
 /* Lleva lo elegido a la entrada. */
 void controls_apply(Input *input);

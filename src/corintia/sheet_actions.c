@@ -183,7 +183,10 @@ static void row_actions_enter(PageState *state)
             library(), state->query, sheet.item,
             (BrowseText){sheet.title, sizeof sheet.title, detail, sizeof detail});
     }
-    add(ACTION_PLAY);
+    /* Una pista ya se reproduce con OK: su menu empieza por lo que OK no hace. */
+    if (sheet.item.kind != BROWSE_ITEM_TRACK) {
+        add(ACTION_PLAY);
+    }
     if (sheet.item.kind == BROWSE_ITEM_TRACK) {
         add(ACTION_PLAY_NEXT);
         add(ACTION_ADD_TO_QUEUE);

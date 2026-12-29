@@ -178,10 +178,8 @@ static bool action_of(Input *input, KeyEvent event, uint32_t time_ms, InputActio
                                 .time_ms = time_ms};
         return true;
     case KEY_POWER:
-        /* El toque de Power abre las acciones si se eligio asi; si no, vuelve atras. */
-        *action = (InputAction){.kind = held                              ? INPUT_POWER_MENU
-                                        : input->gestures.actions_on_hold ? INPUT_BACK
-                                                                          : INPUT_ACTIONS,
+        *action = (InputAction){.kind = held ? INPUT_POWER_MENU
+                                             : (InputKind)input->gestures.power_tap,
                                 .time_ms = time_ms};
         return true;
     case KEY_PLAY:

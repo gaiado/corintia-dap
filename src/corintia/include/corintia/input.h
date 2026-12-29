@@ -32,7 +32,8 @@ typedef enum InputKind {
     INPUT_BACK,       /* toque de Power, o soltar OK tras mantenerlo (soft) */
     INPUT_POWER_MENU, /* mantener Power */
     INPUT_VOLUME,     /* toque de Vol+ o Vol-: direction 1 o -1 */
-    INPUT_VOLUME_HOLD /* mantener Vol+ o Vol- */
+    INPUT_VOLUME_HOLD, /* mantener Vol+ o Vol- */
+    INPUT_SCREEN_OFF   /* toque de Power cuando no es ni atras ni las acciones */
 } InputKind;
 
 typedef struct InputAction {
@@ -52,6 +53,7 @@ typedef struct InputGestures {
     bool actions_on_hold;
     uint16_t hold_ms;
     uint16_t wait_ms;
+    uint8_t power_tap; /* el InputKind del toque de Power */
     /* Mantener Vol: true cambia de pista; false repite el paso de volumen, que entonces
      * se da al pulsar y no al soltar. */
     bool volume_skips;

@@ -33,8 +33,10 @@ bool controls_ladder(void)
 /* Cambia `mine`; si choca en Power con `other`, devuelve este a OK. */
 static bool switch_gesture(StoreChoice mine, StoreChoice other)
 {
-    uint8_t wanted = store.choices[mine] == CONTROL_HOLD_OK ? CONTROL_POWER : CONTROL_HOLD_OK;
-    bool moved = wanted == CONTROL_POWER && store.choices[other] == CONTROL_POWER;
+    /* Atras solo alterna entre OK y Power; las acciones pasan ademas por «No». */
+    uint8_t values = mine == STORE_ACTIONS_GESTURE ? CONTROL_GESTURE_COUNT : CONTROL_NONE;
+    uint8_t wanted = (uint8_t)((store.choices[mine] + 1) % values);
+    bool moved = wanted == CONTROL_POWER && store.choices[other] != CONTROL_HOLD_OK;
     if (moved) {
         store.choices[other] = CONTROL_HOLD_OK;
     }
@@ -84,7 +86,7 @@ const char *controls_playing_wheel_name(void)
 
 const char *controls_gesture_name(ControlGesture gesture)
 {
-    return gesture == CONTROL_POWER ? "Power" : tr("Mantener OK");
+    return gesture == CONTROL_POWER ? "Power" : gesture == CONTROL_NONE ? tr("No") : tr("Mantener OK");
 }
 
 const char *controls_hold_time_name(void)
@@ -101,7 +103,7 @@ void controls_actions_hint(char *text, size_t capacity, const char *what)
 {
     StringBuilder builder = string_builder_make(text, capacity);
     string_builder_append(&builder,
-                          controls_actions() == CONTROL_POWER ? "Power" : tr("Mantén OK"));
+                          controls_actions() == CONTROL_HOLD_OK ? tr("Mantén OK") : "Power");
     string_builder_append(&builder, what);
 }
 
@@ -110,6 +112,10 @@ void controls_apply(Input *input)
     input_set_gestures(input,
                        (InputGestures){.back_on_hold = controls_back() == CONTROL_HOLD_OK,
                                        .actions_on_hold = controls_actions() == CONTROL_HOLD_OK,
+                                       .power_tap = controls_back() == CONTROL_POWER ? INPUT_BACK
+                                                    : controls_actions() == CONTROL_POWER
+                                                        ? INPUT_ACTIONS
+                                                        : INPUT_SCREEN_OFF,
                                        .hold_ms = HOLD_MS[store.choices[STORE_HOLD_TIME]],
                                        .wait_ms = WAIT_MS[store.choices[STORE_ACTIONS_WAIT]],
                                        .volume_skips = store.options[STORE_VOLUME_SKIPS]});

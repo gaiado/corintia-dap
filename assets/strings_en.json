@@ -275,5 +275,7 @@
   "Volumen máximo": "Maximum volume",
   "Sin límite": "No limit",
   "Mantener Vol cambia pista": "Hold Vol skips track",
-  "volumen seguido": "keeps changing"
+  "volumen seguido": "keeps changing",
+  "apaga la pantalla": "screen off",
+  "Power": "Power"
 }
