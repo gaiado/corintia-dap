@@ -16,5 +16,17 @@ set(ECHO_NEO_IMAGE_NUMBER "400" CACHE STRING "DP3_V<numero>.IMG, uno mas por cad
 # Miniaturas de caratula que el motor guarda en memoria. NeoDial reserva 7 para su carrusel;
 # la lista de albumes de Corintia ensena 5 filas, asi que con 6 sobra una.
 add_compile_definitions(ECHO_COVER_CACHE_SLOTS=6)
+
+# Los paquetes de idioma de la imagen son los de Corintia (assets/lang, de
+# tools/build_strings.py), en el orden de idiomas del motor. La variable normal tapa la de
+# cache que el motor define con los suyos.
+file(READ ${CMAKE_CURRENT_SOURCE_DIR}/NeoDial/engine/assets/lang/languages.json CORINTIA_LANGUAGES)
+string(JSON CORINTIA_LANGUAGE_TOTAL LENGTH "${CORINTIA_LANGUAGES}" languages)
+math(EXPR CORINTIA_LANGUAGE_LAST "${CORINTIA_LANGUAGE_TOTAL} - 1")
+set(ECHO_LANGUAGE_PACK_FILES "")
+foreach(language RANGE 0 ${CORINTIA_LANGUAGE_LAST})
+    string(JSON language_code GET "${CORINTIA_LANGUAGES}" languages ${language} code)
+    list(APPEND ECHO_LANGUAGE_PACK_FILES ${CMAKE_CURRENT_SOURCE_DIR}/assets/lang/${language_code}.bin)
+endforeach()
 add_subdirectory(NeoDial/engine engine)
 add_subdirectory(src/corintia)

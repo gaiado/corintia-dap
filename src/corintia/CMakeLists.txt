@@ -33,7 +33,7 @@ add_library(corintia_app STATIC
     sheet.c
     controls.c
     store.c
-    strings_en.c
+    strings_keys.c
     sheet_actions.c
     sheet_letters.c
     sheet_seek.c

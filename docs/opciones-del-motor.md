@@ -15,7 +15,7 @@ ofrecer sin escribir código nuevo en el motor.
 | `filter` (5 filtros del DAC) | Sonido → Filtro del DAC |
 | Ecualizador (`equalizer_store`) | Sonido → Ecualizador |
 | Bluetooth (`bluetooth_link`) | Sonido → Bluetooth |
-| `language` | Pantalla y energía → Idioma (solo español e inglés) |
+| `language` | Pantalla y energía → Idioma (español, inglés, portugués, francés, alemán e italiano) |
 | `options[OPTION_THEME]` (solo oscuro y claro) | Esquema claro |
 | `brightness` (1 a 10) | Brillo |
 | `screen_timeout` (7 valores) | Apagar la pantalla |
@@ -37,7 +37,7 @@ ofrecer sin escribir código nuevo en el motor.
 | `output` (automática, 3,5 mm, 4,4 mm) | Elegir la salida | El Neo solo tiene 3,5 mm: se deja en automática |
 | `options[OPTION_LYRICS]` | Letras sí o no | Corintia lo guarda por su cuenta, activado de fábrica: el valor del motor podía venir apagado de un firmware anterior |
 | `orientation` | Girar la pantalla | La interfaz es solo vertical |
-| Más idiomas (`LANGUAGE_*`) | Otros idiomas | Los textos de Corintia solo están en dos |
+| Más idiomas (`LANGUAGE_*`) | Otros idiomas | Falta traducir los textos de Corintia: un `assets/strings_<idioma>.json` y su entrada en `lang.c` y `tools/build_strings.py` |
 
 ## Las que son de la interfaz de NeoDial y no aplican
 

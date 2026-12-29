@@ -70,7 +70,7 @@ biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
 | Componentes | `list.c`, `chrome.c`, `notice.c` | Lista, cabecera y pie, avisos y volumen |
 | Dibujo | `draw.c`, `theme.c` | Primitivas, el sistema de medidas y los esquemas oscuro y claro |
 | USB | `usb.c` | Pantalla para elegir qué hacer al enchufarlo al ordenador y controles como tarjeta de sonido |
-| Idioma | `lang.c`, `strings_en.c` | Los textos están en español en el código y pasan por `tr()`; la tabla inglesa sale de `assets/strings_en.json` |
+| Idioma | `lang.c`, `strings_keys.c` | Los textos están en español en el código y pasan por `tr()`; cada idioma es un paquete de la imagen (`assets/lang/`) que `tools/build_strings.py` genera desde `assets/strings_<idioma>.json` |
 | Generado | `fonts.c`, `icons.c` | Tipografía Inter e iconos; salen de `tools/build_assets.py` |
 
 Dos reglas sostienen el diseño:

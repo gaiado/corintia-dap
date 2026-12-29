@@ -22,11 +22,6 @@ Status status;
 /* El orden sigue el de start_engine en src/neodial/app.c de NeoDial (GPL-3.0-or-later). */
 ECHO_STARTUP_CODE void services_start(void (*show)(StartStep step))
 {
-    const uint8_t *pack;
-    uint32_t size;
-    if (!hal_language_pack(LANGUAGE_ENGLISH, &pack, &size) || !i18n_attach(pack, size)) {
-        i18n_detach();
-    }
     services.now_ms = hal_clock_milliseconds();
     show(START_CARD);
     (void)card_files_prepare(NULL);
@@ -42,7 +37,7 @@ ECHO_STARTUP_CODE void services_start(void (*show)(StartStep step))
     if (!services.settings.has_saved) {
         services.settings.settings.language = LANGUAGE_SPANISH;
     }
-    lang_use_english(services.settings.settings.language != LANGUAGE_SPANISH);
+    lang_load();
     show(START_LIBRARY);
     clock_store_start(&services.clock, &services.settings.settings, services.now_ms);
     equalizer_store_load(&services.equalizer);
@@ -73,7 +68,6 @@ void services_apply_settings(void)
 {
     Settings *settings = &services.settings.settings;
     theme_use_light(settings->options[OPTION_THEME] == THEME_LIGHT);
-    lang_use_english(settings->language != LANGUAGE_SPANISH);
     settings_store_apply_hardware(settings);
     (void)settings_store_save(&services.settings);
 }

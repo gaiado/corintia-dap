@@ -243,7 +243,7 @@ static void value_text(Setting setting, char *text, size_t capacity)
                       settings_auto_off_option_minutes(settings()->auto_off) * SECONDS_PER_MINUTE);
         break;
     case SETTING_LANGUAGE:
-        text_copy(text, capacity, lang_is_english() ? "English" : "Español");
+        text_copy(text, capacity, lang_name(lang_index()));
         break;
     case SETTING_CLOCK:
         text_copy(text, capacity, status.clock);
@@ -466,8 +466,8 @@ static void change(Setting setting)
         nav_push(&PAGE_ABOUT, (PageState){0});
         return;
     case SETTING_LANGUAGE:
-        now->language = lang_is_english() ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
-        break;
+        nav_push(&PAGE_WELCOME, (PageState){.subject = WELCOME_LANGUAGE});
+        return;
     case SETTING_LIGHT:
         now->options[OPTION_THEME] =
             now->options[OPTION_THEME] == THEME_LIGHT ? THEME_DARK : THEME_LIGHT;
