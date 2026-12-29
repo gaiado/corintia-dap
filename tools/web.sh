@@ -36,11 +36,12 @@ SHOTS=(
   "senal=900=cw,cw,play,cw,play,play,play:held,cw,cw,cw,cw,cw,play,play"
 )
 count=0
+REST_ON="ccw,play,cw,cw,play,cw,cw,cw,play" # Configurar > Pantalla y energia > Pantalla de reposo
 
 # Una pasada del simulador; con destino, guarda la pantalla ampliada cuatro veces.
-run() { # cuadros teclas [destino]
+run() { # cuadros teclas [destino] [con reloj: un cuarto argumento vacio]
   find "$SYSTEM" -maxdepth 1 \( -name resume.bin -o -name upnext.bin -o -name equalizer.bin \) -delete
-  "$ROOT/sim.sh" "$CARD" ${2:+--keys "$2"} --headless --no-clock --frames "$1" \
+  "$ROOT/sim.sh" "$CARD" ${2:+--keys "$2"} --headless ${4---no-clock} --frames "$1" \
     --screenshot "$TMP/shot.bmp" >/dev/null 2>&1
   [ -n "${3:-}" ] || return 0
   "$PY" - "$TMP/shot.bmp" "$3" <<'PY'
@@ -62,6 +63,10 @@ shoot_all() { # carpeta
     name="${shot%%=*}"; rest="${shot#*=}"
     run "${rest%%=*}" "${rest#*=}" "$1/$name.png"
   done
+  # El reposo es la hora: la unica captura con reloj, y por eso cambia en cada pasada. Se
+  # activa la opcion, se pone musica y se apaga y enciende la pantalla; despues se desactiva.
+  run 900 "$REST_ON,play:long,play:long,cw,cw,cw,play,cw,cw,cw,cw,play,play,power,power" "$1/reposo.png" ""
+  run 300 "$REST_ON"
 }
 shoot_all "$OUT"
 run 300 "ccw,play,cw,cw,play,play" # Configurar > Pantalla y energia > Esquema claro
