@@ -6,6 +6,12 @@
 #include "gfx/image.h"
 
 /* Primitivas de dibujo. En todas, `top` es el borde superior de la linea de texto. */
+enum {
+    REPEAT_ONE_EXTRA = 5 /* lo que el 1 de «repetir una pista» sobresale del icono */
+};
+
+/* El icono de repetir; con `one`, lleva un 1 arriba a la derecha: repetir una pista. */
+void draw_repeat_icon(Canvas *canvas, int x, int y, Color color, bool one);
 void draw_text(Canvas *canvas, const Font *font, Color color, int x, int top, const char *text);
 void draw_text_right(Canvas *canvas, const Font *font, Color color, int right, int top,
                      const char *text);

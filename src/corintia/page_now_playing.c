@@ -360,8 +360,14 @@ static void draw_bar(Canvas *canvas)
             draw_selection(canvas, (Rect){left + 2, BAR_TOP + 4, cell - 4, BAR_HEIGHT - 7});
         }
         Color tint = buttons[index].active ? COLOR_ACCENT : focused ? COLOR_TEXT : COLOR_DIM;
-        draw_icon(canvas, buttons[index].icon, left + (cell - ICON_SIZE) / 2,
-                  BAR_TOP + (BAR_HEIGHT - ICON_SIZE) / 2, tint);
+        int icon_left = left + (cell - ICON_SIZE) / 2;
+        int icon_top = BAR_TOP + (BAR_HEIGHT - ICON_SIZE) / 2;
+        if (index == BAR_REPEAT) {
+            draw_repeat_icon(canvas, icon_left, icon_top, tint,
+                             status.playback.repeat == REPEAT_ONE);
+        } else {
+            draw_icon(canvas, buttons[index].icon, icon_left, icon_top, tint);
+        }
         if (buttons[index].active) {
             canvas_fill_rect(canvas,
                              (Rect){left + (cell - BAR_MARK_WIDTH) / 2, BAR_TOP + BAR_HEIGHT - 8,

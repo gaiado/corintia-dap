@@ -51,8 +51,13 @@ static int status_area(Canvas *canvas, bool with_clock)
     };
     for (size_t index = 0; index < sizeof icons / sizeof icons[0]; index++) {
         if (icons[index].shown) {
-            x -= ICON_SIZE;
-            draw_icon(canvas, icons[index].icon, x, STATUS_ICON_TOP, icons[index].color);
+            bool one = icons[index].icon == ICON_REPEAT && status.playback.repeat == REPEAT_ONE;
+            x -= ICON_SIZE + (one ? REPEAT_ONE_EXTRA : 0);
+            if (icons[index].icon == ICON_REPEAT) {
+                draw_repeat_icon(canvas, x, STATUS_ICON_TOP, icons[index].color, one);
+            } else {
+                draw_icon(canvas, icons[index].icon, x, STATUS_ICON_TOP, icons[index].color);
+            }
             x -= STATUS_GAP;
         }
     }
