@@ -10,9 +10,10 @@
 #include "corintia/theme.h"
 #include "hal/clock.h"
 
-/* El motor espera cinco segundos a que se elija y, si no, sigue con el modo de la ultima
- * vez, se este moviendo la rueda o no. Para que no sea una sorpresa, el pie cuenta lo que
- * queda y, un poco antes de que el motor se canse, se elige lo que este resaltado. */
+/* El motor espera cinco segundos sin actividad y, si no se elige, sigue con el modo de la
+ * ultima vez. Para que no sea una sorpresa, el pie cuenta lo que queda y, un poco antes de
+ * que el motor se canse, se elige lo que este resaltado. Cada gesto vuelve a empezar la
+ * cuenta, aqui y en el motor (app_choice_step le devuelve APP_CHOICE_ACTIVE). */
 enum {
     CHOICE_MS = 4700,
     MS_PER_SECOND = 1000
@@ -23,7 +24,7 @@ static struct {
     int count;
     int current;
     int result;
-    uint32_t opened_ms;
+    uint32_t opened_ms; /* cuando se abrio o, despues, el ultimo gesto */
     ListView view;
     ListFrame frame;
 } choice;
@@ -79,6 +80,7 @@ void usb_choice_input(InputAction action)
     if (choice.result >= 0) {
         return;
     }
+    choice.opened_ms = hal_clock_milliseconds();
     if (action.kind == INPUT_TURN) {
         list_move(&choice.view, MODEL, action.direction);
     } else if (action.kind == INPUT_OK) {

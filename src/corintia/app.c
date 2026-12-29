@@ -811,12 +811,14 @@ static void draw_choice(void *context, Canvas *canvas)
 int app_choice_step(void)
 {
     InputAction action;
+    bool active = false;
     while (usb_choice_result() < 0 && next_action(&action)) {
         usb_choice_input(action);
+        active = true;
     }
     usb_choice_prepare();
     render_with(draw_choice);
-    return usb_choice_result();
+    return usb_choice_result() < 0 && active ? APP_CHOICE_ACTIVE : usb_choice_result();
 }
 
 void app_choice_close(void)
