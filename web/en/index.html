@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corintia · free firmware for the Fosi Audio DAP Neo</title>
+<meta name="description" content="Corintia is free, unofficial firmware for the Fosi Audio DAP Neo player, built for moving fast through large libraries with one hand.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <span class="brand">Corintia</span>
+  <nav>
+    <a href="#listas">Lists</a>
+    <a href="#sonido">Sound</a>
+    <a href="#gestos">Gestures</a>
+    <a href="#instalar">Install</a>
+    <a href="../" lang="es">Español</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Your music, one wheel turn away.</h1>
+    <p class="lead">Corintia is free firmware for the Fosi Audio DAP Neo. No frills: lists you can cross quickly even with thousands of tracks, all of it usable with one hand.</p>
+    <div class="buttons">
+      <a class="button primary" href="#instalar">Install</a>
+      <a class="button" href="https://github.com/gaiado/corintia-dap">Code on GitHub</a>
+      <span class="version">Version <span data-version>0.9.0</span> · GPL-3.0</span>
+    </div>
+  </div>
+  <div class="shots">
+    <img class="screen" src="../img/inicio.png" width="240" height="320" alt="Corintia home screen: search, artists, albums, tracks and more, each row with its count">
+    <img class="screen" src="../img/reproduciendo.png" width="240" height="320" alt="Now Playing screen: cover, title, format tag, progress and control bar">
+  </div>
+</div>
+
+<section id="listas">
+  <h2>Made for long lists</h2>
+  <p class="sub">The trouble with a wheel player is getting to track 900. Corintia solves it three ways, and none of them means turning a thousand times.</p>
+  <div class="split">
+    <img class="screen" src="../img/letras.png" width="240" height="320" alt="Letter index over the track list, with the letter L chosen">
+    <div>
+      <h3>Jump to a letter</h3>
+      <p>In any list sorted by name, the letter index takes you straight to the initial you want, and to a second letter when you need to narrow it down.</p>
+      <ul>
+        <li><strong>Search</strong> types with the wheel and shows artists, albums and tracks together, ignoring accents and case.</li>
+        <li><strong>Wrapping lists</strong>: turning back from the first row lands on the last.</li>
+        <li><strong>Pin to Home</strong> what you use most, and get back to what you played from Recents and Most played.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Now Playing, with what matters</h2>
+  <p class="sub">A screen you learn by heart: the positions on the bar never change.</p>
+  <div class="split flip">
+    <img class="screen" src="../img/claro.png" width="240" height="320" alt="Now Playing in the light scheme">
+    <div>
+      <ul>
+        <li><strong>Format tag</strong> with codec, bit depth and sample rate, coloured by quality: hi-res, lossless or lossy.</li>
+        <li><strong>Synced lyrics</strong>: with an <code>.lrc</code> file next to the track, the lyrics take the screen and follow the music.</li>
+        <li><strong>Gapless</strong> playback, queue, shuffle, repeat all or one, and a sleep timer.</li>
+        <li><strong>Dark and light schemes</strong>, in Spanish and English.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="sonido">
+  <h2>Sound</h2>
+  <p class="sub">The settings of the Neo's CS43198 DAC, explained in words rather than numbers.</p>
+  <div class="split">
+    <img class="screen" src="../img/filtro.png" width="240" height="320" alt="List of the five DAC filters, each with a line saying how it sounds">
+    <div class="grid">
+      <div class="card"><h3>DAC filter</h3><p>The chip's five filters, each with its effect described.</p></div>
+      <div class="card"><h3>Equalizer</h3><p>Built-in presets and a seven-band one of your own.</p></div>
+      <div class="card"><h3>Volume levelling</h3><p>ReplayGain per track or per album, plus gain and balance.</p></div>
+      <div class="card"><h3>Bluetooth and USB</h3><p>Bluetooth headphones and USB DAC mode for a computer.</p></div>
+    </div>
+  </div>
+  <p class="note">Plays FLAC, ALAC, MP3, AAC, Opus, Ogg Vorbis and WAV. It does not play DSD or APE, which the stock firmware does.</p>
+</section>
+
+<section id="gestos">
+  <h2>One-handed</h2>
+  <p class="sub">These are the defaults. Back and Actions can be moved to another button in Settings → Controls, and no combination can leave the player unusable.</p>
+  <div class="split flip">
+    <img class="screen" src="../img/controles.png" width="240" height="320" alt="Controls page: which button does Back and Actions, and how long to hold">
+    <table>
+      <thead><tr><th>Gesture</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Turn the wheel</td><td>Moves the cursor; in Now Playing, picks a control</td></tr>
+        <tr><td>OK</td><td>Opens or plays; in Now Playing, pauses</td></tr>
+        <tr><td>Hold OK</td><td>Back</td></tr>
+        <tr><td>Power</td><td>Actions for the selected item</td></tr>
+        <tr><td>Hold Power</td><td>Power menu: screen off, power off, restart, sleep timer</td></tr>
+        <tr><td>Vol + and −</td><td>Volume</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="instalar">
+  <h2>Install</h2>
+  <p class="sub">Today Corintia is built from source and loaded through the Neo's recovery mode, from Linux. That mode cannot be overwritten, so you can always go back to the official firmware.</p>
+  <ol class="steps">
+    <li>Clone the repository with its submodules and set up the compiler with <code>tools/toolchain.sh</code>.</li>
+    <li>Run <code>./firmware.sh</code>: it leaves the image in <code>build/corintia/</code>.</li>
+    <li>Follow <a href="https://github.com/gaiado/corintia-dap/blob/main/docs/instalar.md">the install guide</a> (in Spanish) to load it and, first, read how to go back.</li>
+  </ol>
+  <p>Just want a look? <code>./sim.sh</code> opens a simulator on your computer with your own music.</p>
+  <p class="note">Corintia is not made or endorsed by Fosi Audio. You install it at your own risk.</p>
+</section>
+
+<footer>
+  Corintia is free software under the GPL-3.0-or-later licence. It is built on the <a href="https://github.com/BasilSkyWalk/NeoDial">NeoDial</a> (EchoPod) engine, which provides the sound, the library and access to the hardware. "Fosi Audio" and "DAP Neo" are trademarks of their owners. The screenshots show the Spanish interface.
+</footer>
+</div>
+</body>
+</html>

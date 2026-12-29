@@ -7,6 +7,12 @@ directo, pensado para moverse rápido por bibliotecas grandes con una rueda y un
 
 > Estado: en desarrollo. Funciona en el simulador; **todavía no se ha probado en el aparato**.
 
+## Sitio web
+
+La página de presentación está en [`web/`](web/) (español e inglés, sin dependencias):
+`python3 -m http.server --directory web` la sirve en local. `tools/web.sh` copia las
+capturas que enseña desde `docs/capturas` y le pone la versión de `CMakeLists.txt`.
+
 ## Cómo se usa
 
 | Gesto | Qué hace |
