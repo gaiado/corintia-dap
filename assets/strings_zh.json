@@ -277,5 +277,10 @@
   "Mantener Vol cambia pista": "长按 Vol 切换歌曲",
   "volumen seguido": "连续调节音量",
   "apaga la pantalla": "关闭屏幕",
-  "Power": "Power"
+  "Power": "Power",
+  "Señal": "信号",
+  "Tasa de bits": "比特率",
+  "Volumen": "音量",
+  "Batería": "电池",
+  "OK: señal": "OK: 信号"
 }

@@ -209,6 +209,11 @@ veinte pasos de rueda. Ahora tiene dos niveles, como las preferencias de KDE:
 | Biblioteca | Volver a leer la tarjeta, Pistas, Álbumes |
 | Sistema | Idioma, Fecha y hora, versión, Restablecer ajustes |
 
+**Señal** (Configurar → Sonido → Señal, o OK en la Información de una pista) reúne en una
+tabla lo que suena y lo que se le hace: formato y tasa de bits del archivo, lo que aplica
+Igualar volumen a esa pista en decibelios, ganancia, filtro del DAC, ecualizador, volumen y
+el voltaje de la batería.
+
 «Volumen máximo» pone un tope a lo que suben los botones y la rueda: sin límite, 80 %, 60 % o
 40 % de la escala. Al llegar al tope el aviso de volumen sale igual, sin subir más, y si al
 elegir un tope sonaba por encima, el volumen baja hasta él. No afecta al modo DAC USB, cuyo

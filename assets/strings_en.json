@@ -277,5 +277,10 @@
   "Mantener Vol cambia pista": "Hold Vol skips track",
   "volumen seguido": "keeps changing",
   "apaga la pantalla": "screen off",
-  "Power": "Power"
+  "Power": "Power",
+  "Señal": "Signal",
+  "Tasa de bits": "Bit rate",
+  "Volumen": "Volume",
+  "Batería": "Battery",
+  "OK: señal": "OK: signal"
 }

@@ -24,6 +24,7 @@ typedef enum Setting {
     SETTING_FILTER,
     SETTING_EQUALIZER,
     SETTING_VOLUME_LIMIT,
+    SETTING_SIGNAL,
     SETTING_LIGHT,
     SETTING_BRIGHTNESS,
     SETTING_SCREEN_TIMEOUT,
@@ -71,6 +72,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_FILTER] = {ROW_SIMPLE, "Filtro del DAC"},
     [SETTING_EQUALIZER] = {ROW_SIMPLE, "Ecualizador"},
     [SETTING_VOLUME_LIMIT] = {ROW_SIMPLE, "Volumen máximo"},
+    [SETTING_SIGNAL] = {ROW_SIMPLE, "Señal"},
     [SETTING_LIGHT] = {ROW_TOGGLE, "Esquema claro"},
     [SETTING_BRIGHTNESS] = {ROW_SLIDER, "Brillo"},
     [SETTING_SCREEN_TIMEOUT] = {ROW_SIMPLE, "Apagar la pantalla"},
@@ -133,7 +135,7 @@ static const GroupInfo GROUPS[GROUP_COUNT] = {
     [GROUP_SOUND] = {"Sonido",
                      ICON_VOLUME,
                      {SETTING_GAIN, SETTING_REPLAY_GAIN, SETTING_BALANCE, SETTING_FILTER,
-                      SETTING_EQUALIZER, SETTING_VOLUME_LIMIT}},
+                      SETTING_EQUALIZER, SETTING_VOLUME_LIMIT, SETTING_SIGNAL}},
     [GROUP_BLUETOOTH] = {"Bluetooth", ICON_BLUETOOTH, {SETTING_NONE}},
     [GROUP_SCREEN] = {"Pantalla y energía",
                       ICON_SUN,
@@ -285,6 +287,14 @@ static Setting sliding(const PageState *state)
 static bool shown(Setting setting)
 {
     return setting != SETTING_ACTIONS_WAIT || controls_ladder();
+}
+
+const char *settings_signal_row(int index, char *text, size_t capacity)
+{
+    static const uint8_t SHOWN[] = {SETTING_REPLAY_GAIN, SETTING_GAIN, SETTING_FILTER,
+                                    SETTING_EQUALIZER};
+    value_text((Setting)SHOWN[index], text, capacity);
+    return tr(ROWS[SHOWN[index]].label);
 }
 
 /* El ajuste de la fila `index` de la categoria, o SETTING_NONE pasado el final. */
@@ -472,6 +482,9 @@ static void change(Setting setting)
         return;
     case SETTING_ABOUT:
         nav_push(&PAGE_ABOUT, (PageState){0});
+        return;
+    case SETTING_SIGNAL:
+        nav_push(&PAGE_SIGNAL, (PageState){0});
         return;
     case SETTING_LANGUAGE:
         nav_push(&PAGE_WELCOME, (PageState){.subject = WELCOME_LANGUAGE});

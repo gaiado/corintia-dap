@@ -131,6 +131,8 @@ static void info_input(PageState *state, InputAction action)
     (void)state;
     if (action.kind == INPUT_BACK) {
         (void)nav_back();
+    } else if (action.kind == INPUT_OK) {
+        nav_push(&PAGE_SIGNAL, (PageState){0});
     }
 }
 
@@ -147,7 +149,7 @@ static void info_draw(const PageState *state, const PageView *view, Canvas *canv
     Rect cover = {MARGIN, TOP, COVER, COVER};
     int right = SCREEN_WIDTH - MARGIN;
     chrome_header(canvas, tr("Información"), true);
-    chrome_footer(canvas, NULL, NULL);
+    chrome_footer(canvas, tr("OK: señal"), NULL);
     if (!info.found) {
         return;
     }

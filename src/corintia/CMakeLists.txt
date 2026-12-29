@@ -28,6 +28,7 @@ add_library(corintia_app STATIC
     page_rest.c
     page_search.c
     page_settings.c
+    page_signal.c
     page_track_info.c
     services.c
     sheet.c

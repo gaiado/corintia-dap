@@ -85,6 +85,10 @@ extern const PageClass PAGE_NOW_PLAYING;
 extern const PageClass PAGE_SEARCH;
 extern const PageClass PAGE_SETTINGS;
 extern const PageClass PAGE_TRACK_INFO; /* subject: numero de pista */
+extern const PageClass PAGE_SIGNAL;
+/* Nombre y valor de la fila `index` de los ajustes de sonido que ensena PAGE_SIGNAL, con las
+ * palabras de Configurar. Devuelve el nombre; el valor queda en `text`. */
+const char *settings_signal_row(int index, char *text, size_t capacity);
 /* Hojas. */
 extern const PageClass SHEET_LETTERS;
 extern const PageClass SHEET_ACTIONS;
