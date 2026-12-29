@@ -21,7 +21,8 @@ want to hear, even with thousands of tracks, and with one hand.
   of the file (hi-res, lossless, lossy) and the controls right there.
 - **Synced lyrics** from an `.lrc` file next to the track.
 - **Sound, explained.** The five filters of the CS43198 DAC described in plain words, a
-  seven-band equalizer, ReplayGain, gain, balance and a maximum volume.
+  seven-band equalizer plus parametric AutoEQ curves from the card (`EQ` folder),
+  ReplayGain, gain, balance and a maximum volume.
 - **Gestures your way**, with no combination that can leave the player unusable.
 - **Seven languages**: English, Spanish, Portuguese, French, German, Italian and Simplified
   Chinese. Dark and light themes.

@@ -3,12 +3,16 @@
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
 #include "corintia/lang.h"
+#include "corintia/notice.h"
 #include "corintia/page.h"
 #include "corintia/services.h"
 #include "corintia/text.h"
 #include "corintia/theme.h"
+#include "engine/equalizer_files.h"
 
-/* Ecualizador: los ajustes de fabrica del motor y uno propio de siete bandas.
+/* Ecualizador: los ajustes de fabrica del motor, uno propio de siete bandas y las curvas
+ * parametricas de la tarjeta: hasta ocho archivos .txt en la carpeta EQ, en el formato de
+ * Equalizer APO (el ParametricEQ.txt de AutoEQ), que lee el motor.
  * OK en «Ajuste» pasa al siguiente; OK en una banda entra a cambiarla (la rueda sube y baja
  * de decibelio en decibelio) y OK otra vez la fija. `subject` es 1 mientras se cambia. */
 enum {
@@ -30,8 +34,14 @@ static EqualizerChoice *choice(void)
 
 const char *equalizer_preset_name(void)
 {
-    return choice()->preset <= EQUALIZER_PRESET_CUSTOM ? tr(PRESETS[choice()->preset])
-                                                       : tr("Archivo");
+    static char stem[EQUALIZER_PRESET_NAME_CAPACITY];
+    if (choice()->preset <= EQUALIZER_PRESET_CUSTOM) {
+        return tr(PRESETS[choice()->preset]);
+    }
+    /* El archivo se llama por su nombre, sin el .txt. */
+    text_copy(stem, equalizer_files_stem_length(choice()->preset_name) + 1,
+              choice()->preset_name);
+    return stem;
 }
 
 static int equalizer_count(const void *context)
@@ -116,13 +126,44 @@ static void turn_band(int band, int direction)
     (void)equalizer_store_apply(&services.equalizer);
 }
 
+/* De Plano a Propio, despues los archivos de la tarjeta, y vuelta a Plano. Un archivo que
+ * no se entiende se salta y se avisa. */
+static void next_preset(void)
+{
+    static EqualizerFileList files;
+    char name[EQUALIZER_PRESET_NAME_CAPACITY];
+    int file = 0;
+    if (choice()->preset < EQUALIZER_PRESET_CUSTOM) {
+        choice()->preset = (EqualizerPreset)(choice()->preset + 1);
+        apply();
+        return;
+    }
+    equalizer_files_scan(&files);
+    if (choice()->preset == EQUALIZER_PRESET_FILE) {
+        while (file < files.count) {
+            equalizer_files_name(&files, file++, name);
+            if (text_compare(name, choice()->preset_name) == 0) {
+                break;
+            }
+        }
+    }
+    for (; file < files.count; file++) {
+        EqualizerTextError error;
+        equalizer_files_name(&files, file, name);
+        if (equalizer_store_select_file(&services.equalizer, name, &error)) {
+            (void)equalizer_store_save(&services.equalizer);
+            return;
+        }
+        notice_show(tr("Archivo no válido"));
+    }
+    choice()->preset = EQUALIZER_PRESET_OFF;
+    apply();
+}
+
 static void press(PageState *state)
 {
     if (state->list.cursor == ROW_PRESET) {
-        /* De Plano a Propio; las curvas de archivo no se eligen desde aqui. */
-        choice()->preset =
-            (EqualizerPreset)((choice()->preset + 1) % (EQUALIZER_PRESET_CUSTOM + 1));
-        apply();
+        next_preset();
         return;
     }
     if (state->subject != 0) {

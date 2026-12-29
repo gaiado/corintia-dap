@@ -209,6 +209,12 @@ veinte pasos de rueda. Ahora tiene dos niveles, como las preferencias de KDE:
 | Biblioteca | Volver a leer la tarjeta, Pistas, Álbumes |
 | Sistema | Idioma, Fecha y hora, versión, Restablecer ajustes |
 
+**Ecualizador paramétrico desde la tarjeta.** Hasta ocho archivos `.txt` en una carpeta `EQ`
+en la raíz de la tarjeta, en el formato de Equalizer APO (el `ParametricEQ.txt` de AutoEQ),
+aparecen en «Ajuste» después de Propio, con el nombre del archivo. Suenan hasta diez filtros
+(pico, estante de graves y estante de agudos); los de otro tipo se saltan. Un archivo que no
+se entiende se salta con el aviso «Archivo no válido».
+
 **Señal** (Configurar → Sonido → Señal, o OK en la Información de una pista) reúne en una
 tabla lo que suena y lo que se le hace: formato y tasa de bits del archivo, lo que aplica
 Igualar volumen a esa pista en decibelios, ganancia, filtro del DAC, ecualizador, volumen y

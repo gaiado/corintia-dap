@@ -282,5 +282,6 @@
   "Tasa de bits": "Bitrate",
   "Volumen": "Lautstärke",
   "Batería": "Akku",
-  "OK: señal": "OK: Signal"
+  "OK: señal": "OK: Signal",
+  "Archivo no válido": "Ungültige Datei"
 }

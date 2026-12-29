@@ -22,7 +22,8 @@ a lo que quieres oír, aunque tengas miles de pistas, y con una sola mano.
   según la calidad (alta resolución, sin pérdida, comprimido) y los controles a mano.
 - **Letras sincronizadas** con un archivo `.lrc` junto a la pista.
 - **El sonido, explicado.** Los cinco filtros del DAC CS43198 con su efecto en palabras,
-  ecualizador de siete bandas, ReplayGain, ganancia, balance y volumen máximo.
+  ecualizador de siete bandas y curvas paramétricas de AutoEQ desde la tarjeta
+  (carpeta `EQ`), ReplayGain, ganancia, balance y volumen máximo.
 - **Gestos a tu gusto**, sin poder dejar el aparato inmanejable.
 - **Siete idiomas**: español, inglés, portugués, francés, alemán, italiano y chino
   simplificado. Tema oscuro y claro.

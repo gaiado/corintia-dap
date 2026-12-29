@@ -37,6 +37,7 @@ const char *const LANG_KEYS[] = {
     "Aparato",
     "Aquí no hay nada",
     "Archivo",
+    "Archivo no válido",
     "Archivos",
     "Artista desconocido",
     "Artistas",
