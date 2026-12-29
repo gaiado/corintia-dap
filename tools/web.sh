@@ -27,7 +27,7 @@ SHOTS=(
   "inicio=160="
   "albumes=260=cw,cw,play"
   "reproduciendo=420=cw,cw,play,cw,cw,cw,cw,play,play"
-  "letra=660=cw,cw,play,cw,cw,cw,cw,cw,cw,play,play"
+  "letra=860=cw,cw,play,cw,cw,cw,cw,cw,cw,play,play,play:held,cw,cw,cw,cw,cw,cw,play"
   "indice=700=cw,cw,cw,play,play:held,cw,cw,cw,cw,cw,cw,play,cw,cw,cw,cw,cw,cw,cw,cw"
   "buscar=400=play,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,cw,play"
   "acciones=420=cw,cw,play,cw,cw,play:held"
@@ -62,6 +62,9 @@ shoot_all() { # carpeta
   for shot in "${SHOTS[@]}"; do
     name="${shot%%=*}"; rest="${shot#*=}"
     run "${rest%%=*}" "${rest#*=}" "$1/$name.png"
+    # La letra viene apagada de fabrica: su captura la enciende, y otra pasada igual la
+    # deja como estaba para las capturas siguientes.
+    [ "$name" != letra ] || run "${rest%%=*}" "${rest#*=}"
   done
   # El reposo es la hora: la unica captura con reloj, y por eso cambia en cada pasada. Se
   # activa la opcion, se pone musica y se apaga y enciende la pantalla; despues se desactiva.

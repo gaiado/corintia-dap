@@ -19,7 +19,8 @@ want to hear, even with thousands of tracks, and with one hand.
   accents, lists that wrap around, and a footer that tells you where you are.
 - **Now Playing at a glance.** A large cover, a format tag that changes colour with the quality
   of the file (hi-res, lossless, lossy) and the controls right there.
-- **Synced lyrics** from an `.lrc` file next to the track.
+- **Synced lyrics** from an `.lrc` file next to the track; turn them on in the Now Playing
+  actions.
 - **Sound, explained.** The five filters of the CS43198 DAC described in plain words, a
   seven-band equalizer plus parametric AutoEQ curves from the card (`EQ` folder),
   ReplayGain, gain, balance and a maximum volume. The **Signal** screen gathers what is

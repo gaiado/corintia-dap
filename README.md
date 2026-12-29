@@ -20,7 +20,8 @@ a lo que quieres oír, aunque tengas miles de pistas, y con una sola mano.
   distinguir acentos, listas que dan la vuelta y un pie que dice dónde estás.
 - **Reproduciendo, de un vistazo.** Carátula grande, etiqueta de formato que cambia de color
   según la calidad (alta resolución, sin pérdida, comprimido) y los controles a mano.
-- **Letras sincronizadas** con un archivo `.lrc` junto a la pista.
+- **Letras sincronizadas** con un archivo `.lrc` junto a la pista; se encienden en las
+  acciones de Reproduciendo.
 - **El sonido, explicado.** Los cinco filtros del DAC CS43198 con su efecto en palabras,
   ecualizador de siete bandas y curvas paramétricas de AutoEQ desde la tarjeta
   (carpeta `EQ`), ReplayGain, ganancia, balance y volumen máximo. La pantalla **Señal**

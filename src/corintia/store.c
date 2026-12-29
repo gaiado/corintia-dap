@@ -59,7 +59,7 @@ static const bool DEFAULTS[STORE_OPTION_COUNT] = {
     [STORE_BAR_PERCENT] = false,
     [STORE_BAR_CLOCK] = false,
     [STORE_BAR_PLAYBACK] = true,
-    [STORE_LYRICS] = true,
+    [STORE_LYRICS] = false,
     [STORE_VOLUME_SKIPS] = true,
 };
 
