@@ -9,7 +9,8 @@ if(CMAKE_CROSSCOMPILING)
   set(ECHO_FACES_LIBRARY corintia_faces CACHE STRING "Lo que Corintia carga en la ventana de las caras" FORCE)
 endif()
 set(ECHO_PRODUCT_NAME "Corintia" CACHE STRING "Nombre del reproductor por USB" FORCE)
-set(ECHO_FIRMWARE_VERSION "0.9.0" CACHE STRING "Version de Corintia")
+# FORCE: sin el, una carpeta de compilacion ya configurada se queda con el numero anterior.
+set(ECHO_FIRMWARE_VERSION "0.9.0" CACHE STRING "Version de Corintia" FORCE)
 set(ECHO_NEO_IMAGE_NUMBER "400" CACHE STRING "DP3_V<numero>.IMG, uno mas por cada version")
 
 # Miniaturas de caratula que el motor guarda en memoria. NeoDial reserva 7 para su carrusel;
