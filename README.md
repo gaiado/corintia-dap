@@ -23,11 +23,13 @@ a lo que quieres oír, aunque tengas miles de pistas, y con una sola mano.
 - **Letras sincronizadas** con un archivo `.lrc` junto a la pista.
 - **El sonido, explicado.** Los cinco filtros del DAC CS43198 con su efecto en palabras,
   ecualizador de siete bandas y curvas paramétricas de AutoEQ desde la tarjeta
-  (carpeta `EQ`), ReplayGain, ganancia, balance y volumen máximo.
+  (carpeta `EQ`), ReplayGain, ganancia, balance y volumen máximo. La pantalla **Señal**
+  reúne lo que suena y lo que se le hace, con el voltaje real de la batería.
 - **Gestos a tu gusto**, sin poder dejar el aparato inmanejable.
 - **Siete idiomas**: español, inglés, portugués, francés, alemán, italiano y chino
   simplificado. Tema oscuro y claro.
 - Reproducción sin cortes, cola, favoritas, anclados a Inicio, recientes, temporizador,
+  pantalla de reposo con la hora,
   auriculares Bluetooth y modo tarjeta de sonido USB.
 
 Reproduce FLAC, ALAC, MP3, AAC, Opus, Ogg Vorbis y WAV. **No reproduce DSD ni APE**, que el

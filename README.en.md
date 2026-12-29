@@ -22,11 +22,13 @@ want to hear, even with thousands of tracks, and with one hand.
 - **Synced lyrics** from an `.lrc` file next to the track.
 - **Sound, explained.** The five filters of the CS43198 DAC described in plain words, a
   seven-band equalizer plus parametric AutoEQ curves from the card (`EQ` folder),
-  ReplayGain, gain, balance and a maximum volume.
+  ReplayGain, gain, balance and a maximum volume. The **Signal** screen gathers what is
+  playing and what is done to it, with the real battery voltage.
 - **Gestures your way**, with no combination that can leave the player unusable.
 - **Seven languages**: English, Spanish, Portuguese, French, German, Italian and Simplified
   Chinese. Dark and light themes.
-- Gapless playback, queue, favourites, items pinned to Home, recents, sleep timer, Bluetooth
+- Gapless playback, queue, favourites, items pinned to Home, recents, sleep timer, a rest
+  screen with the time, Bluetooth
   headphones and USB sound card mode.
 
 It plays FLAC, ALAC, MP3, AAC, Opus, Ogg Vorbis and WAV. **It does not play DSD or APE**, which
