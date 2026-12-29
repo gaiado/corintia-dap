@@ -1,32 +1,69 @@
 # Corintia
 
-Firmware alternativo para el reproductor **Fosi Audio DAP Neo**: un reproductor de música
-directo, pensado para moverse rápido por bibliotecas grandes con una rueda y un botón.
+Firmware libre para el reproductor **Fosi Audio DAP Neo**, hecho para una cosa: llegar rápido
+a lo que quieres oír, aunque tengas miles de pistas, y con una sola mano.
 
-![Capturas del simulador](docs/capturas/todas.png)
+**[Sitio web](https://gaiado.github.io/corintia-dap/)** ·
+**[Descargar](https://github.com/gaiado/corintia-dap/releases/latest)** ·
+[English](https://gaiado.github.io/corintia-dap/en/)
 
-> Estado: en desarrollo. Funciona en el simulador; **todavía no se ha probado en el aparato**.
+![Capturas de Corintia](docs/capturas/todas.png)
 
-## Sitio web
+> Corintia funciona en el aparato: arranca, lee la tarjeta y reproduce. Es un proyecto
+> independiente, sin relación con Fosi Audio ni su respaldo; instalarlo es bajo tu
+> responsabilidad. El modo de recuperación del Neo no se puede sobrescribir, así que siempre
+> se puede volver al firmware oficial.
 
-La página de presentación está en [`web/`](web/) (español e inglés, sin dependencias):
-`python3 -m http.server --directory web` la sirve en local. `tools/web.sh` saca sus capturas
-del simulador con una biblioteca de muestra propia (`tools/web_muestra.py`), ampliadas cuatro
-veces y en los dos esquemas de color (la página tiene modo claro y oscuro), y le pone la
-versión de `CMakeLists.txt`. Los renders de la funda impresa en 3D (`web/img/funda/`) salen de sus
-dos STL con `tools/web_funda.py`; los STL no están en el repositorio, se descargan de MakerWorld.
+## Qué ofrece
+
+- **Listas largas sin sufrir.** Índice de letras (y segunda letra), búsqueda con la rueda sin
+  distinguir acentos, listas que dan la vuelta y un pie que dice dónde estás.
+- **Reproduciendo, de un vistazo.** Carátula grande, etiqueta de formato que cambia de color
+  según la calidad (alta resolución, sin pérdida, comprimido) y los controles a mano.
+- **Letras sincronizadas** con un archivo `.lrc` junto a la pista.
+- **El sonido, explicado.** Los cinco filtros del DAC CS43198 con su efecto en palabras,
+  ecualizador de siete bandas, ReplayGain, ganancia, balance y volumen máximo.
+- **Gestos a tu gusto**, sin poder dejar el aparato inmanejable.
+- **Siete idiomas**: español, inglés, portugués, francés, alemán, italiano y chino
+  simplificado. Tema oscuro y claro.
+- Reproducción sin cortes, cola, favoritas, anclados a Inicio, recientes, temporizador,
+  auriculares Bluetooth y modo tarjeta de sonido USB.
+
+Reproduce FLAC, ALAC, MP3, AAC, Opus, Ogg Vorbis y WAV. **No reproduce DSD ni APE**, que el
+firmware de fábrica sí admite.
 
 ## Cómo se usa
 
+Así viene de fábrica; casi todo se puede cambiar en Configurar → Controles
+([docs/interaccion.md](docs/interaccion.md)).
+
 | Gesto | Qué hace |
 |---|---|
-| Girar la rueda | Mueve el cursor |
-| Girar rápido | Abre el índice de letras (en listas ordenadas por nombre) |
+| Girar la rueda | Mueve el cursor; en Reproduciendo, elige un control |
 | OK | Abre o reproduce; en Reproduciendo, pausa |
-| Mantener OK | Acciones para la fila elegida; con el aviso «Cola nueva» a la vista, deshace |
-| Power | Atrás; en Inicio apaga la pantalla |
-| Mantener Power | Menú de energía |
-| Vol+ / Vol− | Volumen; mantenidos, pista siguiente o anterior |
+| Mantener OK y soltar | Atrás |
+| Seguir manteniendo OK | Acciones para lo elegido (se pueden quitar) |
+| Power | Apaga la pantalla |
+| Mantener Power | Apagar, reiniciar o temporizador |
+| Vol + y − | Volumen |
+| Mantener Vol | Pista siguiente o anterior; o volumen seguido, a elegir |
+
+## Instalar
+
+Descarga la [última versión](https://github.com/gaiado/corintia-dap/releases/latest) y sigue
+[docs/instalar.md](docs/instalar.md), que empieza por cómo volver atrás. El camino probado es
+el modo de recuperación del Neo, desde Linux; instalar copiando la imagen al almacenamiento
+interno está previsto por el motor pero **no se ha probado** con Corintia.
+
+## Sitio web
+
+La página de presentación está en [`web/`](web/) (español e inglés, sin dependencias) y se
+publica sola en GitHub Pages al subir cambios a `main`. `tools/web.sh` saca sus capturas del
+simulador con una biblioteca de muestra propia (`tools/web_muestra.py`), en los dos esquemas
+de color, y le pone la versión de `CMakeLists.txt`. Los renders de la funda impresa en 3D
+(`web/img/funda/`) salen de sus dos STL con `tools/web_funda.py`; los STL no están en el
+repositorio, se descargan de
+[MakerWorld](https://makerworld.com/es/models/3842763-fosi-audio-dap-neo-sliding-case).
 
 ## Probarlo en Linux
 
@@ -46,9 +83,9 @@ tools/toolchain.sh   # una vez: deja el compilador ARM en .toolchain/ (Ubuntu/De
 ./firmware.sh        # compila y deja la imagen en build/corintia/
 ```
 
-Al terminar imprime cuánto ocupa cada zona de memoria del reproductor. Con GCC 14.2 el
-código ocupa unos 143 KB de 157,3 KB. El firmware **no se ha probado todavía en el aparato**;
-cómo instalarlo y cómo volver atrás está en [docs/instalar.md](docs/instalar.md).
+Al terminar imprime cuánto ocupa cada zona de memoria del reproductor: el código ocupa unos
+152 KB de 157,3 KB. Cómo instalarlo y cómo volver atrás está en
+[docs/instalar.md](docs/instalar.md). La compilación es local: en GitHub solo se publica el sitio.
 
 La línea «scenes after np_faces … OVER» de ese informe se refiere a las escenas de los
 temas del motor, que Corintia no usa.
@@ -56,7 +93,8 @@ temas del motor, que Corintia no usa.
 ## Cómo está hecho
 
 Corintia es una interfaz sobre el motor de [NeoDial](https://github.com/BasilSkyWalk/NeoDial)
-(EchoPod), que va como submódulo de git y no se modifica. El motor pone el sonido, la
+(EchoPod), que va como submódulo de git desde [un fork](https://github.com/gaiado/NeoDial) con
+dos cambios pequeños (carátulas de 144 px y la espera de la pregunta de USB). El motor pone el sonido, la
 biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
 
 | Pieza | Archivos | Para qué |
@@ -67,6 +105,7 @@ biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
 | Navegación | `nav.c`, `page.h` | Pila de páginas y hoja superpuesta; cada nivel recuerda su cursor |
 | Páginas | `page_*.c` | Inicio, buscar, listas de la biblioteca, favoritas y recientes, Reproduciendo, información de pista, Configurar, ecualizador, Bluetooth, fecha y hora, bienvenida, reposo |
 | Hojas | `sheet*.c` | Acciones, índice de letras, ir a una posición, energía |
+| Controles | `controls.c`, `input.c` | Qué gesto hace qué, según lo elegido en Configurar |
 | Componentes | `list.c`, `chrome.c`, `notice.c` | Lista, cabecera y pie, avisos y volumen |
 | Dibujo | `draw.c`, `theme.c` | Primitivas, el sistema de medidas y los esquemas oscuro y claro |
 | USB | `usb.c` | Pantalla para elegir qué hacer al enchufarlo al ordenador y controles como tarjeta de sonido |
@@ -86,10 +125,11 @@ El diseño de las pantallas está en [diseno/pantallas.html](diseno/pantallas.ht
 ```bash
 python3 -m venv .venv && .venv/bin/pip install fonttools pillow
 .venv/bin/python tools/build_assets.py   # regenera fuentes e iconos
-python3 tools/build_strings.py           # regenera la tabla de traducciones (--check la comprueba)
+python3 tools/build_strings.py           # regenera los paquetes de idioma (--check los comprueba)
 tools/comprobar.sh                       # todo lo que debe pasar antes de subir un cambio
 tools/rescate.sh                         # compila la herramienta de rescate (rkdeveloptool)
 tools/capturas.sh                        # regenera docs/capturas
+tools/web.sh                             # regenera las capturas del sitio
 ```
 
 ## Licencia

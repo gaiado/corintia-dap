@@ -25,7 +25,16 @@ puerto USB: o se ejecuta con `sudo`, o se añade una regla de udev para el ident
 `2207:262d`. Con el Neo en modo de recuperación, `rkdeveloptool ld` debe listarlo y
 `rkdeveloptool td` debe decir `Test Device OK.`; si no, no sigas.
 
-## Generar la imagen
+## Descargar la imagen
+
+Cada versión publicada trae los archivos ya compilados en
+[Releases](https://github.com/gaiado/corintia-dap/releases/latest): `neo_slot.bin` para el
+modo de recuperación, `DP3_Vnnn.IMG` para instalar desde el propio reproductor y
+`SHA256SUMS.txt` para comprobarlos (`sha256sum -c SHA256SUMS.txt`). Con ellos no hace falta
+compilar; la herramienta de rescate de arriba sí hace falta. En los comandos de más abajo,
+cambia `build/corintia/neo_slot.bin` por donde hayas dejado el archivo descargado.
+
+## Generar la imagen (si prefieres compilarla)
 
 ```
 tools/toolchain.sh   # una vez: compilador ARM en .toolchain/ (Ubuntu/Debian, sin sudo)
