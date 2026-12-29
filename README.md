@@ -5,7 +5,7 @@ a lo que quieres oír, aunque tengas miles de pistas, y con una sola mano.
 
 **[Sitio web](https://gaiado.github.io/corintia-dap/)** ·
 **[Descargar](https://github.com/gaiado/corintia-dap/releases/latest)** ·
-[English](https://gaiado.github.io/corintia-dap/en/)
+[English](README.en.md)
 
 ![Capturas de Corintia](docs/capturas/todas.png)
 
