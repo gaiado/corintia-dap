@@ -2,7 +2,10 @@
 
 #include "core/string_builder.h"
 #include "corintia/lang.h"
+#include "corintia/services.h"
 #include "corintia/store.h"
+#include "engine/player.h"
+#include "settings/settings.h"
 
 /* Cual es el de fabrica lo dice store.c; el orden de las tablas no se puede cambiar, porque
  * es el que tienen los archivos ya guardados. */
@@ -109,4 +112,26 @@ void controls_apply(Input *input)
                                        .actions_on_hold = controls_actions() == CONTROL_HOLD_OK,
                                        .hold_ms = HOLD_MS[store.choices[STORE_HOLD_TIME]],
                                        .wait_ms = WAIT_MS[store.choices[STORE_ACTIONS_WAIT]]});
+}
+
+/* El volumen maximo: sin limite, o cuatro quintos, tres o dos de la escala. */
+static const uint8_t VOLUME_LIMITS[] = {SETTINGS_VOLUME_MAX, 40, 30, 20};
+
+uint8_t controls_volume_limit(void)
+{
+    return VOLUME_LIMITS[store.choices[STORE_VOLUME_LIMIT]];
+}
+
+void controls_next_volume_limit(void)
+{
+    enum {
+        LIMIT_COUNT = sizeof(VOLUME_LIMITS) / sizeof(VOLUME_LIMITS[0])
+    };
+    store_set_choice(STORE_VOLUME_LIMIT,
+                     (uint8_t)((store.choices[STORE_VOLUME_LIMIT] + 1) % LIMIT_COUNT));
+    /* Si ya sonaba mas alto, baja hasta el limite nuevo. */
+    int over = (int)player_status(&services.player).volume - controls_volume_limit();
+    if (over > 0) {
+        player_change_volume(&services.player, -over);
+    }
 }

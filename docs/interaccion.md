@@ -194,13 +194,18 @@ veinte pasos de rueda. Ahora tiene dos niveles, como las preferencias de KDE:
 
 | Categoría | Dentro |
 |---|---|
-| Sonido | Ganancia, Igualar volumen, Balance, Filtro del DAC, Ecualizador |
+| Sonido | Ganancia, Igualar volumen, Balance, Filtro del DAC, Ecualizador, Volumen máximo |
 | Bluetooth | Abre su página directamente |
 | Pantalla y energía | Esquema claro, Brillo, Apagar la pantalla, Pantalla de reposo, Apagado automático y la barra superior |
 | Listas | Circulares, Carátulas, Índice al girar rápido, Giro rápido más fácil |
 | Controles | Atrás, Acciones, tiempos, Rueda al reproducir, lo de «a oscuras», Ver los gestos |
 | Biblioteca | Volver a leer la tarjeta, Pistas, Álbumes |
 | Sistema | Idioma, Fecha y hora, versión, Restablecer ajustes |
+
+«Volumen máximo» pone un tope a lo que suben los botones y la rueda: sin límite, 80 %, 60 % o
+40 % de la escala. Al llegar al tope el aviso de volumen sale igual, sin subir más, y si al
+elegir un tope sonaba por encima, el volumen baja hasta él. No afecta al modo DAC USB, cuyo
+volumen lleva el motor.
 
 - Las siete categorías caben en pantalla sin desplazar, y cada una dice a la derecha cómo
   está («Ganancia baja», «Oscuro», «Al instante», «1200 pistas»).

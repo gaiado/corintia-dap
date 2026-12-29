@@ -507,7 +507,10 @@ static void act(InputAction action)
 {
     switch (action.kind) {
     case INPUT_VOLUME:
-        player_change_volume(&services.player, action.direction);
+        /* Por encima del limite no sube; el aviso sale igual, para que se vea donde esta. */
+        if (action.direction < 0 || status.playback.volume < controls_volume_limit()) {
+            player_change_volume(&services.player, action.direction);
+        }
         notice_volume();
         return;
     case INPUT_VOLUME_HOLD:

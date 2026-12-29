@@ -23,6 +23,7 @@ typedef enum Setting {
     SETTING_BALANCE,
     SETTING_FILTER,
     SETTING_EQUALIZER,
+    SETTING_VOLUME_LIMIT,
     SETTING_LIGHT,
     SETTING_BRIGHTNESS,
     SETTING_SCREEN_TIMEOUT,
@@ -68,6 +69,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_BALANCE] = {ROW_SLIDER, "Balance"},
     [SETTING_FILTER] = {ROW_SIMPLE, "Filtro del DAC"},
     [SETTING_EQUALIZER] = {ROW_SIMPLE, "Ecualizador"},
+    [SETTING_VOLUME_LIMIT] = {ROW_SIMPLE, "Volumen máximo"},
     [SETTING_LIGHT] = {ROW_TOGGLE, "Esquema claro"},
     [SETTING_BRIGHTNESS] = {ROW_SLIDER, "Brillo"},
     [SETTING_SCREEN_TIMEOUT] = {ROW_SIMPLE, "Apagar la pantalla"},
@@ -129,7 +131,7 @@ static const GroupInfo GROUPS[GROUP_COUNT] = {
     [GROUP_SOUND] = {"Sonido",
                      ICON_VOLUME,
                      {SETTING_GAIN, SETTING_REPLAY_GAIN, SETTING_BALANCE, SETTING_FILTER,
-                      SETTING_EQUALIZER}},
+                      SETTING_EQUALIZER, SETTING_VOLUME_LIMIT}},
     [GROUP_BLUETOOTH] = {"Bluetooth", ICON_BLUETOOTH, {SETTING_NONE}},
     [GROUP_SCREEN] = {"Pantalla y energía",
                       ICON_SUN,
@@ -215,6 +217,14 @@ static void value_text(Setting setting, char *text, size_t capacity)
         break;
     case SETTING_PLAYING_WHEEL:
         text_copy(text, capacity, controls_playing_wheel_name());
+        break;
+    case SETTING_VOLUME_LIMIT:
+        if (controls_volume_limit() == SETTINGS_VOLUME_MAX) {
+            text_copy(text, capacity, tr("Sin límite"));
+        } else {
+            text_count(text, capacity, controls_volume_limit() * 100u / SETTINGS_VOLUME_MAX, "%",
+                       "%");
+        }
         break;
     case SETTING_FILTER:
         text_copy(text, capacity, filter_brief(settings()->filter));
@@ -425,6 +435,9 @@ static void change(Setting setting)
         return;
     case SETTING_PLAYING_WHEEL:
         controls_next_playing_wheel();
+        return;
+    case SETTING_VOLUME_LIMIT:
+        controls_next_volume_limit();
         return;
     case SETTING_FAST_INDEX:
         store_toggle_option(STORE_FAST_INDEX);

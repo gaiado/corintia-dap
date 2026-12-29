@@ -51,3 +51,8 @@ const char *controls_actions_wait_name(void);
 void controls_actions_hint(char *text, size_t capacity, const char *what);
 /* Lleva lo elegido a la entrada. */
 void controls_apply(Input *input);
+
+/* El volumen mas alto que se deja poner, en la escala del reproductor. */
+uint8_t controls_volume_limit(void);
+/* Pasa al limite siguiente y, si sonaba por encima, baja el volumen hasta el. */
+void controls_next_volume_limit(void);

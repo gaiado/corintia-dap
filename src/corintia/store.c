@@ -72,6 +72,7 @@ enum {
 static const uint8_t CHOICE_VALUES[STORE_CHOICE_COUNT] = {
     [STORE_BACK_GESTURE] = 2, [STORE_ACTIONS_GESTURE] = 2, [STORE_HOLD_TIME] = 3,
     [STORE_ACTIONS_WAIT] = 3, [STORE_PLAYING_WHEEL] = 4,
+    [STORE_VOLUME_LIMIT] = 4,
 };
 
 /* Como viene cada eleccion de fabrica: atras manteniendo OK, que vuelve en cuanto se cumple
