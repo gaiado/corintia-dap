@@ -172,6 +172,12 @@ section.soft { background: var(--bg-soft); }
   background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-bottom: 14px;
 }
 .steps strong { color: var(--text); display: block; font-size: 18px; margin-bottom: 4px; }
+.case { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.case-art { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: center; }
+.case-art img { width: 100%; height: auto; }
+.case ul { padding-left: 20px; margin: 0 0 28px; color: var(--dim); }
+.case li { margin: 8px 0; }
+.case li strong { color: var(--text); font-weight: 600; }
 code { background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; font: 14px/1.4 ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; color: var(--text); }
 footer { border-top: 1px solid var(--line); padding: 36px 0 56px; color: var(--dim); font-size: 15px; }
 
@@ -181,6 +187,7 @@ footer { border-top: 1px solid var(--line); padding: 36px 0 56px; color: var(--d
   .device { margin: 0 auto; }
   .stage { position: static; order: -1; }
   .pair { grid-template-columns: 1fr 1fr; }
+  .case { grid-template-columns: 1fr; gap: 32px; }
   .pair .copy { grid-column: 1 / -1; order: -1; }
   .pair .device { width: 100%; max-width: 236px; }
   nav a:not(.lang) { display: none; }

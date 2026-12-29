@@ -13,7 +13,8 @@ La página de presentación está en [`web/`](web/) (español e inglés, sin dep
 `python3 -m http.server --directory web` la sirve en local. `tools/web.sh` saca sus capturas
 del simulador con una biblioteca de muestra propia (`tools/web_muestra.py`), ampliadas cuatro
 veces y en los dos esquemas de color (la página tiene modo claro y oscuro), y le pone la
-versión de `CMakeLists.txt`.
+versión de `CMakeLists.txt`. Los renders de la funda impresa en 3D (`web/img/funda/`) salen de sus
+dos STL con `tools/web_funda.py`; los STL no están en el repositorio, se descargan de MakerWorld.
 
 ## Cómo se usa
 
