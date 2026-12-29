@@ -32,8 +32,10 @@ typedef struct Status {
     bool bluetooth;
     bool battery_known;
     bool charging;
+    bool usb_power;
     uint8_t battery_percent;
     uint16_t battery_millivolts;
+    uint16_t dark_mhz; /* velocidad del procesador con la pantalla apagada; 0 = aun no */
     char clock[6];
 } Status;
 

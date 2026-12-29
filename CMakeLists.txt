@@ -10,8 +10,16 @@ if(CMAKE_CROSSCOMPILING)
 endif()
 set(ECHO_PRODUCT_NAME "Corintia" CACHE STRING "Nombre del reproductor por USB" FORCE)
 # FORCE: sin el, una carpeta de compilacion ya configurada se queda con el numero anterior.
-set(ECHO_FIRMWARE_VERSION "0.11.0" CACHE STRING "Version de Corintia" FORCE)
-set(ECHO_NEO_IMAGE_NUMBER "402" CACHE STRING "DP3_V<numero>.IMG, uno mas por cada version")
+set(ECHO_FIRMWARE_VERSION "0.11.1" CACHE STRING "Version de Corintia" FORCE)
+set(ECHO_NEO_IMAGE_NUMBER "403" CACHE STRING "DP3_V<numero>.IMG, uno mas por cada version")
+
+# Solo para probar en el aparato: apaga el amplificador de auriculares mientras el sonido
+# va por Bluetooth. El motor lo deja encendido porque nadie ha comprobado que la senal de
+# Bluetooth no pase por el; hasta probarlo con unos auriculares, no va en la imagen normal.
+option(CORINTIA_AMP_OFF "Apagar el amplificador con Bluetooth (imagen de prueba)" OFF)
+if(CORINTIA_AMP_OFF)
+  add_compile_definitions(CORINTIA_AMP_OFF)
+endif()
 
 # Miniaturas de caratula que el motor guarda en memoria. NeoDial reserva 7 para su carrusel;
 # la lista de albumes de Corintia ensena 5 filas, asi que con 6 sobra una.

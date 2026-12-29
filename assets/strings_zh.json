@@ -307,5 +307,8 @@
   "octubre": "10月",
   "noviembre": "11月",
   "diciembre": "12月",
-  "W, D de M": "MD日 W"
+  "W, D de M": "MD日 W",
+  "Batería agotada": "电量耗尽",
+  "Pantalla apagada": "熄屏时",
+  "duerme": "休眠"
 }

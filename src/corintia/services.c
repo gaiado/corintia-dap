@@ -51,6 +51,9 @@ ECHO_STARTUP_CODE void services_start(void (*show)(StartStep step))
     cover_cache_open(&services.covers, library());
     favorites_store_load(&services.favorites, library());
     bluetooth_link_start(&services.bluetooth, NULL, services.now_ms);
+#ifdef CORINTIA_AMP_OFF
+    hal_system_set_power_savings(HAL_SAVINGS_DEFAULT | HAL_SAVING_AMP_OFF);
+#endif
     services_refresh_status();
 }
 
@@ -109,6 +112,7 @@ void services_refresh_status(void)
     status.battery_percent = battery.percent;
     status.battery_millivolts = battery.millivolts;
     status.charging = battery.charging;
+    status.usb_power = battery.usb_power;
     WallCivil civil;
     status.clock[0] = '\0';
     if (clock_store_now(&services.clock, services.now_ms, &civil)) {
@@ -130,6 +134,10 @@ void services_use_clock(bool fast)
     hal_audio_allow_slow_clock(!fast);
     if (hal_audio_status().idle && hal_system_clock_mhz() != wanted) {
         (void)hal_system_set_clock_mhz(wanted);
+    }
+    if (!fast) {
+        /* Lo que de verdad corre con la pantalla apagada: lo ensena Senal. */
+        status.dark_mhz = (uint16_t)hal_system_clock_mhz();
     }
 }
 

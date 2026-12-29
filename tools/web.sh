@@ -33,7 +33,7 @@ SHOTS=(
   "acciones=420=cw,cw,play,cw,cw,play:held"
   "filtro=340=ccw,play,play,cw,cw,cw,play,cw,cw"
   "ecualizador=520=ccw,play,play,cw,cw,cw,cw,play,play,cw,cw,cw,cw,cw,cw,cw,cw,play"
-  "senal=900=cw,cw,play,cw,play,play,play:held,cw,cw,cw,cw,cw,play,play"
+  "senal=1100=power,power,cw,cw,play,cw,play,play,play:held,cw,cw,cw,cw,cw,play,play"
 )
 count=0
 REST_ON="ccw,play,cw,cw,play,cw,cw,cw,play" # Configurar > Pantalla y energia > Pantalla de reposo

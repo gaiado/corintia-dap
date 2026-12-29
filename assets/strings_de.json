@@ -307,5 +307,8 @@
   "octubre": "Oktober",
   "noviembre": "November",
   "diciembre": "Dezember",
-  "W, D de M": "W, D. M"
+  "W, D de M": "W, D. M",
+  "Batería agotada": "Akku leer",
+  "Pantalla apagada": "Bildschirm aus",
+  "duerme": "schläft"
 }

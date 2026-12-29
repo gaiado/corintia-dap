@@ -222,8 +222,8 @@ propio se cambian en el aparato; los archivos se editan en el ordenador.
 
 **Señal** (Configurar → Sonido → Señal, o OK en la Información de una pista) reúne en una
 tabla lo que suena y lo que se le hace: formato y tasa de bits del archivo, lo que aplica
-Igualar volumen a esa pista en decibelios (Corrección), ganancia, filtro del DAC, ecualizador, volumen y
-el voltaje de la batería.
+Igualar volumen a esa pista en decibelios (Corrección), ganancia, filtro del DAC, ecualizador, volumen,
+el voltaje de la batería y cómo trabaja el procesador con la pantalla apagada.
 
 «Volumen máximo» pone un tope a lo que suben los botones y la rueda: sin límite, 80 %, 60 % o
 40 % de la escala. Al llegar al tope el aviso de volumen sale igual, sin subir más, y si al
@@ -318,3 +318,27 @@ cuenta. Se guarda por nombre de archivo, así que sobrevive a volver a leer la m
 «Al encender» (Inicio o Reproduciendo, con Atrás a Inicio), «Encender manteniendo» (un toque
 suelto no enciende: evita encendidos en el bolsillo), «Preguntar al conectar USB» y, en Fecha
 y hora, la zona horaria.
+
+## Cuánto dura la batería
+
+Lo que más gasta, después de la pantalla, es el procesador. El aparato lo reparte así:
+
+- **Pantalla apagada**: el procesador baja de 200 a 96 MHz si lo que suena es ligero: MP3, o
+  FLAC, ALAC y WAV de hasta 48 kHz, **con el ecualizador en Plano**. La alta resolución, AAC,
+  Opus y Vorbis necesitan los 200 MHz, y el ecualizador también: con cualquier ajuste que no
+  sea Plano (incluidos los archivos de la carpeta `EQ`) se queda a 200 MHz. No es un descuido:
+  a 96 MHz el motor no garantiza que los filtros lleguen a tiempo. Quien quiera la máxima
+  duración en el bolsillo, que lo deje en Plano.
+- **En pausa**: a los 30 segundos se apagan la salida de audio y el segundo procesador.
+- **«Apagado automático»** (Pantalla y energía): apaga el aparato cuando lleva ese tiempo sin
+  tocarse, sin sonar y sin estar enchufado. De fábrica, 5 minutos.
+- **Batería agotada**: por debajo de 3,45 V avisa («Batería agotada»), guarda y se apaga,
+  en vez de esperar a que la corte su circuito de protección.
+
+La fila «Pantalla apagada» de Señal dice a qué velocidad corrió el procesador la última vez
+que la pantalla estuvo apagada y qué parte de ese tiempo pasó dormido: es la manera de ver
+en el propio aparato lo que cuesta un formato o un ajuste del ecualizador.
+
+Con auriculares Bluetooth el amplificador de la salida de 3,5 mm sigue encendido: el motor no
+lo apaga porque nadie ha comprobado que la señal de Bluetooth no pase por él. La opción de
+compilación `CORINTIA_AMP_OFF` lo apaga, para probarlo; no va en la imagen normal.

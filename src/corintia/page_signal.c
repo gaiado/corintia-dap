@@ -10,6 +10,7 @@
 #include "corintia/services.h"
 #include "corintia/theme.h"
 #include "gfx/text.h"
+#include "hal/system.h"
 #include "library/library.h"
 #include "settings/settings.h"
 
@@ -37,6 +38,7 @@ typedef enum Field {
     FIELD_SOUND_END = FIELD_SOUND + 3,
     FIELD_VOLUME = FIELD_SOUND_END,
     FIELD_BATTERY,
+    FIELD_DARK, /* el procesador con la pantalla apagada: lo que decide cuanto dura */
     FIELD_COUNT
 } Field;
 
@@ -113,8 +115,7 @@ static void signal_prepare(PageState *state, PageView *view)
     signal.names[FIELD_CORRECTION] = tr("Corrección");
     int half_db;
     if (replay_gain(&half_db)) {
-        StringBuilder applied =
-            string_builder_make(signal.values[FIELD_CORRECTION], VALUE_BYTES);
+        StringBuilder applied = string_builder_make(signal.values[FIELD_CORRECTION], VALUE_BYTES);
         uint32_t size = (uint32_t)(half_db < 0 ? -half_db : half_db);
         string_builder_append(&applied, half_db < 0 ? "−" : "+");
         append_tenths(&applied, size / HALF_DB, size % HALF_DB * (TENTHS / HALF_DB));
@@ -139,6 +140,20 @@ static void signal_prepare(PageState *state, PageView *view)
         string_builder_append(&power, " V · ");
         string_builder_append_unsigned(&power, status.battery_percent);
         string_builder_append(&power, " %");
+    }
+    signal.names[FIELD_DARK] = tr("Pantalla apagada");
+    if (status.dark_mhz != 0) {
+        StringBuilder dark = string_builder_make(signal.values[FIELD_DARK], VALUE_BYTES);
+        uint8_t asleep = hal_system_power_info().dark_sleep_percent;
+        string_builder_append_unsigned(&dark, status.dark_mhz);
+        string_builder_append(&dark, " MHz");
+        if (asleep != 0) {
+            string_builder_append(&dark, " · ");
+            string_builder_append(&dark, tr("duerme"));
+            string_builder_append(&dark, " ");
+            string_builder_append_unsigned(&dark, asleep);
+            string_builder_append(&dark, " %");
+        }
     }
 }
 

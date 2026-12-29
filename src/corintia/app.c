@@ -9,6 +9,7 @@
 #include <stdint.h>
 
 #include "app/startup.h"
+#include "core/low_battery.h"
 #include "core/resident.h"
 #include "core/string_builder.h"
 #include "corintia/chrome.h"
@@ -47,7 +48,9 @@ enum {
     MS_PER_MINUTE = 60000,
     USER_CHANGE_MS = 1500, /* un cambio de pista tan cerca de un gesto es del usuario */
     RESTART_NOTICE_MS = 400,
-    LISTENED_MS = 30000, /* lo que ha de sonar una pista para contar como escuchada */
+    STEP_GAP_MS = 1000,
+    EMPTY_NOTICE_MS = 2000, /* lo que se ve el aviso de bateria agotada antes de apagar */
+    LISTENED_MS = 30000,    /* lo que ha de sonar una pista para contar como escuchada */
     MS_PER_SECOND = 1000
 };
 
@@ -67,6 +70,10 @@ static struct {
     bool counted; /* la pista que suena ya sumo su escucha */
     uint16_t counted_track;
     uint32_t last_input_ms;
+    uint32_t busy_ms;    /* la ultima vez que sono o estuvo enchufado */
+    uint32_t stepped_ms; /* la vuelta anterior del bucle */
+    LowBattery low_battery;
+    bool empty;
     uint32_t shown;
     Input input;
     FrameStats frame_stats;
@@ -304,7 +311,6 @@ static void render(void)
 /* Resumen de lo que se ve y cambia solo: si varia, hay que volver a pintar. */
 static uint32_t shown_now(void)
 {
-    services_refresh_status();
     PlayerStatus now = status.playback;
     uint32_t seconds = nav_shows(&PAGE_NOW_PLAYING) ? now.position_ms / MS_PER_SECOND : 0;
     uint32_t mix = now.track;
@@ -502,6 +508,42 @@ static void power_off_when_due(void)
     }
 }
 
+/* «Apagado automatico»: se apaga solo cuando lleva ese tiempo sin tocarse, sin sonar y sin
+ * estar enchufado. En pausa y olvidado, si no, gastaria la bateria entera. */
+static void power_off_when_idle(void)
+{
+    uint32_t limit = settings_auto_off_ms(&services.settings.settings);
+    /* Un salto del reloj entre dos vueltas es algo que no dejo correr este bucle (enchufado
+     * a un ordenador, una actualizacion): ese rato tampoco estuvo olvidado. */
+    if (status.playback.state == PLAYER_PLAYING || status.usb_power ||
+        services.now_ms - app.stepped_ms > STEP_GAP_MS) {
+        app.busy_ms = services.now_ms;
+    }
+    app.stepped_ms = services.now_ms;
+    uint32_t idle = services.now_ms - app.busy_ms;
+    uint32_t untouched = services.now_ms - app.last_input_ms;
+    if (untouched < idle) {
+        idle = untouched;
+    }
+    if (limit != 0 && idle >= limit) {
+        shell_power_off();
+    }
+}
+
+/* Con la bateria agotada avisa y se apaga, guardando antes, en vez de esperar a que la
+ * corte su circuito de proteccion en mitad de una escritura. */
+static void power_off_when_empty(void)
+{
+    LowBatteryReading reading = {.known = status.battery_known,
+                                 .millivolts = status.battery_millivolts,
+                                 .usb_power = status.usb_power};
+    if (!app.empty && low_battery_update(&app.low_battery, reading, services.now_ms)) {
+        app.empty = true;
+        app.off_at_ms = (services.now_ms + EMPTY_NOTICE_MS) | 1;
+        notice_show(tr("Batería agotada"));
+    }
+}
+
 void shell_rescan(void)
 {
     app.rescan_wanted = true;
@@ -620,7 +662,7 @@ static void sleep_when_idle(void)
  * de una a otra no cuenta. Volver al principio la deja lista para contar otra vez. */
 static void count_listening(void)
 {
-    PlayerStatus now = player_status(&services.player);
+    PlayerStatus now = status.playback;
     bool far = now.has_track && (now.position_ms >= LISTENED_MS ||
                                  (now.duration_ms > 0 && now.position_ms >= now.duration_ms / 2));
     if (now.track != app.counted_track) {
@@ -639,7 +681,7 @@ static void count_listening(void)
 /* Apunta en Recientes el album de cada pista que empieza a sonar. */
 static void remember_listening(void)
 {
-    PlayerStatus now = player_status(&services.player);
+    PlayerStatus now = status.playback;
     TrackText track;
     if (now.state != PLAYER_PLAYING || !now.has_track ||
         (app.heard && app.heard_track == now.track)) {
@@ -691,6 +733,8 @@ void app_step(void)
 {
     services_step();
     read_input();
+    /* El estado se lee una vez por vuelta; todo lo de abajo trabaja con esa lectura. */
+    services_refresh_status();
     services_use_clock(!app.asleep);
     if (app.rescan_wanted) {
         rescan();
@@ -698,6 +742,8 @@ void app_step(void)
     remember_listening();
     count_listening();
     follow_bluetooth();
+    power_off_when_idle();
+    power_off_when_empty();
     power_off_when_due();
     restart_when_due();
     sleep_when_idle();
