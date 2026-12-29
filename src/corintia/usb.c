@@ -4,6 +4,7 @@
 
 #include "core/i18n.h"
 #include "corintia/chrome.h"
+#include "corintia/draw.h"
 #include "corintia/lang.h"
 #include "corintia/list.h"
 #include "corintia/text.h"
@@ -113,6 +114,70 @@ void usb_choice_draw(Canvas *canvas)
     uint32_t spent = hal_clock_milliseconds() - choice.opened_ms;
     left[0] = (char)('0' + (spent < CHOICE_MS ? (CHOICE_MS - spent) / MS_PER_SECOND + 1 : 0));
     chrome_footer(canvas, tr("OK elige"), left);
+}
+
+/* Lo que el motor cuenta mientras el aparato es del ordenador (o en cualquier otro momento
+ * en que la aplicacion no pinta: una actualizacion, la bateria agotada). Ocupa la pantalla
+ * entera, con el modo arriba y cada dato en su renglon. */
+enum {
+    STATUS_LINES = 7,
+    STATUS_LINE = 22,
+    SEPARATOR_BYTES = 4 /* " · " */
+};
+
+static struct {
+    const char *title;
+    bool sound_card;
+    int count;
+    int headline; /* renglones del primer dato, que se dice mas fuerte */
+    char lines[STATUS_LINES][TEXT_LINE_BYTES];
+} shown;
+
+static bool separator_at(const char *text)
+{
+    return text[0] == ' ' && text[1] == '\xC2' && text[2] == '\xB7' && text[3] == ' ';
+}
+
+void usb_status_show(const char *title, const char *message)
+{
+    static char part[TEXT_LINE_BYTES * 2];
+    /* Los titulos del motor son "USB DAC" y "USB..."; se dicen con los nombres del menu. */
+    shown.sound_card = title[0] == 'U' && title[3] == ' ' && title[4] == 'D';
+    shown.title = shown.sound_card ? tr("Tarjeta de sonido")
+                  : title[0] == 'U' && title[1] == 'S' ? tr("Pasar archivos")
+                                                       : title;
+    shown.count = 0;
+    shown.headline = 0;
+    while (message != NULL && message[0] != '\0' && shown.count < STATUS_LINES) {
+        size_t length = 0;
+        while (message[length] != '\0' && !separator_at(message + length) &&
+               length < sizeof part - 1) {
+            part[length] = message[length];
+            length++;
+        }
+        part[length] = '\0';
+        message += separator_at(message + length) ? length + SEPARATOR_BYTES : length;
+        int room = STATUS_LINES - shown.count;
+        text_wrap(shown.headline == 0 ? FONT_TITLE : FONT_BODY, part, SCREEN_WIDTH - 2 * MARGIN, shown.lines + shown.count, room);
+        while (shown.count < STATUS_LINES && room-- > 0 && shown.lines[shown.count][0] != '\0') {
+            shown.count++;
+        }
+        shown.headline = shown.headline == 0 ? shown.count : shown.headline;
+    }
+}
+
+void usb_status_draw(Canvas *canvas)
+{
+    int top = CONTENT_TOP + (CONTENT_HEIGHT - shown.count * STATUS_LINE) / 2;
+    canvas_clear(canvas, COLOR_VIEW);
+    chrome_header(canvas, shown.title, false);
+    for (int line = 0; line < shown.count; line++) {
+        bool strong = line < shown.headline;
+        draw_text_centred(canvas, strong ? FONT_TITLE : FONT_BODY,
+                          strong ? COLOR_TEXT : COLOR_DIM, SCREEN_WIDTH / 2,
+                          top + line * STATUS_LINE, shown.lines[line]);
+    }
+    chrome_footer(canvas, shown.sound_card ? tr("Atrás para salir") : NULL, NULL);
 }
 
 AppDacKey usb_dac_key(InputAction action)

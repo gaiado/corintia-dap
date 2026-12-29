@@ -267,6 +267,12 @@ static void draw_pages(void *context, Canvas *canvas)
     notice_draw(canvas);
 }
 
+static void draw_status(void *context, Canvas *canvas)
+{
+    (void)context;
+    usb_status_draw(canvas);
+}
+
 static void draw_scan(void *context, Canvas *canvas)
 {
     (void)context;
@@ -728,7 +734,9 @@ int app_screen_depth(void)
 
 void app_show_notice(const char *title, const char *message)
 {
-    notice_show(message != NULL && message[0] != '\0' ? message : title);
+    /* Quien llama no deja correr el bucle de la aplicacion: se pinta ahora o no se ve. */
+    usb_status_show(title, message);
+    render_with(draw_status);
     app.dirty = true;
 }
 

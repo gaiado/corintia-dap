@@ -43,6 +43,7 @@ const char *const LANG_KEYS[] = {
     "Artistas",
     "Así se maneja",
     "Atrás",
+    "Atrás para salir",
     "Atrás pasa a Mantener OK",
     "Avanzar",
     "Añadida a la cola",
