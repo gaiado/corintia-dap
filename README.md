@@ -56,10 +56,16 @@ Así viene de fábrica; casi todo se puede cambiar en Configurar → Controles
 
 ## Instalar
 
-Descarga la [última versión](https://github.com/gaiado/corintia-dap/releases/latest) y sigue
-[docs/instalar.md](docs/instalar.md), que empieza por cómo volver atrás. El camino probado es
-el modo de recuperación del Neo, desde Linux; instalar copiando la imagen al almacenamiento
-interno está previsto por el motor pero **no se ha probado** con Corintia.
+Sin programas ni comandos, desde Windows, macOS o Linux:
+
+1. Descarga `DP3_Vnnn.IMG` de la
+   [última versión](https://github.com/gaiado/corintia-dap/releases/latest).
+2. Conecta el Neo al ordenador y copia el archivo a la raíz de la unidad pequeña, **DAP Sys**
+   (40 MB). No a la tarjeta microSD.
+3. Expulsa, desenchufa, y apaga y enciende el Neo. Se instala solo y arranca Corintia.
+
+Probado sobre el firmware oficial de Fosi (V162). Los detalles, cómo volver atrás y la carga
+por el modo de recuperación están en [docs/instalar.md](docs/instalar.md).
 
 ## Sitio web
 

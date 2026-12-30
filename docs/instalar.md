@@ -1,18 +1,55 @@
 # Instalar Corintia en el Fosi DAP Neo
 
-> **Estado.** Corintia se cargó por primera vez en un DAP Neo el 28 de diciembre de 2026,
-> por el modo de recuperación: arranca, lee la tarjeta y reproduce música. La instalación
-> copiando el archivo al almacenamiento interno sigue sin probarse. Corintia no es de Fosi
-> Audio ni tiene su respaldo; instalarlo es bajo tu responsabilidad.
+> **Estado.** La instalación copiando el archivo al reproductor se probó el 30 de diciembre
+> de 2026 sobre el firmware oficial de Fosi (V162): se instala sola y arranca Corintia. El
+> modo de recuperación, desde Linux, está probado desde el 28 de diciembre. Corintia no es
+> de Fosi Audio ni tiene su respaldo; instalarlo es bajo tu responsabilidad.
 
-## Antes de empezar: cómo se vuelve atrás
+## Instalar (Windows, macOS o Linux, sin programas)
+
+1. Descarga `DP3_Vnnn.IMG` de la
+   [última versión](https://github.com/gaiado/corintia-dap/releases/latest).
+2. Enciende el Neo y conéctalo al ordenador con un cable de datos. Aparecen dos unidades:
+   una pequeña, de 40 MB, llamada **DAP Sys**, y la de tu tarjeta microSD.
+3. Copia el archivo a la raíz de **DAP Sys**, sin meterlo en carpetas. No a la tarjeta: ahí
+   no se instala.
+4. Expulsa las unidades desde el ordenador y desenchufa el cable.
+5. Apaga el Neo y enciéndelo. Se instala solo y arranca Corintia. No lo apagues mientras
+   instala.
+
+Notas:
+
+- Si el ordenador no ve el Neo, apágalo y enciéndelo y vuelve a enchufarlo, mejor en un
+  puerto del propio ordenador que en un concentrador.
+- En macOS, el Finder deja junto al archivo otro oculto llamado `._DP3_Vnnn.IMG`. Si lo
+  ves, bórralo.
+- La música y la tarjeta no se tocan. Corintia guarda sus ajustes en la carpeta oculta
+  `.echo` de la microSD.
+
+Para actualizar desde Corintia el motor prevé lo mismo: al enchufarlo elige «Pasar
+archivos», copia la imagen nueva a DAP Sys, expulsa y desenchufa. Ese paso de versión a
+versión **aún no se ha probado** con Corintia.
+
+## Qué comprobar después
+
+- Arranca y, la primera vez, pregunta el idioma y enseña los gestos.
+- Con tarjeta, lee la música y aparece Inicio con el número de pistas.
+- La rueda, OK, Vol + y −, y Power hacen lo que dice la bienvenida.
+- Suena por la salida de 3,5 mm (la única del Neo).
+- Al enchufarlo al ordenador aparece «Ordenador conectado».
+
+## Cómo se vuelve atrás
 
 El chip del reproductor tiene un modo de recuperación que no se puede sobrescribir, así que
 siempre se puede volver a escribir un firmware. La guía completa (cómo entrar en ese modo,
 la herramienta `rkdeveloptool` parcheada y el firmware oficial de Fosi) está en
-[NeoDial/docs/going-back-to-stock.md](../NeoDial/docs/going-back-to-stock.md). Léela antes
-de instalar nada. El firmware oficial de Fosi Audio se puede descargar, y las versiones de
-NeoDial desde la 1.2.0 lo incluyen para emergencias.
+[NeoDial/docs/going-back-to-stock.md](../NeoDial/docs/going-back-to-stock.md). El firmware
+oficial de Fosi Audio se puede descargar, y las versiones de NeoDial desde la 1.2.0 lo
+incluyen para emergencias. Tras volver al firmware oficial, apaga y enciende el Neo una vez
+antes de conectarlo al ordenador.
+
+Lo que sigue solo hace falta para rescatar un aparato que no arranca, o si prefieres cargar
+Corintia por el modo de recuperación.
 
 ## Preparar la herramienta de rescate (Linux)
 
@@ -28,10 +65,10 @@ puerto USB: o se ejecuta con `sudo`, o se añade una regla de udev para el ident
 ## Descargar la imagen
 
 Cada versión publicada trae los archivos ya compilados en
-[Releases](https://github.com/gaiado/corintia-dap/releases/latest): `neo_slot.bin` para el
-modo de recuperación, `DP3_Vnnn.IMG` para instalar desde el propio reproductor y
+[Releases](https://github.com/gaiado/corintia-dap/releases/latest): `DP3_Vnnn.IMG` para
+instalar desde el propio reproductor, `neo_slot.bin` para el modo de recuperación y
 `SHA256SUMS.txt` para comprobarlos (`sha256sum -c SHA256SUMS.txt`). Con ellos no hace falta
-compilar; la herramienta de rescate de arriba sí hace falta. En los comandos de más abajo,
+compilar. En los comandos de más abajo,
 cambia `build/corintia/neo_slot.bin` por donde hayas dejado el archivo descargado.
 
 ## Generar la imagen (si prefieres compilarla)
@@ -46,24 +83,6 @@ tools/toolchain.sh   # una vez: compilador ARM en .toolchain/ (Ubuntu/Debian, si
 | `build/corintia/DP3_Vnnn.IMG` | La imagen que instala el propio reproductor |
 | `build/corintia/neo_slot.bin` | La misma imagen para escribirla en modo de recuperación |
 | `build/corintia/SHA256SUMS.txt` | Sumas para comprobar que la copia llegó entera |
-
-## Instalar
-
-1. Conecta el Neo por USB con el firmware que tenga funcionando.
-2. Copia `DP3_Vnnn.IMG` a la raíz del **almacenamiento interno** (no a la tarjeta microSD).
-3. Expulsa la unidad, desenchufa, y apaga y enciende el Neo. El firmware lo instala y
-   arranca Corintia.
-
-Para actualizar desde Corintia se hace igual: al enchufarlo elige «Pasar archivos», copia la
-imagen nueva, expulsa y desenchufa.
-
-## Qué comprobar después
-
-- Arranca y, la primera vez, pregunta el idioma y enseña los gestos.
-- Con tarjeta, lee la música y aparece Inicio con el número de pistas.
-- La rueda, OK, Vol + y −, y Power hacen lo que dice la bienvenida.
-- Suena por la salida de 3,5 mm (la única del Neo).
-- Al enchufarlo al ordenador aparece «Ordenador conectado».
 
 ## Instalar por el modo de recuperación (probado)
 

@@ -54,9 +54,24 @@ These are the defaults; almost all of it can be changed in Settings → Controls
 
 ## Install
 
-Download the [latest release](https://github.com/gaiado/corintia-dap/releases/latest) and
-follow the [installation guide](docs/instalar.md) (in Spanish), which starts with how to go
-back. The tested path is the Neo's recovery mode, from Linux:
+No programs and no commands, from Windows, macOS or Linux:
+
+1. Download `DP3_Vnnn.IMG` from the
+   [latest release](https://github.com/gaiado/corintia-dap/releases/latest).
+2. Connect the Neo to your computer and copy the file to the top level of the small drive,
+   **DAP Sys** (40 MB). Not to the microSD card.
+3. Eject, unplug, then switch the Neo off and on. It installs by itself and Corintia starts.
+
+Tested on Fosi's official firmware (V162). If the computer doesn't see the Neo, switch it off
+and on and plug it in again. On macOS, delete the hidden `._DP3_Vnnn.IMG` the Finder leaves
+next to the file, if you can see it. Updating from one Corintia version to the next the same
+way (pick "Transfer files" when you plug it in) is supported by the engine but has not been
+tested yet.
+
+### Recovery mode (Linux), to rescue a player or as an alternative
+
+The Neo's recovery mode cannot be overwritten, so a firmware can always be written again.
+The [installation guide](docs/instalar.md) (in Spanish) has the details.
 
 1. Build the rescue tool once: `tools/rescate.sh` (a patched `rkdeveloptool`).
 2. Switch the Neo off with the RST pinhole button. Hold Vol +, Vol − and OK, plug in the USB
@@ -69,9 +84,6 @@ sudo .toolchain/rkdeveloptool/rkdeveloptool wl 30720 neo_slot.bin
 sudo .toolchain/rkdeveloptool/rkdeveloptool wl 0 neo_slot.bin
 sudo .toolchain/rkdeveloptool/rkdeveloptool rd
 ```
-
-Installing by copying `DP3_Vnnn.IMG` to the internal storage is supported by the engine but
-**has not been tested** with Corintia.
 
 ## Try it on Linux
 
