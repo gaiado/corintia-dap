@@ -156,7 +156,7 @@
   "Ya no se apagará": "Ne s'éteindra plus",
   "Listas circulares": "Listes en boucle",
   "Carátulas en las listas": "Pochettes dans les listes",
-  "Ver los gestos…": "Voir les gestes…",
+  "Ver los gestos": "Voir les gestes",
   "OK para volver": "OK pour revenir",
   "Igualar volumen": "Niveler le volume",
   "Balance": "Balance",
@@ -224,14 +224,11 @@
   "Ajustes restablecidos": "Réglages réinitialisés",
   "Restablecer": "Réinitialiser",
   "Claro": "Clair",
-  "Clásico": "Classique",
-  "Escalera": "Échelle",
   "Ganancia alta": "Gain fort",
   "Ganancia baja": "Gain faible",
   "OK abre": "OK ouvre",
   "Oscuro": "Sombre",
   "Sistema": "Système",
-  "Al instante": "Immédiat",
   "Rápido · fase mínima": "Rapide · phase minimale",
   "Rápido · fase lineal": "Rapide · phase linéaire",
   "Lento · fase mínima": "Lent · phase minimale",
@@ -310,5 +307,6 @@
   "W, D de M": "W D M",
   "Batería agotada": "Batterie vide",
   "Pantalla apagada": "Écran éteint",
-  "duerme": "en veille"
+  "duerme": "en veille",
+  "Navegación": "Navigation"
 }

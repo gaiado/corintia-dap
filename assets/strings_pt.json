@@ -156,7 +156,7 @@
   "Ya no se apagará": "Não vai mais desligar",
   "Listas circulares": "Listas circulares",
   "Carátulas en las listas": "Capas nas listas",
-  "Ver los gestos…": "Ver os gestos…",
+  "Ver los gestos": "Ver os gestos",
   "OK para volver": "OK para voltar",
   "Igualar volumen": "Igualar volume",
   "Balance": "Balanço",
@@ -224,14 +224,11 @@
   "Ajustes restablecidos": "Ajustes restaurados",
   "Restablecer": "Restaurar",
   "Claro": "Claro",
-  "Clásico": "Clássico",
-  "Escalera": "Escada",
   "Ganancia alta": "Ganho alto",
   "Ganancia baja": "Ganho baixo",
   "OK abre": "OK abre",
   "Oscuro": "Escuro",
   "Sistema": "Sistema",
-  "Al instante": "Na hora",
   "Rápido · fase mínima": "Rápido · fase mínima",
   "Rápido · fase lineal": "Rápido · fase linear",
   "Lento · fase mínima": "Lento · fase mínima",
@@ -310,5 +307,6 @@
   "W, D de M": "W, D de M",
   "Batería agotada": "Bateria esgotada",
   "Pantalla apagada": "Ecrã desligado",
-  "duerme": "dorme"
+  "duerme": "dorme",
+  "Navegación": "Navegação"
 }

@@ -202,12 +202,6 @@ def forward(p):
     p.line((6, 3.6), (10.4, 8), (6, 12.4), width=1.5)
 
 
-def bars(p):
-    p.line((3.5, 13.4), (3.5, 9), width=1.8)
-    p.line((8, 13.4), (8, 3), width=1.8)
-    p.line((12.5, 13.4), (12.5, 6.4), width=1.8)
-
-
 def power(p):
     p.arc(8, 8.6, 5.4, -55, 235)
     p.line((8, 2), (8, 8))
@@ -258,6 +252,12 @@ def info(p):
     p.line((8, 7.6), (8, 11.4))
 
 
+def restart(p):
+    """Una flecha que da la vuelta: reiniciar."""
+    p.arc(8, 8.6, 4.8, -35, 270)
+    p.polygon((7.6, 0.8), (11.6, 3.8), (7.6, 6.8))
+
+
 def bars(p):
     """Tres barras que crecen: lo que mas ha sonado."""
     p.rect(2.4, 9.4, 5.2, 13.4, 0.6)
@@ -273,7 +273,7 @@ ICONS = [
     ("bluetooth", bluetooth), ("repeat", repeat), ("back", back),
     ("power", power), ("moon", moon),
     ("track_end", track_end), ("close", close), ("more", more), ("track_start", track_start),
-    ("sun", sun), ("wheel", wheel), ("info", info), ("bars", bars),
+    ("sun", sun), ("wheel", wheel), ("info", info), ("bars", bars), ("restart", restart),
 ]
 
 

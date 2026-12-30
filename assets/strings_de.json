@@ -156,7 +156,7 @@
   "Ya no se apagará": "Schaltet nicht aus",
   "Listas circulares": "Umlaufende Listen",
   "Carátulas en las listas": "Cover in Listen",
-  "Ver los gestos…": "Gesten zeigen…",
+  "Ver los gestos": "Gesten zeigen",
   "OK para volver": "Mit OK zurück",
   "Igualar volumen": "Pegelausgleich",
   "Balance": "Balance",
@@ -224,14 +224,11 @@
   "Ajustes restablecidos": "Zurückgesetzt",
   "Restablecer": "Zurücksetzen",
   "Claro": "Hell",
-  "Clásico": "Klassisch",
-  "Escalera": "Stufen",
   "Ganancia alta": "Gain hoch",
   "Ganancia baja": "Gain niedrig",
   "OK abre": "OK öffnet",
   "Oscuro": "Dunkel",
   "Sistema": "System",
-  "Al instante": "Sofort",
   "Rápido · fase mínima": "Schnell · Minimalphase",
   "Rápido · fase lineal": "Schnell · Linearphase",
   "Lento · fase mínima": "Langsam · Minimalphase",
@@ -310,5 +307,6 @@
   "W, D de M": "W, D. M",
   "Batería agotada": "Akku leer",
   "Pantalla apagada": "Bildschirm aus",
-  "duerme": "schläft"
+  "duerme": "schläft",
+  "Navegación": "Navigation"
 }

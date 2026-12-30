@@ -156,7 +156,7 @@
   "Ya no se apagará": "Will not power off",
   "Listas circulares": "Wrap-around lists",
   "Carátulas en las listas": "Covers in lists",
-  "Ver los gestos…": "Show the gestures…",
+  "Ver los gestos": "Show the gestures",
   "OK para volver": "OK to go back",
   "Igualar volumen": "Volume levelling",
   "Balance": "Balance",
@@ -224,14 +224,11 @@
   "Ajustes restablecidos": "Settings reset",
   "Restablecer": "Reset",
   "Claro": "Light",
-  "Clásico": "Classic",
-  "Escalera": "Ladder",
   "Ganancia alta": "High gain",
   "Ganancia baja": "Low gain",
   "OK abre": "OK opens",
   "Oscuro": "Dark",
   "Sistema": "System",
-  "Al instante": "Instant",
   "Rápido · fase mínima": "Fast · minimum phase",
   "Rápido · fase lineal": "Fast · linear phase",
   "Lento · fase mínima": "Slow · minimum phase",
@@ -310,5 +307,6 @@
   "W, D de M": "W, D M",
   "Batería agotada": "Battery empty",
   "Pantalla apagada": "Screen off",
-  "duerme": "asleep"
+  "duerme": "asleep",
+  "Navegación": "Navigation"
 }

@@ -94,7 +94,7 @@ static const SettingRow ROWS[SETTING_COUNT] = {
     [SETTING_OK_ASLEEP] = {ROW_TOGGLE, "OK pausa a oscuras"},
     [SETTING_WHEEL_LOCK] = {ROW_TOGGLE, "Rueda quieta a oscuras"},
     [SETTING_VOLUME_SKIPS] = {ROW_TOGGLE, "Mantener Vol cambia pista"},
-    [SETTING_GESTURES] = {ROW_SIMPLE, "Ver los gestos…"},
+    [SETTING_GESTURES] = {ROW_SIMPLE, "Ver los gestos"},
     [SETTING_RESCAN] = {ROW_SIMPLE, "Volver a leer la tarjeta"},
     [SETTING_TRACKS] = {ROW_SIMPLE, "Pistas"},
     [SETTING_ALBUMS] = {ROW_SIMPLE, "Álbumes"},
@@ -142,7 +142,7 @@ static const GroupInfo GROUPS[GROUP_COUNT] = {
                       {SETTING_LIGHT, SETTING_BRIGHTNESS, SETTING_SCREEN_TIMEOUT, SETTING_REST,
                        SETTING_AUTO_OFF, SETTING_BAR, SETTING_BAR_PERCENT, SETTING_BAR_CLOCK,
                        SETTING_BAR_PLAYBACK}},
-    [GROUP_LISTS] = {"Listas",
+    [GROUP_LISTS] = {"Navegación",
                      ICON_LINES,
                      {SETTING_WRAP, SETTING_COVERS, SETTING_FAST_INDEX, SETTING_EASY_FAST}},
     [GROUP_CONTROLS] = {"Controles",
@@ -385,13 +385,37 @@ static void settings_enter(PageState *state)
     list_reset(&state->list, model_of(state));
 }
 
+/* El pie dice lo que hara OK en la fila del cursor: abrir otra pantalla, cambiar el valor
+ * o, en las filas que solo informan o que ya dicen lo que hacen, nada. */
+static const char *footer_of(Setting setting)
+{
+    switch (setting) {
+    case SETTING_FILTER:
+    case SETTING_EQUALIZER:
+    case SETTING_SIGNAL:
+    case SETTING_GESTURES:
+    case SETTING_LANGUAGE:
+    case SETTING_CLOCK:
+    case SETTING_ABOUT:
+    case SETTING_RESET:
+        return "OK abre";
+    case SETTING_RESCAN:
+    case SETTING_TRACKS:
+    case SETTING_ALBUMS:
+        return "";
+    default:
+        return "OK cambia el valor";
+    }
+}
+
 static void settings_prepare(PageState *state, PageView *view)
 {
     Rect area = {0, CONTENT_TOP, SCREEN_WIDTH, CONTENT_HEIGHT};
     list_prepare(&view->list, &state->list, model_of(state), area);
     text_copy(view->footer, sizeof view->footer,
               sliding(state) != SETTING_NONE ? tr("Gira para cambiar, OK para fijar")
-                                             : tr("OK cambia el valor"));
+                                             : tr(footer_of(setting_at(group_of(state),
+                                                                       state->list.cursor))));
 }
 
 static void change(Setting setting)
@@ -603,12 +627,6 @@ static void group_summary(Group group, char *text, size_t capacity)
     case GROUP_SCREEN:
         text_copy(text, capacity,
                   settings()->options[OPTION_THEME] == THEME_LIGHT ? tr("Claro") : tr("Oscuro"));
-        break;
-    case GROUP_CONTROLS:
-        text_copy(text, capacity,
-                  controls_ladder()                    ? tr("Escalera")
-                  : controls_back() == CONTROL_HOLD_OK ? tr("Al instante")
-                                                       : tr("Clásico"));
         break;
     case GROUP_LIBRARY:
         text_count(text, capacity, browse_count(library(), browse_root_query(BROWSE_ALL_SONGS)),

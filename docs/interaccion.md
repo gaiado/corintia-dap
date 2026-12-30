@@ -136,7 +136,7 @@ Además, cuando Power no tiene las acciones, un toque de Power vuelve atrás: en
 escalera queda como segunda vía.
 
 Los textos que nombran el gesto («Mantén OK: quitar») y la lista
-de «Ver los gestos…» siguen lo elegido.
+de «Ver los gestos» siguen lo elegido.
 
 ### Otras opciones de la misma sección
 
@@ -204,7 +204,7 @@ veinte pasos de rueda. Ahora tiene dos niveles, como las preferencias de KDE:
 | Sonido | Ganancia, Igualar volumen, Balance, Filtro del DAC, Ecualizador, Volumen máximo |
 | Bluetooth | Abre su página directamente |
 | Pantalla y energía | Esquema claro, Brillo, Apagar la pantalla, Pantalla de reposo, Apagado automático y la barra superior |
-| Listas | Circulares, Carátulas, Índice al girar rápido, Giro rápido más fácil |
+| Navegación | Circulares, Carátulas, Índice al girar rápido, Giro rápido más fácil |
 | Controles | Atrás, Acciones, tiempos, Rueda al reproducir, lo de «a oscuras», Ver los gestos |
 | Biblioteca | Volver a leer la tarjeta, Pistas, Álbumes |
 | Sistema | Idioma, Fecha y hora, versión, Restablecer ajustes |
@@ -230,8 +230,10 @@ el voltaje de la batería y cómo trabaja el procesador con la pantalla apagada.
 elegir un tope sonaba por encima, el volumen baja hasta él. No afecta al modo DAC USB, cuyo
 volumen lleva el motor.
 
-- Las siete categorías caben en pantalla sin desplazar, y cada una dice a la derecha cómo
-  está («Ganancia baja», «Oscuro», «Al instante», «1200 pistas»).
+- Las siete categorías caben en pantalla sin desplazar, y las que tienen un estado que
+  resumir lo dicen a la derecha («Ganancia baja», «Oscuro», «1200 pistas»).
+- El pie dice lo que hará OK en la fila del cursor: «OK abre» si lleva a otra pantalla,
+  «OK cambia el valor» si no.
 - Al volver de una categoría el cursor queda sobre ella.
 - Aleatorio y Repetir ya no están aquí: se cambian en la barra de Reproduciendo.
 - «Espera para acciones» solo aparece cuando atrás y acciones comparten OK, que es cuando

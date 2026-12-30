@@ -156,7 +156,7 @@
   "Ya no se apagará": "已取消关机",
   "Listas circulares": "列表循环滚动",
   "Carátulas en las listas": "列表显示封面",
-  "Ver los gestos…": "查看操作手势…",
+  "Ver los gestos": "查看操作手势",
   "OK para volver": "按 OK 返回",
   "Igualar volumen": "音量均衡",
   "Balance": "平衡",
@@ -224,14 +224,11 @@
   "Ajustes restablecidos": "设置已重置",
   "Restablecer": "重置",
   "Claro": "浅色",
-  "Clásico": "经典",
-  "Escalera": "阶梯",
   "Ganancia alta": "高增益",
   "Ganancia baja": "低增益",
   "OK abre": "OK 打开",
   "Oscuro": "深色",
   "Sistema": "系统",
-  "Al instante": "即时",
   "Rápido · fase mínima": "快速 · 最小相位",
   "Rápido · fase lineal": "快速 · 线性相位",
   "Lento · fase mínima": "慢速 · 最小相位",
@@ -310,5 +307,6 @@
   "W, D de M": "MD日 W",
   "Batería agotada": "电量耗尽",
   "Pantalla apagada": "熄屏时",
-  "duerme": "休眠"
+  "duerme": "休眠",
+  "Navegación": "导航"
 }
