@@ -25,6 +25,7 @@ typedef enum HomeEntry {
     HOME_PLAYLISTS,
     HOME_FAVORITES,
     HOME_RECENTS,
+    HOME_MOST_PLAYED,
     HOME_FILES,
     HOME_SHUFFLE_ALL,
     HOME_RESCAN, /* solo con la biblioteca vacia */
@@ -53,6 +54,7 @@ static const HomeRow ROWS[HOME_ENTRY_COUNT] = {
     [HOME_PLAYLISTS] = {"Listas", ICON_LINES, BROWSE_PLAYLISTS, LIBRARY_PLAYLISTS, true},
     [HOME_FAVORITES] = {"Favoritas", ICON_STAR, 0, 0, false},
     [HOME_RECENTS] = {"Recientes", ICON_CLOCK, 0, 0, false},
+    [HOME_MOST_PLAYED] = {"Más escuchadas", ICON_BARS, 0, 0, false},
     [HOME_FILES] = {"Archivos", ICON_FOLDER, BROWSE_FOLDER, LIBRARY_FOLDERS, false},
     [HOME_SHUFFLE_ALL] = {"Aleatorio", ICON_SHUFFLE, 0, 0, false},
     [HOME_RESCAN] = {"Volver a leer la tarjeta", ICON_FOLDER, 0, 0, false},
@@ -214,6 +216,9 @@ static void open_entry(HomeEntry entry)
         break;
     case HOME_RECENTS:
         nav_push(&PAGE_ALBUM_SET, (PageState){.subject = ALBUM_SET_RECENTS});
+        break;
+    case HOME_MOST_PLAYED:
+        nav_push(&PAGE_MOST_PLAYED, (PageState){0});
         break;
     case HOME_SHUFFLE_ALL:
         shuffle_all();

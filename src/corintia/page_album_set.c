@@ -38,12 +38,11 @@ static void collect(const PageState *state)
     favorites.collected = true;
 }
 
-/* Antes de los albumes van filas propias: en Favoritas, la que lleva a las pistas
- * favoritas; en Recientes, la cola anterior mientras se guarde una y las mas escuchadas. */
+/* Antes de los albumes puede ir una fila propia: en Favoritas, la que lleva a las pistas
+ * favoritas; en Recientes, la cola anterior mientras se guarde una. */
 typedef enum Lead {
     LEAD_FAVORITE_TRACKS,
-    LEAD_PREVIOUS_QUEUE,
-    LEAD_MOST_PLAYED
+    LEAD_PREVIOUS_QUEUE
 } Lead;
 
 static bool has_previous_queue(void)
@@ -55,15 +54,13 @@ static bool has_previous_queue(void)
 
 static int lead_rows(const PageState *state)
 {
-    return state->subject == ALBUM_SET_FAVORITES ? 1 : has_previous_queue() ? 2 : 1;
+    return state->subject == ALBUM_SET_FAVORITES || has_previous_queue() ? 1 : 0;
 }
 
 static Lead lead_at(const PageState *state, int index)
 {
-    if (state->subject == ALBUM_SET_FAVORITES) {
-        return LEAD_FAVORITE_TRACKS;
-    }
-    return index == 0 && has_previous_queue() ? LEAD_PREVIOUS_QUEUE : LEAD_MOST_PLAYED;
+    (void)index;
+    return state->subject == ALBUM_SET_FAVORITES ? LEAD_FAVORITE_TRACKS : LEAD_PREVIOUS_QUEUE;
 }
 
 static void lead_row(const PageState *state, int index, Row *row)
@@ -82,10 +79,6 @@ static void lead_row(const PageState *state, int index, Row *row)
         text_copy(row->label, sizeof row->label, tr("Cola anterior"));
         row->icon = ICON_CLOCK;
         break;
-    case LEAD_MOST_PLAYED:
-        text_copy(row->label, sizeof row->label, tr("Más escuchadas"));
-        row->icon = ICON_REPEAT;
-        break;
     }
 }
 
@@ -101,9 +94,6 @@ static void open_lead(const PageState *state, int index)
         if (media_previous_queue(&source, &position)) {
             browse_open(source, position);
         }
-        break;
-    case LEAD_MOST_PLAYED:
-        nav_push(&PAGE_MOST_PLAYED, (PageState){0});
         break;
     }
 }

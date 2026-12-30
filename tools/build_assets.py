@@ -258,6 +258,13 @@ def info(p):
     p.line((8, 7.6), (8, 11.4))
 
 
+def bars(p):
+    """Tres barras que crecen: lo que mas ha sonado."""
+    p.rect(2.4, 9.4, 5.2, 13.4, 0.6)
+    p.rect(6.6, 6.0, 9.4, 13.4, 0.6)
+    p.rect(10.8, 2.6, 13.6, 13.4, 0.6)
+
+
 ICONS = [
     ("person", person), ("disc", disc), ("note", note), ("tag", tag), ("lines", lines),
     ("folder", folder), ("clock", clock), ("shuffle", shuffle), ("search", search),
@@ -266,7 +273,7 @@ ICONS = [
     ("bluetooth", bluetooth), ("repeat", repeat), ("back", back),
     ("power", power), ("moon", moon),
     ("track_end", track_end), ("close", close), ("more", more), ("track_start", track_start),
-    ("sun", sun), ("wheel", wheel), ("info", info),
+    ("sun", sun), ("wheel", wheel), ("info", info), ("bars", bars),
 ]
 
 

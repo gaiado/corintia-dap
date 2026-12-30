@@ -310,7 +310,7 @@ El lector vive en la ventana de las caras (`lrc_reader.c`), no en la de código.
 
 ## Más escuchadas
 
-Recientes → Más escuchadas: las 50 pistas que más han sonado, con sus veces a la derecha.
+Inicio → Más escuchadas, debajo de Recientes: las 50 pistas que más han sonado, con sus veces a la derecha.
 Una escucha cuenta al medio minuto, o a la mitad de la pista si es más corta; saltar no
 cuenta. Se guarda por nombre de archivo, así que sobrevive a volver a leer la música.
 
