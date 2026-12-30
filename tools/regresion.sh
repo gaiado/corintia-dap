@@ -134,6 +134,8 @@ screen ecualizador 520 "ccw,play,play,cw,cw,cw,cw,play,play,cw,cw,cw,cw,cw,cw,cw
 screen senal 1100 "power,power,cw,cw,play,cw,play,play,play:held,cw,cw,cw,cw,cw,play,play"
 screen agotada 200 "" --battery 0 # el aviso, antes de apagarse
 screen cargando 160 "" --battery 17 --charging # el rayo en la bateria
+screen energia 300 "power:long" # el cursor empieza en apagar la pantalla, no en un acceso
+screen accesos 600 "power:long,ccw,ccw,ccw,ccw,play,cw,play,cw,play" # ganancia, ecualizador y brillo cambian sin cerrar
 
 echo "Ajustes guardados"
 factory

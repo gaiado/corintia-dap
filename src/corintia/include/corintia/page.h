@@ -117,6 +117,8 @@ enum {
 };
 /* Nombre del ajuste del ecualizador en uso. */
 const char *equalizer_preset_name(void);
+/* Pasa al ajuste siguiente de la lista del ecualizador, dando la vuelta. */
+void equalizer_next_preset(void);
 /* Abre Reproduciendo, sin apilarla dos veces. */
 void now_playing_open(void);
 /* Si se quiere ver la letra en vez de la caratula cuando la pista la trae. */

@@ -48,7 +48,7 @@ Así viene de fábrica; casi todo se puede cambiar en Configurar → Controles
 | Mantener OK y soltar | Atrás |
 | Seguir manteniendo OK | Acciones para lo elegido (se pueden quitar) |
 | Power | Apaga la pantalla |
-| Mantener Power | Apagar, reiniciar o temporizador |
+| Mantener Power | Apagar, reiniciar, temporizador y accesos a ganancia, ecualizador, brillo y Bluetooth |
 | Vol + y − | Volumen |
 | Mantener Vol | Pista siguiente o anterior; o volumen seguido, a elegir |
 

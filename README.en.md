@@ -46,7 +46,7 @@ These are the defaults; almost all of it can be changed in Settings → Controls
 | Hold OK and release | Back |
 | Keep holding OK | Actions for the selected item (can be turned off) |
 | Power | Screen off |
-| Hold Power | Power off, restart or sleep timer |
+| Hold Power | Power off, restart, sleep timer and shortcuts to gain, equalizer, brightness and Bluetooth |
 | Vol + and − | Volume |
 | Hold Vol | Next or previous track; or keep changing the volume, your choice |
 

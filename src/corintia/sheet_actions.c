@@ -34,6 +34,10 @@ typedef enum Action {
     ACTION_HOME,
     ACTION_RESET_SETTINGS,
     ACTION_RESET_FACTORY,
+    ACTION_GAIN, /* los accesos del menu rapido: cambian en el sitio */
+    ACTION_EQUALIZER,
+    ACTION_BRIGHTNESS,
+    ACTION_BLUETOOTH,
     ACTION_SCREEN_OFF,
     ACTION_POWER_OFF,
     ACTION_RESTART,
@@ -53,7 +57,7 @@ static struct {
     BrowseQuery child; /* la lista que abre la fila: lo que se ancla a Inicio */
     uint16_t album;    /* el album al que se refiere «favoritas» */
     char title[PAGE_TITLE_BYTES];
-    char detail[PAGE_POSITION_BYTES]; /* a la derecha del titulo: la bateria en Energia */
+    char detail[PAGE_POSITION_BYTES]; /* a la derecha del titulo: la bateria en el menu rapido */
 } sheet;
 
 static void add(Action action)
@@ -74,25 +78,43 @@ static int action_count(const void *context)
     return sheet.count;
 }
 
-/* En Energia cada accion lleva icono, y lo que apaga mas tarde va en su propio grupo. */
+/* En el menu rapido (mantener Power) cada fila lleva icono. Arriba van los accesos, que cambian un ajuste sin
+ * cerrar la hoja y ensenan a la derecha como esta; debajo, lo que apaga, y lo que apaga mas
+ * tarde en su propio grupo. */
 static void power_row_look(Action action, int index, Row *row)
 {
     static const IconId ICONS[] = {
-        [ACTION_SCREEN_OFF - ACTION_SCREEN_OFF] = ICON_MOON,
-        [ACTION_POWER_OFF - ACTION_SCREEN_OFF] = ICON_POWER,
-        [ACTION_RESTART - ACTION_SCREEN_OFF] = ICON_RESTART,
-        [ACTION_OFF_AFTER_TRACK - ACTION_SCREEN_OFF] = ICON_TRACK_END,
-        [ACTION_SLEEP_TIMER - ACTION_SCREEN_OFF] = ICON_CLOCK,
-        [ACTION_CANCEL - ACTION_SCREEN_OFF] = ICON_CLOSE,
+        [ACTION_GAIN - ACTION_GAIN] = ICON_VOLUME,
+        [ACTION_EQUALIZER - ACTION_GAIN] = ICON_LINES,
+        [ACTION_BRIGHTNESS - ACTION_GAIN] = ICON_SUN,
+        [ACTION_BLUETOOTH - ACTION_GAIN] = ICON_BLUETOOTH,
+        [ACTION_SCREEN_OFF - ACTION_GAIN] = ICON_MOON,
+        [ACTION_POWER_OFF - ACTION_GAIN] = ICON_POWER,
+        [ACTION_RESTART - ACTION_GAIN] = ICON_RESTART,
+        [ACTION_OFF_AFTER_TRACK - ACTION_GAIN] = ICON_TRACK_END,
+        [ACTION_SLEEP_TIMER - ACTION_GAIN] = ICON_CLOCK,
+        [ACTION_CANCEL - ACTION_GAIN] = ICON_CLOSE,
     };
-    if (action < ACTION_SCREEN_OFF) {
+    enum {
+        SIGNAL_GAIN = 1, /* las filas de settings_signal_row */
+        SIGNAL_EQUALIZER = 3
+    };
+    if (action < ACTION_GAIN) {
         return;
     }
     row->has_icon = true;
-    row->icon = ICONS[action - ACTION_SCREEN_OFF];
+    row->icon = ICONS[action - ACTION_GAIN];
     row->dimmed = action == ACTION_CANCEL;
-    if (index > 0 && sheet.actions[index - 1] == ACTION_RESTART) {
+    if (index > 0 && (action == ACTION_SCREEN_OFF || sheet.actions[index - 1] == ACTION_RESTART)) {
         row->divider = true;
+    }
+    if (action == ACTION_GAIN || action == ACTION_EQUALIZER) {
+        (void)settings_signal_row(action == ACTION_GAIN ? SIGNAL_GAIN : SIGNAL_EQUALIZER,
+                                  row->value, sizeof row->value);
+    } else if (action == ACTION_BRIGHTNESS) {
+        text_count(row->value, sizeof row->value, services.settings.settings.brightness, "", "");
+    } else if (action == ACTION_BLUETOOTH) {
+        text_copy(row->value, sizeof row->value, bluetooth_summary());
     }
 }
 
@@ -118,6 +140,10 @@ static void action_row(const void *context, int index, Row *row)
         [ACTION_HOME] = "Ir a Inicio",
         [ACTION_RESET_SETTINGS] = "Solo los ajustes",
         [ACTION_RESET_FACTORY] = "De fábrica, con asistente",
+        [ACTION_GAIN] = "Ganancia",
+        [ACTION_EQUALIZER] = "Ecualizador",
+        [ACTION_BRIGHTNESS] = "Brillo",
+        [ACTION_BLUETOOTH] = "Bluetooth",
         [ACTION_SCREEN_OFF] = "Apagar la pantalla",
         [ACTION_POWER_OFF] = "Apagar",
         [ACTION_RESTART] = "Reiniciar",
@@ -245,12 +271,16 @@ static void power_enter(PageState *state)
 {
     sheet.count = 0;
     sheet.detail[0] = '\0';
-    text_copy(sheet.title, sizeof sheet.title, tr("Energía"));
+    text_copy(sheet.title, sizeof sheet.title, tr("Menú rápido"));
     if (status.battery_known) {
         StringBuilder battery = string_builder_make(sheet.detail, sizeof sheet.detail);
         string_builder_append_unsigned(&battery, status.battery_percent);
         string_builder_append(&battery, " %");
     }
+    add(ACTION_GAIN);
+    add(ACTION_EQUALIZER);
+    add(ACTION_BRIGHTNESS);
+    add(ACTION_BLUETOOTH);
     add(ACTION_SCREEN_OFF);
     add(ACTION_POWER_OFF);
     add(ACTION_RESTART);
@@ -260,6 +290,9 @@ static void power_enter(PageState *state)
     add(ACTION_SLEEP_TIMER);
     add(ACTION_CANCEL);
     list_reset(&state->list, MODEL);
+    /* El cursor empieza donde siempre, en apagar la pantalla: Power y OK sigue haciendo lo
+     * mismo, y un OK de mas no cambia la ganancia. Los accesos quedan un giro hacia atras. */
+    state->list.cursor = ACTION_SCREEN_OFF - ACTION_GAIN;
 }
 
 /* Confirmar la vuelta a los valores de fabrica. Cancelar va primero: un OK de mas no borra
@@ -417,6 +450,26 @@ static void run(const PageState *state, Action action)
         nav_home();
         nav_push(&PAGE_WELCOME, (PageState){0});
         break;
+    case ACTION_GAIN:
+    case ACTION_BRIGHTNESS: {
+        Settings *now = &services.settings.settings;
+        if (action == ACTION_GAIN) {
+            now->gain = (GainLevel)((now->gain + 1) % GAIN_LEVEL_COUNT);
+        } else {
+            now->brightness = now->brightness < SETTINGS_BRIGHTNESS_MAX
+                                  ? (uint8_t)(now->brightness + 1)
+                                  : SETTINGS_BRIGHTNESS_MIN;
+        }
+        services_apply_settings();
+        break;
+    }
+    case ACTION_EQUALIZER:
+        equalizer_next_preset();
+        break;
+    case ACTION_BLUETOOTH:
+        bluetooth_link_set_enabled(&services.bluetooth, !services.bluetooth.saved.enabled,
+                                   services.now_ms);
+        break;
     case ACTION_SCREEN_OFF:
         shell_screen_off();
         break;
@@ -460,8 +513,10 @@ static void actions_input(PageState *state, InputAction action)
     case INPUT_OK: {
         Action chosen = sheet.actions[state->list.cursor];
         PageState copy = *state;
-        /* Aleatorio, Repetir y el temporizador cambian en el sitio; lo demas cierra la hoja. */
-        if (chosen != ACTION_SHUFFLE && chosen != ACTION_REPEAT && chosen != ACTION_SLEEP_TIMER) {
+        /* Aleatorio, Repetir, el temporizador y los accesos del menu rapido cambian en el sitio;
+         * lo demas cierra la hoja. */
+        if (chosen != ACTION_SHUFFLE && chosen != ACTION_REPEAT && chosen != ACTION_SLEEP_TIMER &&
+            (chosen < ACTION_GAIN || chosen > ACTION_BLUETOOTH)) {
             nav_close_sheet();
         }
         run(&copy, chosen);

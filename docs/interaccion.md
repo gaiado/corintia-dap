@@ -40,7 +40,7 @@ Por frecuencia de uso, de más a menos:
 4. Volumen — Vol + y −.
 5. Cambiar de pista — mantener Vol.
 6. Más acciones (cola, favoritas, ir al álbum…) — de vez en cuando.
-7. Energía — rara vez.
+7. Menú rápido (mantener Power) — accesos y apagado.
 
 La regla: cuanto más frecuente, más barato el gesto. Antes, «atrás» (frecuente) tenía el
 gesto más caro (otra mano) y «acciones» (ocasional) tenía el segundo más barato. Estaban
@@ -276,9 +276,19 @@ biblioteca no se puede abrir, las listas se quedan en el archivo sin tocar hasta
 Al reproducir desde otra lista ya no sale el aviso «Cola nueva · deshacer»: tapaba la barra
 de Reproduciendo justo al empezar. La cola anterior sigue en Recientes, como «Cola anterior».
 
-## Energía: reiniciar
+## Menú rápido: accesos
 
-La hoja de Energía tiene «Reiniciar» junto a «Apagar». Guarda el estado, muestra el aviso y
+Mantener Power abre el «Menú rápido» (antes «Energía»). Arriba hay cuatro accesos que cambian un ajuste sin cerrarla y enseñan
+a la derecha cómo está: Ganancia (Baja o Alta), Ecualizador (pasa al ajuste siguiente,
+también los archivos de la tarjeta; uno que no se entiende se salta), Brillo (sube un paso y
+tras el máximo vuelve al mínimo) y Bluetooth (enciende o apaga).
+
+El cursor sigue empezando en «Apagar la pantalla»: mantener Power y OK hace lo de siempre, y
+un OK de más no cambia la ganancia. Los accesos quedan un giro hacia atrás.
+
+## Menú rápido: reiniciar
+
+El menú rápido tiene «Reiniciar» junto a «Apagar». Guarda el estado, muestra el aviso y
 deja de atender al vigilante, que reinicia el aparato a los pocos segundos.
 
 ## Información de una pista, como ficha

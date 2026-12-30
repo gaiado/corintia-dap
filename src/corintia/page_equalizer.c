@@ -237,8 +237,9 @@ static void show(PageState *state, int mode, int cursor)
     list_jump(&state->list, model_of(state), cursor);
 }
 
-/* Abre la lista de ajustes con el cursor en el que suena. */
-static void open_list(PageState *state)
+/* Lee los archivos de la tarjeta y dice en que fila de la lista de ajustes esta el que
+ * suena; la primera si su archivo ya no esta. */
+static int scan_current(void)
 {
     char name[EQUALIZER_PRESET_NAME_CAPACITY];
     int current = (int)choice()->preset;
@@ -249,25 +250,49 @@ static void open_list(PageState *state)
             current = BUILT_IN + file;
         }
     }
-    show(state, MODE_PICK, current < BUILT_IN + equalizer.files.count ? current : 0);
+    return current < BUILT_IN + equalizer.files.count ? current : 0;
+}
+
+/* Abre la lista de ajustes con el cursor en el que suena. */
+static void open_list(PageState *state)
+{
+    show(state, MODE_PICK, scan_current());
+}
+
+/* Pone el ajuste de la fila `index` de la lista; false si es un archivo que no se entiende. */
+static bool choose(int index)
+{
+    if (index < BUILT_IN) {
+        choice()->preset = (EqualizerPreset)index;
+        apply();
+        return true;
+    }
+    char name[EQUALIZER_PRESET_NAME_CAPACITY];
+    EqualizerTextError error;
+    equalizer_files_name(&equalizer.files, index - BUILT_IN, name);
+    if (!equalizer_store_select_file(&services.equalizer, name, &error)) {
+        return false;
+    }
+    (void)equalizer_store_save(&services.equalizer);
+    return true;
+}
+
+/* El acceso del menu rapido: pasa al ajuste siguiente de la lista y, tras el ultimo, al primero.
+ * Un archivo que no se entiende se salta. */
+void equalizer_next_preset(void)
+{
+    int index = scan_current();
+    do {
+        index = index + 1 < BUILT_IN + equalizer.files.count ? index + 1 : 0;
+    } while (!choose(index));
 }
 
 /* Elige la fila de la lista. Un archivo que no se entiende se avisa y la lista sigue. */
 static void pick(PageState *state)
 {
-    int index = state->list.cursor;
-    if (index < BUILT_IN) {
-        choice()->preset = (EqualizerPreset)index;
-        apply();
-    } else {
-        char name[EQUALIZER_PRESET_NAME_CAPACITY];
-        EqualizerTextError error;
-        equalizer_files_name(&equalizer.files, index - BUILT_IN, name);
-        if (!equalizer_store_select_file(&services.equalizer, name, &error)) {
-            notice_show(tr("Archivo no válido"));
-            return;
-        }
-        (void)equalizer_store_save(&services.equalizer);
+    if (!choose(state->list.cursor)) {
+        notice_show(tr("Archivo no válido"));
+        return;
     }
     read_curve();
     show(state, MODE_VIEW, ROW_PRESET);
