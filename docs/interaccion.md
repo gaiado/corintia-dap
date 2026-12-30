@@ -14,7 +14,7 @@ reproductor.** Cada «atrás» pedía la otra mano.
 | Power | Borde | No sin recolocar la mano |
 
 Conclusión: todo lo que se usa a menudo tiene que salir de **la rueda y OK**. Power queda
-para lo que se hace pocas veces (apagar, menú de energía) y como segunda vía.
+para lo que se hace pocas veces (apagar, menú rápido) y como segunda vía.
 
 ## Qué gestos da un solo botón
 
@@ -83,7 +83,7 @@ es lo que hace OK.
 | Vol + y − | Volumen, también con la pantalla apagada |
 | Mantener Vol | Pista siguiente o anterior. Con «Mantener Vol cambia pista» apagado (Configurar → Controles), sigue subiendo o bajando el volumen |
 | Power | Apaga la pantalla (si no se le ha dado atrás o las acciones) |
-| Mantener Power | Menú de energía |
+| Mantener Power | Menú rápido |
 
 Detalles que importan:
 
@@ -122,7 +122,7 @@ El menú no ofrece todos los gestos para todas las funciones a propósito. Lo qu
 
 1. **Lo necesario para llegar a Configurar no se toca.** La rueda mueve y un toque de OK
    abre, siempre. Con eso solo se llega a Configurar → Controles y se cambia cualquier
-   valor. Mantener Power sigue dando el menú de energía.
+   valor. Mantener Power sigue dando el menú rápido.
 2. **Atrás siempre tiene un gesto.** Sus únicos valores son gestos que existen; no hay
    «ninguno».
 3. **Atrás y acciones nunca comparten Power.** Si se pone uno en Power y el otro ya

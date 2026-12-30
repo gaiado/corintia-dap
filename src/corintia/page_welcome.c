@@ -18,7 +18,7 @@ typedef struct Gesture {
 static const Gesture GESTURES[] = {
     {"Rueda", "mueve el cursor"}, {"Giro rápido", "salta por letras"},
     {"OK", "abre o reproduce"},   {"Mantener OK", "vuelve atrás"},
-    {"Mantener más", "acciones"}, {"Mantener Power", "apagar"},
+    {"Mantener más", "acciones"}, {"Mantener Power", "menú rápido"},
     {"Vol + y −", "volumen"},     {"Mantener Vol", "cambia de pista"},
 };
 

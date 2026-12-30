@@ -27,6 +27,8 @@ a lo que quieres oír, aunque tengas miles de pistas, y con una sola mano.
   (carpeta `EQ`), ReplayGain, ganancia, balance y volumen máximo. La pantalla **Señal**
   reúne lo que suena y lo que se le hace, con el voltaje real de la batería.
 - **Gestos a tu gusto**, sin poder dejar el aparato inmanejable.
+- **Menú rápido**: mantén Power y cambia la ganancia, el ecualizador, el brillo o el
+  Bluetooth sin salir de la canción.
 - **Siete idiomas**: español, inglés, portugués, francés, alemán, italiano y chino
   simplificado. Tema oscuro y claro.
 - Reproducción sin cortes, cola, favoritas, anclados a Inicio, recientes, temporizador,
@@ -48,7 +50,7 @@ Así viene de fábrica; casi todo se puede cambiar en Configurar → Controles
 | Mantener OK y soltar | Atrás |
 | Seguir manteniendo OK | Acciones para lo elegido (se pueden quitar) |
 | Power | Apaga la pantalla |
-| Mantener Power | Apagar, reiniciar, temporizador y accesos a ganancia, ecualizador, brillo y Bluetooth |
+| Mantener Power | Menú rápido: ganancia, ecualizador, brillo, Bluetooth, temporizador y apagar |
 | Vol + y − | Volumen |
 | Mantener Vol | Pista siguiente o anterior; o volumen seguido, a elegir |
 
@@ -108,7 +110,7 @@ biblioteca y el acceso al aparato; `src/corintia` pone todo lo que se ve.
 | Almacén | `store.c` | Archivo propio en la tarjeta: bienvenida vista, anclados a Inicio, recientes y pistas favoritas |
 | Navegación | `nav.c`, `page.h` | Pila de páginas y hoja superpuesta; cada nivel recuerda su cursor |
 | Páginas | `page_*.c` | Inicio, buscar, listas de la biblioteca, favoritas y recientes, Reproduciendo, información de pista, Configurar, ecualizador, Bluetooth, fecha y hora, bienvenida, reposo |
-| Hojas | `sheet*.c` | Acciones, índice de letras, ir a una posición, energía |
+| Hojas | `sheet*.c` | Acciones, índice de letras, ir a una posición, menú rápido |
 | Controles | `controls.c`, `input.c` | Qué gesto hace qué, según lo elegido en Configurar |
 | Componentes | `list.c`, `chrome.c`, `notice.c` | Lista, cabecera y pie, avisos y volumen |
 | Dibujo | `draw.c`, `theme.c` | Primitivas, el sistema de medidas y los esquemas oscuro y claro |

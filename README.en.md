@@ -26,6 +26,8 @@ want to hear, even with thousands of tracks, and with one hand.
   ReplayGain, gain, balance and a maximum volume. The **Signal** screen gathers what is
   playing and what is done to it, with the real battery voltage.
 - **Gestures your way**, with no combination that can leave the player unusable.
+- **Quick menu**: hold Power and change the gain, the equalizer, the brightness or Bluetooth
+  without leaving the song.
 - **Seven languages**: English, Spanish, Portuguese, French, German, Italian and Simplified
   Chinese. Dark and light themes.
 - Gapless playback, queue, favourites, items pinned to Home, recents, sleep timer, a rest
@@ -46,7 +48,7 @@ These are the defaults; almost all of it can be changed in Settings → Controls
 | Hold OK and release | Back |
 | Keep holding OK | Actions for the selected item (can be turned off) |
 | Power | Screen off |
-| Hold Power | Power off, restart, sleep timer and shortcuts to gain, equalizer, brightness and Bluetooth |
+| Hold Power | Quick menu: gain, equalizer, brightness, Bluetooth, sleep timer and power off |
 | Vol + and − | Volume |
 | Hold Vol | Next or previous track; or keep changing the volume, your choice |
 
@@ -106,7 +108,7 @@ sound, the library and access to the hardware; `src/corintia` provides everythin
 | Store | `store.c` | Its own file on the card: welcome seen, pins, recents and favourite tracks |
 | Navigation | `nav.c`, `page.h` | Page stack and overlay sheet; each level remembers its cursor |
 | Pages | `page_*.c` | Home, search, library lists, favourites and recents, Now Playing, track info, Settings, equalizer, Bluetooth, date and time, welcome, rest screen |
-| Sheets | `sheet*.c` | Actions, letter index, seek, power |
+| Sheets | `sheet*.c` | Actions, letter index, seek, quick menu |
 | Controls | `controls.c`, `input.c` | Which gesture does what, as chosen in Settings |
 | Components | `list.c`, `chrome.c`, `notice.c` | List, header and footer, notices and volume |
 | Drawing | `draw.c`, `theme.c` | Primitives, the measurement system and the dark and light schemes |
