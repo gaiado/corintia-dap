@@ -78,7 +78,7 @@ nav a.lang, .mode { border: 1px solid var(--line); margin-left: 8px; color: var(
 .mode:hover { background: var(--panel); }
 .mode[hidden] { display: none; }
 
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; padding: 72px 0 80px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; padding-top: 72px; padding-bottom: 80px; }
 .pill {
   display: inline-flex; gap: 8px; align-items: center; padding: 5px 12px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 500; margin-bottom: 20px;
@@ -158,7 +158,7 @@ section.soft { background: var(--bg-soft); }
 .pair .copy p { color: var(--dim); margin: 0 0 18px; }
 .note { border-left: 3px solid var(--accent); background: var(--panel); padding: 16px 20px; margin: 32px 0 0; color: var(--dim); border-radius: 0 10px 10px 0; }
 
-.gestures { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.gestures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 12px; }
 .gesture { display: flex; gap: 16px; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
 .gesture kbd {
   flex: none; min-width: 124px; font-family: inherit; font-weight: 600; font-size: 15px; color: var(--accent);
@@ -171,7 +171,8 @@ section.soft { background: var(--bg-soft); }
   content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-bottom: 14px;
 }
-.steps strong { color: var(--text); display: block; font-size: 18px; margin-bottom: 4px; }
+.steps strong { color: var(--text); }
+.steps li > strong:first-child { display: block; font-size: 18px; margin-bottom: 4px; }
 .case { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .case-art { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: center; }
 .case-art img { width: 100%; height: auto; }
@@ -183,7 +184,7 @@ footer { border-top: 1px solid var(--line); padding: 36px 0 56px; color: var(--d
 
 @media (max-width: 900px) {
   .hero, .tour { grid-template-columns: 1fr; gap: 40px; }
-  .hero { padding: 48px 0 56px; }
+  .hero { padding-top: 48px; padding-bottom: 56px; }
   .device { margin: 0 auto; }
   .stage { position: static; order: -1; }
   .pair { grid-template-columns: 1fr 1fr; }
@@ -192,6 +193,25 @@ footer { border-top: 1px solid var(--line); padding: 36px 0 56px; color: var(--d
   .pair .device { width: 100%; max-width: 236px; }
   nav a:not(.lang) { display: none; }
   section { padding: 60px 0; }
+}
+@media (max-width: 600px) {
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+  .lead { font-size: 18px; }
+  .sub { font-size: 17px; margin-bottom: 28px; }
+  /* El recorrido: solo la pantalla, pegada arriba mientras se recorren las pestañas, para
+     que lo que se toca y lo que cambia esten a la vista a la vez. */
+  .tour { gap: 12px; }
+  .stage {
+    position: sticky; top: 60px; z-index: 5; margin: 0 -24px; padding: 12px 0;
+    background: var(--bg-soft); border-bottom: 1px solid var(--line);
+  }
+  .stage .device { width: 186px; aspect-ratio: auto; padding: 0; border-radius: 18px; background: none; box-shadow: none; }
+  .stage .device::before, .stage .device::after, .stage .wheel { display: none; }
+  .stage .device .glass { border-radius: 18px; padding: 7px; }
+  .tab { padding: 14px 16px; }
+  .gesture { flex-direction: column; gap: 2px; }
+  .gesture kbd { min-width: 0; }
+  .case-art { max-width: 320px; margin: 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
